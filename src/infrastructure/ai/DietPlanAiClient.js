@@ -1,0 +1,183 @@
+import axios from 'axios';
+import { IDietPlanGenerator } from '../../application/dietPlan/IDietPlanGenerator.js';
+import { ExternalServiceError } from '../../domain/errors/AppError.js';
+import { MEAL_SLOT_KEYS } from '../../application/dietProfile/dietProfileOptionsConfig.js';
+import { getAiConfig } from './aiConfig.js';
+import { WEEK_DAYS } from '../../application/dietPlan/dietPlanConfig.js';
+
+export class DietPlanAiClient extends IDietPlanGenerator {
+  constructor({ apiKey, baseURL, model, httpClient } = {}) {
+    super();
+    const config = getAiConfig();
+    this.apiKey = apiKey ?? config.apiKey;
+    this.baseURL = baseURL ?? config.baseURL;
+    this.model = model ?? config.model;
+    this.temperature = config.temperature;
+    this.httpClient = httpClient ?? axios.create({ baseURL: this.baseURL });
+  }
+
+  async generate({ system, user }) {
+    if (!this.apiKey) {
+      throw new ExternalServiceError('AI API key is not configured');
+    }
+
+    try {
+      const response = await this.httpClient.post(
+        '/chat/completions',
+        {
+          model: this.model,
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user },
+          ],
+          response_format: { type: 'json_object' },
+          temperature: this.temperature,
+          stream: false,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${this.apiKey}`,
+            'Content-Type': 'application/json',
+          },
+        }
+      );
+
+      const content = response?.data?.choices?.[0]?.message?.content;
+      let plan;
+
+      try {
+        plan = JSON.parse(content);
+      } catch {
+        throw new ExternalServiceError('AI returned invalid JSON for diet plan');
+      }
+
+      plan = this._normalizePlan(plan);
+
+      if (!this._isValidPlan(plan)) {
+        throw new ExternalServiceError('AI response does not match the expected diet plan schema');
+      }
+
+      return plan;
+    } catch (error) {
+      if (error instanceof ExternalServiceError) {
+        throw error;
+      }
+
+      throw new ExternalServiceError('Failed to reach AI API for diet plan');
+    }
+  }
+
+  _normalizePlan(plan) {
+    if (!plan || typeof plan !== 'object') {
+      return plan;
+    }
+
+    plan.dailyCalorieTarget = this._toNumber(plan.dailyCalorieTarget);
+
+    if (Array.isArray(plan.days)) {
+      plan.days = plan.days.map((dayEntry) => this._normalizeDay(dayEntry));
+    }
+
+    return plan;
+  }
+
+  _normalizeDay(dayEntry) {
+    if (!dayEntry?.meals || typeof dayEntry.meals !== 'object') {
+      return dayEntry;
+    }
+
+    for (const slot of MEAL_SLOT_KEYS) {
+      const meal = dayEntry.meals[slot];
+      if (meal && typeof meal === 'object') {
+        for (const key of ['calories', 'proteinG', 'carbsG', 'fatG']) {
+          meal[key] = this._toNumber(meal[key]);
+        }
+      }
+    }
+
+    return dayEntry;
+  }
+
+  _toNumber(value) {
+    if (typeof value === 'number' && Number.isFinite(value)) {
+      return value;
+    }
+
+    if (typeof value !== 'string') {
+      return value;
+    }
+
+    const normalized = value
+      .trim()
+      .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
+      .replace(/[^\d.-]/g, '');
+    const parsed = Number(normalized);
+
+    return Number.isFinite(parsed) ? parsed : value;
+  }
+
+  _isValidPlan(plan) {
+    if (!plan || typeof plan !== 'object') {
+      return false;
+    }
+
+    if (typeof plan.dailyCalorieTarget !== 'number' || plan.dailyCalorieTarget <= 0) {
+      return false;
+    }
+
+    if (!Array.isArray(plan.days) || plan.days.length !== 7) {
+      return false;
+    }
+
+    const daySet = new Set(plan.days.map((d) => d.day));
+    if (!WEEK_DAYS.every((day) => daySet.has(day))) {
+      return false;
+    }
+
+    return plan.days.every((dayEntry) => this._isValidDay(dayEntry));
+  }
+
+  _isValidDay(dayEntry) {
+    if (!dayEntry || typeof dayEntry !== 'object') {
+      return false;
+    }
+
+    if (!WEEK_DAYS.includes(dayEntry.day)) {
+      return false;
+    }
+
+    if (!dayEntry.meals || typeof dayEntry.meals !== 'object') {
+      return false;
+    }
+
+    return MEAL_SLOT_KEYS.every((slot) => {
+      const meal = dayEntry.meals[slot];
+      return meal === null || this._isValidMeal(meal);
+    });
+  }
+
+  _isValidMeal(meal) {
+    if (!meal || typeof meal !== 'object') {
+      return false;
+    }
+
+    const hasTitle = typeof meal.title === 'string' && meal.title.trim().length > 0;
+    const hasDescription = typeof meal.description === 'string';
+    const hasIngredients =
+      Array.isArray(meal.ingredients) &&
+      meal.ingredients.every(
+        (item) =>
+          item &&
+          typeof item === 'object' &&
+          typeof item.name === 'string' &&
+          item.name.trim().length > 0 &&
+          typeof item.amount === 'string' &&
+          item.amount.trim().length > 0
+      );
+    const hasMacros = ['calories', 'proteinG', 'carbsG', 'fatG'].every(
+      (key) => typeof meal[key] === 'number'
+    );
+
+    return hasTitle && hasDescription && hasIngredients && hasMacros;
+  }
+}

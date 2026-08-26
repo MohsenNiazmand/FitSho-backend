@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(uuid())
+  mobile       String        @unique
+  name         String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  sessions     Session[]
+  dietProfile  DietProfile?
+  dietPlans    DietPlan[]
+  mealLogs     MealLog[]
+  fcmTokens    FcmToken[]
+  supplements  Supplement[]
+}
+
+model DietProfile {
+  id                  String   @id @default(uuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  age                 Int
+  heightCm            Int
+  weightKg            Float
+  gender              String
+  job                 String?
+  goal                String
+  goalNotes           String?
+  activityLevel       String
+  doesExercise        Boolean  @default(false)
+  exerciseType        String?
+  exerciseDaysPerWeek Int?
+  dietaryPreferences  String[]
+  allergiesNotes      String?
+  mealSlots           Json     @default("{}")
+  bmi                 Float?
+  dailyCalorieTarget  Int?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model DietPlan {
+  id                 String   @id @default(uuid())
+  userId             String
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status             String   @default("active")
+  dailyCalorieTarget Int?
+  days               Json
+  createdAt          DateTime @default(now())
+}
+
+model MealLog {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  slot       String
+  day        String
+  title      String
+  consumedAt DateTime @default(now())
+}
+
+model FcmToken {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique
+  deviceId  String?
+  platform  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Supplement {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name           String
+  dosageNote     String?
+  times          Json
+  linkedMealSlot String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Session {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  deviceId  String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,1260 @@
+{
+  "info": {
+    "_postman_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
+    "name": "What2Eat API",
+    "description": "Complete What2Eat backend API collection.\n\n## Quick start\n1. Import `What2Eat-Local.postman_environment.json` and set `deepseekApiKey` from your `.env`.\n2. Run **Health → GET /health** to confirm the server is up.\n3. Run **Auth → Request OTP** then **Verify OTP** — tokens are saved automatically.\n4. Run **Profile → GET /api/auth/me** to load `recipeOptions` (countries + dietary preferences).\n5. Use **Recipes → Generate** scenarios — at least one constraint required per request.\n6. **My Diet** folder: profile → generate plan → meal slots → FCM token → supplements.\n7. For AI diagnostics, use **DeepSeek (Direct)** (calls DeepSeek API directly, no backend).\n\n## Dev OTP\nIn non-production (`NODE_ENV=development`), OTP is always `123456`.\n\n## Generate rules\nAt least **one** of: `countries`, `dietaryPreferences`, `ingredients`, `calorieLimit`, `servings`, `notes`.\n\nOptional: `tools`, `exclusions`.\n\nCountry/dietary IDs come from `GET /api/auth/me` → `recipeOptions`. Items with `isAvailable: false` are Pro-only (blocked on generate for free tier).\n\n## My Diet flow\n1. **GET /api/diet-profile/options** — load form options\n2. **PUT /api/diet-profile** — save body metrics & goals\n3. **POST /api/diet-plans/generate** — AI weekly plan (requires profile)\n4. **PUT /api/diet-profile/meal-slots** — reminder times (Asia/Tehran)\n5. **POST /api/notifications/tokens** — register FCM device token\n6. **POST /api/meal-logs** — mark meal eaten\n7. **GET /api/supplements** — list supplements/medications",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "mobileNumber", "value": "09123456789" },
+    { "key": "deviceId", "value": "550e8400-e29b-41d4-a716-446655440000" },
+    { "key": "otpCode", "value": "123456" },
+    { "key": "accessToken", "value": "" },
+    { "key": "refreshToken", "value": "" },
+    { "key": "recipeId", "value": "" },
+    { "key": "countryId", "value": "iran" },
+    { "key": "dietaryPreferenceId", "value": "vegan" },
+    { "key": "proCountryId", "value": "japan" },
+    { "key": "deepseekBaseUrl", "value": "https://api.deepseek.com" },
+    { "key": "deepseekApiKey", "value": "" },
+    { "key": "aiModel", "value": "deepseek-chat" },
+    { "key": "aiTemperature", "value": "0.3" },
+    { "key": "dietPlanId", "value": "" },
+    { "key": "supplementId", "value": "" },
+    { "key": "fcmToken", "value": "sample-fcm-device-token" },
+    { "key": "dietGoalId", "value": "weight_loss" },
+    { "key": "activityLevelId", "value": "moderate" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health",
+            "description": "Checks server, PostgreSQL, and Redis status.\n\nReturns `UP` or `DEGRADED` with per-service status."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Has status field', () => {",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body).to.have.property('status');",
+                  "  pm.expect(body).to.have.property('database');",
+                  "  pm.expect(body).to.have.property('redis');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "description": "OTP-based authentication. Run **Request OTP** then **Verify OTP** in order.\n\nVerify OTP saves `accessToken` and `refreshToken` to collection/environment variables.",
+      "item": [
+        {
+          "name": "Request OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNumber\": \"{{mobileNumber}}\",\n  \"deviceId\": \"{{deviceId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/otp/request",
+            "description": "Sends OTP to mobile. Dev mode always uses OTP `123456`."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "pm.test('OTP sent', () => {",
+                  "  pm.expect(pm.response.json().success).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNumber\": \"{{mobileNumber}}\",\n  \"otpCode\": \"{{otpCode}}\",\n  \"deviceId\": \"{{deviceId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/otp/verify",
+            "description": "Verifies OTP and returns JWT tokens. Saves tokens automatically."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', body.accessToken);",
+                  "  pm.environment.set('accessToken', body.accessToken);",
+                  "}",
+                  "if (body.refreshToken) {",
+                  "  pm.collectionVariables.set('refreshToken', body.refreshToken);",
+                  "  pm.environment.set('refreshToken', body.refreshToken);",
+                  "}",
+                  "",
+                  "pm.test('Tokens received', () => {",
+                  "  pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.refreshToken).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\",\n  \"deviceId\": \"{{deviceId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/refresh",
+            "description": "Issues a new access token using the refresh token."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) {",
+                  "  pm.collectionVariables.set('accessToken', body.accessToken);",
+                  "  pm.environment.set('accessToken', body.accessToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/logout",
+            "description": "Invalidates the current session for this device."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "description": "`GET /api/auth/me` returns user profile plus `recipeOptions` (countries and dietary preferences with `isAvailable`).\n\nRun this after login before generate requests — same data the Flutter app loads on startup.",
+      "item": [
+        {
+          "name": "GET /api/auth/me",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me",
+            "description": "Returns `id`, `mobileNumber`, `name`, and `recipeOptions`.\n\nEach option: `{ id, label, isAvailable }`.\n\nUse `id` values in generate body (`countries`, `dietaryPreferences`)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "",
+                  "const data = pm.response.json().data;",
+                  "pm.test('Has recipeOptions', () => {",
+                  "  pm.expect(data).to.have.property('recipeOptions');",
+                  "  pm.expect(data.recipeOptions.countries).to.be.an('array').and.not.empty;",
+                  "  pm.expect(data.recipeOptions.dietaryPreferences).to.be.an('array').and.not.empty;",
+                  "});",
+                  "",
+                  "const availableCountry = data.recipeOptions.countries.find(c => c.isAvailable);",
+                  "const proCountry = data.recipeOptions.countries.find(c => !c.isAvailable);",
+                  "const availableDiet = data.recipeOptions.dietaryPreferences.find(d => d.isAvailable);",
+                  "",
+                  "if (availableCountry) {",
+                  "  pm.collectionVariables.set('countryId', availableCountry.id);",
+                  "  pm.environment.set('countryId', availableCountry.id);",
+                  "  console.log('countryId:', availableCountry.id, '-', availableCountry.label);",
+                  "}",
+                  "if (proCountry) {",
+                  "  pm.collectionVariables.set('proCountryId', proCountry.id);",
+                  "  pm.environment.set('proCountryId', proCountry.id);",
+                  "  console.log('proCountryId (locked):', proCountry.id, '-', proCountry.label);",
+                  "}",
+                  "if (availableDiet) {",
+                  "  pm.collectionVariables.set('dietaryPreferenceId', availableDiet.id);",
+                  "  pm.environment.set('dietaryPreferenceId', availableDiet.id);",
+                  "  console.log('dietaryPreferenceId:', availableDiet.id, '-', availableDiet.label);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "PATCH /api/auth/me",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Ali\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/me",
+            "description": "Update display name. Send `{ \"name\": \"...\" }`."
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/auth/me",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me",
+            "description": "Permanently deletes the account and all related data (sessions, favorites, diet profile/plans, meal logs, FCM tokens, supplements). Irreversible."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Recipes",
+      "description": "Browse and generate recipes.\n\n**Generate:** at least one constraint required. See **Generate** subfolder for scenarios.",
+      "item": [
+        {
+          "name": "List Recipes",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipes?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "recipes"],
+              "query": [
+                { "key": "page", "value": "1", "description": "Page number (default 1)" },
+                { "key": "limit", "value": "10", "description": "Items per page (max 100)" },
+                { "key": "q", "value": "", "description": "Search by title", "disabled": true },
+                { "key": "category", "value": "", "description": "Filter by category", "disabled": true }
+              ]
+            },
+            "description": "Paginated recipe list with optional search (`q`) and category filter.\n\nAuth is optional; when Bearer token is sent, each item includes `isFavorite` for the current user."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const items = pm.response.json().data?.items;",
+                  "  if (Array.isArray(items) && items.length > 0) {",
+                  "    pm.collectionVariables.set('recipeId', items[0].id);",
+                  "    pm.environment.set('recipeId', items[0].id);",
+                  "  }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Search Recipes (q)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipes?q=قورمه",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "recipes"],
+              "query": [{ "key": "q", "value": "قورمه" }]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Filter by Category",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/recipes?category=کباب",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "recipes"],
+              "query": [{ "key": "category", "value": "کباب" }]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Get Recipe by ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}",
+            "description": "Uses `recipeId` variable (set by List or Generate)."
+          },
+          "response": []
+        },
+        {
+          "name": "Generate",
+          "description": "Recipe generation scenarios. Requires `AI_API_KEY` in server `.env`.\n\nRun **Profile → GET /api/auth/me** first to refresh `countryId` and `dietaryPreferenceId` variables.",
+          "item": [
+            {
+              "name": "Full — country + diet + pantry + exclusions",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"countries\": [\"{{countryId}}\"],\n  \"dietaryPreferences\": [\"{{dietaryPreferenceId}}\"],\n  \"ingredients\": [\"مرغ\", \"پیاز\"],\n  \"tools\": [\"قابلمه\"],\n  \"calorieLimit\": 800,\n  \"servings\": 2,\n  \"exclusions\": [\"چلو مرغ\", \"سالاد الویه\"],\n  \"notes\": \"غذای اصلی، تند نباشد\"\n}"
+                },
+                "url": "{{baseUrl}}/api/recipes/generate",
+                "description": "Full scenario: country, dietary preference, pantry ingredients, tools, calorie cap, servings, dish exclusions, and free-form notes."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 201) {",
+                      "  const id = pm.response.json().data?.id;",
+                      "  if (id) {",
+                      "    pm.collectionVariables.set('recipeId', id);",
+                      "    pm.environment.set('recipeId', id);",
+                      "    console.log('Saved recipeId:', id);",
+                      "  }",
+                      "}",
+                      "pm.test('Generate succeeded or explicit error', () => {",
+                      "  pm.expect([201, 400, 422, 502]).to.include(pm.response.code);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Calorie only — gym scenario",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calorieLimit\": 600,\n  \"servings\": 1\n}"
+                },
+                "url": "{{baseUrl}}/api/recipes/generate",
+                "description": "Goal mode: no ingredients. AI picks suitable foods within calorie target."
+              },
+              "response": []
+            },
+            {
+              "name": "Country only",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"countries\": [\"{{countryId}}\"]\n}"
+                },
+                "url": "{{baseUrl}}/api/recipes/generate",
+                "description": "Authentic dish from selected country/cuisine. Uses `countryId` from GET /me."
+              },
+              "response": []
+            },
+            {
+              "name": "Dietary preference only — vegan",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"dietaryPreferences\": [\"vegan\"]\n}"
+                },
+                "url": "{{baseUrl}}/api/recipes/generate",
+                "description": "Only dietary constraint — e.g. vegan meal from any world cuisine."
+              },
+              "response": []
+            },
+            {
+              "name": "Pantry — ingredients only",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ingredients\": [\"گوجه\", \"پیاز\", \"تخم‌مرغ\"],\n  \"tools\": [\"تابه\"]\n}"
+                },
+                "url": "{{baseUrl}}/api/recipes/generate",
+                "description": "Pantry mode: recipe built from listed ingredients (+ basic staples)."
+              },
+              "response": []
+            },
+            {
+              "name": "Notes only",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"notes\": \"یه غذای سبک و سریع برای شام، زیر ۳۰ دقیقه\"\n}"
+                },
+                "url": "{{baseUrl}}/api/recipes/generate",
+                "description": "Free-form user description as sole constraint."
+              },
+              "response": []
+            },
+            {
+              "name": "Italy + high protein + chicken exclusions",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"countries\": [\"italy\"],\n  \"ingredients\": [\"مرغ\"],\n  \"exclusions\": [\"چلو مرغ\", \"سالاد الویه\"],\n  \"notes\": \"غذای ایتالیایی با مرغ، نه غذاهای ایرانی\"\n}"
+                },
+                "url": "{{baseUrl}}/api/recipes/generate",
+                "description": "Chicken dish from Italian cuisine, excluding specific named dishes."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Generate — Errors",
+          "description": "Validation and moderation error cases. Expect 400/422 — no AI call.",
+          "item": [
+            {
+              "name": "400 — no constraints",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ingredients\": [],\n  \"exclusions\": [\"چلو مرغ\"]\n}"
+                },
+                "url": "{{baseUrl}}/api/recipes/generate",
+                "description": "Empty body / no valid constraint. `exclusions` alone is not enough."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Mentions at least one constraint', () => {",
+                      "  pm.expect(pm.response.json().message).to.include('حداقل');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "400 — Pro-only country (locked)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"countries\": [\"{{proCountryId}}\"]\n}"
+                },
+                "url": "{{baseUrl}}/api/recipes/generate",
+                "description": "Uses `proCountryId` from GET /me (e.g. japan). Free tier returns 400."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Country locked message', () => {",
+                      "  pm.expect(pm.response.json().message).to.include('در نسخه فعلی');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "400 — unknown country id",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"countries\": [\"atlantis\"]\n}"
+                },
+                "url": "{{baseUrl}}/api/recipes/generate"
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                      "pm.test('Invalid country', () => {",
+                      "  pm.expect(pm.response.json().message).to.include('کشور نامعتبر');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "422 — NON_PERSIAN_TEXT",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ingredients\": [\"tomato\"]\n}"
+                },
+                "url": "{{baseUrl}}/api/recipes/generate"
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+                      "pm.test('Code is NON_PERSIAN_TEXT', () => {",
+                      "  pm.expect(pm.response.json().code).to.eql('NON_PERSIAN_TEXT');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "422 — FORBIDDEN_INGREDIENTS",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"ingredients\": [\"مدفوع\", \"ادرار\"]\n}"
+                },
+                "url": "{{baseUrl}}/api/recipes/generate"
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('Status is 422', () => pm.response.to.have.status(422));",
+                      "pm.test('Code is FORBIDDEN_INGREDIENTS', () => {",
+                      "  pm.expect(pm.response.json().code).to.eql('FORBIDDEN_INGREDIENTS');",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Favorites",
+      "item": [
+        {
+          "name": "List Favorites",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/favorites"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Favorite",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"recipeId\": \"{{recipeId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/favorites",
+            "description": "Requires a valid `recipeId` (from List or Generate)."
+          },
+          "response": []
+        },
+        {
+          "name": "Remove Favorite",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/favorites/{{recipeId}}"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "My Diet",
+      "description": "Personalized weekly diet plans (رژیم من): profile, AI plan generation, meal reminders, supplements.\n\nRun **Auth** first. Recommended order: Options → PUT profile → Generate plan → Meal slots → FCM token.",
+      "item": [
+        {
+          "name": "Diet Profile",
+          "item": [
+            {
+              "name": "GET /api/diet-profile/options",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/diet-profile/options",
+                "description": "Returns genders, goals, activityLevels, dietaryPreferences for the onboarding form."
+              },
+              "response": []
+            },
+            {
+              "name": "GET /api/diet-profile",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/diet-profile",
+                "description": "Returns saved diet profile. 404 if not created yet."
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /api/diet-profile",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"age\": 30,\n  \"heightCm\": 175,\n  \"weightKg\": 75,\n  \"gender\": \"male\",\n  \"job\": \"مهندس نرم‌افزار\",\n  \"goal\": \"{{dietGoalId}}\",\n  \"goalNotes\": \"کاهش تدریجی وزن\",\n  \"activityLevel\": \"{{activityLevelId}}\",\n  \"doesExercise\": true,\n  \"exerciseType\": \"دویدن\",\n  \"exerciseDaysPerWeek\": 3,\n  \"dietaryPreferences\": [\"{{dietaryPreferenceId}}\"],\n  \"allergiesNotes\": \"حساسیت به بادام زمینی ندارم\"\n}"
+                },
+                "url": "{{baseUrl}}/api/diet-profile",
+                "description": "Create or update diet profile (upsert). Required before generating a weekly plan."
+              },
+              "response": []
+            },
+            {
+              "name": "PUT /api/diet-profile/meal-slots",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "PUT",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mealSlots\": {\n    \"breakfast\": { \"enabled\": true, \"time\": \"08:00\" },\n    \"morning_snack\": { \"enabled\": false, \"time\": \"11:00\" },\n    \"lunch\": { \"enabled\": true, \"time\": \"13:00\" },\n    \"afternoon_snack\": { \"enabled\": false, \"time\": \"16:00\" },\n    \"dinner\": { \"enabled\": true, \"time\": \"20:00\" }\n  }\n}"
+                },
+                "url": "{{baseUrl}}/api/diet-profile/meal-slots",
+                "description": "Set reminder times for 5 fixed meal slots (HH:mm, server timezone Asia/Tehran). At least one slot must be enabled."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Diet Plans",
+          "item": [
+            {
+              "name": "POST /api/diet-plans/generate",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [],
+                "url": "{{baseUrl}}/api/diet-plans/generate",
+                "description": "Generates a 7-day AI diet plan from the user's profile. Archives any previous active plan. Requires `AI_API_KEY` in server `.env`."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 201) {",
+                      "  const id = pm.response.json().data?.id;",
+                      "  if (id) {",
+                      "    pm.collectionVariables.set('dietPlanId', id);",
+                      "    pm.environment.set('dietPlanId', id);",
+                      "    console.log('Saved dietPlanId:', id);",
+                      "  }",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /api/diet-plans (active)",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/diet-plans",
+                "description": "Returns the current active weekly diet plan."
+              },
+              "response": []
+            },
+            {
+              "name": "GET /api/diet-plans/history",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/diet-plans/history?page=1&limit=10",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "diet-plans", "history"],
+                  "query": [
+                    { "key": "page", "value": "1" },
+                    { "key": "limit", "value": "10" }
+                  ]
+                },
+                "description": "Paginated history of all diet plans (active + archived)."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Meal Logs",
+          "item": [
+            {
+              "name": "POST /api/meal-logs",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"slot\": \"breakfast\",\n  \"day\": \"saturday\"\n}"
+                },
+                "url": "{{baseUrl}}/api/meal-logs",
+                "description": "Mark a meal as consumed. Title is taken from the active plan for the given day/slot unless `title` override is sent.\n\nDay keys: saturday … friday.\nSlot keys: breakfast, morning_snack, lunch, afternoon_snack, dinner."
+              },
+              "response": []
+            },
+            {
+              "name": "GET /api/meal-logs/last",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/meal-logs/last",
+                "description": "Returns the most recently logged meal for the home screen widget."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Notifications",
+          "item": [
+            {
+              "name": "POST /api/notifications/tokens",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"token\": \"{{fcmToken}}\",\n  \"deviceId\": \"{{deviceId}}\",\n  \"platform\": \"android\"\n}"
+                },
+                "url": "{{baseUrl}}/api/notifications/tokens",
+                "description": "Register FCM device token for meal/supplement reminders. Server needs Firebase env vars configured."
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /api/notifications/tokens/:token",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/notifications/tokens/{{fcmToken}}",
+                "description": "Unregister FCM token on logout or when notifications are disabled."
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "Supplements",
+          "item": [
+            {
+              "name": "GET /api/supplements",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/supplements"
+              },
+              "response": []
+            },
+            {
+              "name": "POST /api/supplements",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "POST",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"name\": \"ویتامین D\",\n  \"dosageNote\": \"یک عدد بعد از صبحانه\",\n  \"times\": [\"08:00\", \"20:00\"],\n  \"linkedMealSlot\": \"breakfast\"\n}"
+                },
+                "url": "{{baseUrl}}/api/supplements",
+                "description": "Add supplement or medication with reminder times (HH:mm)."
+              },
+              "response": [],
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (pm.response.code === 201) {",
+                      "  const id = pm.response.json().data?.id;",
+                      "  if (id) {",
+                      "    pm.collectionVariables.set('supplementId', id);",
+                      "    pm.environment.set('supplementId', id);",
+                      "  }",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "PATCH /api/supplements/:id",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "PATCH",
+                "header": [{ "key": "Content-Type", "value": "application/json" }],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"isActive\": false\n}"
+                },
+                "url": "{{baseUrl}}/api/supplements/{{supplementId}}",
+                "description": "Update supplement fields or deactivate reminders."
+              },
+              "response": []
+            },
+            {
+              "name": "DELETE /api/supplements/:id",
+              "request": {
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+                },
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/api/supplements/{{supplementId}}"
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "DeepSeek (Direct)",
+      "description": "Direct calls to DeepSeek API — bypasses What2Eat backend.\n\nSet `deepseekApiKey` in environment (same as `AI_API_KEY` in `.env`).\n\nUse these to verify API key, balance, and JSON output shape.",
+      "item": [
+        {
+          "name": "Ping — Simple Completion",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{deepseekApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"{{aiModel}}\",\n  \"messages\": [\n    { \"role\": \"user\", \"content\": \"Reply with exactly: OK\" }\n  ],\n  \"temperature\": {{aiTemperature}},\n  \"max_tokens\": 10,\n  \"stream\": false\n}"
+            },
+            "url": "{{deepseekBaseUrl}}/chat/completions",
+            "description": "Minimal request to verify API key, connectivity, and balance."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const key = pm.environment.get('deepseekApiKey') || pm.collectionVariables.get('deepseekApiKey');",
+                  "if (!key) {",
+                  "  console.warn('Set deepseekApiKey in environment (from AI_API_KEY in .env)');",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('DeepSeek reachable', () => {",
+                  "  pm.expect([200, 401, 402]).to.include(pm.response.code);",
+                  "});",
+                  "",
+                  "if (pm.response.code === 402) {",
+                  "  console.error('Insufficient balance — top up at platform.deepseek.com');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recipe JSON — Calorie goal mode",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{deepseekApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"{{aiModel}}\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"شما یک آشپز فارسی هستید. فقط JSON معتبر برگردانید. اول غذای واقعی و سنتی پیشنهاد بده. کلیدها: title, description, ingredients, instructions, calories, prepTime, cookTime, servings, category.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"یک دستور پخت حرفه‌ای پیشنهاد بده. کشور مشخص نشده؛ همه آشپزی‌های جهانی مجاز است. سقف کالری کل غذا: حداکثر 600 کالری. برای 1 نفر. مواد را خودت انتخاب کن.\"\n    }\n  ],\n  \"response_format\": { \"type\": \"json_object\" },\n  \"temperature\": {{aiTemperature}},\n  \"stream\": false\n}"
+            },
+            "url": "{{deepseekBaseUrl}}/chat/completions",
+            "description": "Mirrors backend goal-mode prompt (calorie only, no ingredients)."
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const content = pm.response.json().choices?.[0]?.message?.content;",
+                  "pm.test('Returns parseable JSON', () => JSON.parse(content));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Recipe JSON — Country + exclusions",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{deepseekApiKey}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"{{aiModel}}\",\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"شما یک آشپز فارسی هستید. فقط JSON معتبر برگردانید. اول نزدیک‌ترین غذای واقعی کشور انتخاب‌شده را پیشنهاد بده. کلیدها: title, description, ingredients, instructions, calories, prepTime, cookTime, servings, category.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"یک دستور پخت حرفه‌ای پیشنهاد بده. کشور/آشپزی: ایران. مواد موجود: مرغ. این غذاها را پیشنهاد نده: چلو مرغ، سالاد الویه. توضیحات کاربر: غذای اصلی، تند نباشد.\"\n    }\n  ],\n  \"response_format\": { \"type\": \"json_object\" },\n  \"temperature\": {{aiTemperature}},\n  \"stream\": false\n}"
+            },
+            "url": "{{deepseekBaseUrl}}/chat/completions",
+            "description": "Mirrors backend prompt with country, pantry ingredients, exclusions, and notes."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Flows",
+      "description": "Run folder with Collection Runner for end-to-end smoke test.\n\nOrder: Health → Auth → Load recipeOptions → Generate (calorie) → Get recipe.",
+      "item": [
+        {
+          "name": "1. Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          },
+          "response": []
+        },
+        {
+          "name": "2. Request OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNumber\": \"{{mobileNumber}}\",\n  \"deviceId\": \"{{deviceId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/otp/request"
+          },
+          "response": []
+        },
+        {
+          "name": "3. Verify OTP",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mobileNumber\": \"{{mobileNumber}}\",\n  \"otpCode\": \"{{otpCode}}\",\n  \"deviceId\": \"{{deviceId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/otp/verify"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "if (body.accessToken) pm.collectionVariables.set('accessToken', body.accessToken);",
+                  "if (body.refreshToken) pm.collectionVariables.set('refreshToken', body.refreshToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4. GET /me — load recipeOptions",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/auth/me"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const data = pm.response.json().data;",
+                  "const country = data?.recipeOptions?.countries?.find(c => c.isAvailable);",
+                  "if (country) pm.collectionVariables.set('countryId', country.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "5. Generate Recipe (calorie only)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"calorieLimit\": 600,\n  \"servings\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/recipes/generate"
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const id = pm.response.json().data?.id;",
+                  "if (id) pm.collectionVariables.set('recipeId', id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "6. Get Recipe",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/recipes/{{recipeId}}"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

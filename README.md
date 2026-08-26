@@ -1,0 +1,514 @@
+# FitSho Backend
+
+FitSho is a REST API backend for a personal nutrition & health app. Users authenticate with a mobile OTP, build a `DietProfile` (BMI/TDEE-driven), generate an AI-powered weekly `DietPlan`, log meals for compliance stats, track `Supplement`s, and receive push-notification reminders via a cron scheduler.
+
+The project follows **Clean Architecture** with **TDD** (Test-Driven Development).
+
+---
+
+## Table of Contents
+
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Project Structure](#project-structure)
+- [Data Models](#data-models)
+- [Features](#features)
+- [API Reference](#api-reference)
+- [Authentication Flow](#authentication-flow)
+- [AI Diet Plan Generation](#ai-diet-plan-generation)
+- [Notification Scheduler](#notification-scheduler)
+- [Environment Variables](#environment-variables)
+- [Setup](#setup)
+- [Testing](#testing)
+- [Error Handling](#error-handling)
+- [Development Conventions](#development-conventions)
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+|-------|------------|
+| Runtime | Node.js (LTS), ES Modules (`"type": "module"`) |
+| HTTP Framework | Express 5 |
+| Database | PostgreSQL 15 |
+| ORM | Prisma 6 |
+| Cache / OTP | Redis 7 |
+| Authentication | JWT (`jsonwebtoken`) + bcryptjs |
+| AI | OpenAI-compatible chat-completions API (default: DeepSeek) |
+| Push Notifications | Firebase Admin (FCM) |
+| Scheduler | `node-cron` |
+| HTTP Client | Axios |
+| Security | Helmet, CORS, compression |
+| Testing | Jest 30 + Supertest |
+| Dev Tools | Nodemon, ESLint, Prettier |
+
+Infrastructure is containerized via **Docker Compose** (PostgreSQL + Redis).
+
+---
+
+## Architecture
+
+The codebase is organized into four layers with strict dependency direction: **interfaces → application → domain ← infrastructure**.
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  interfaces/http                                            │
+│  Routes, Controllers, Middlewares, Express app              │
+└──────────────────────────┬──────────────────────────────────┘
+                           │
+┌──────────────────────────▼──────────────────────────────────┐
+│  application                                                │
+│  Use Cases, Services, Port interfaces (IDietPlanGenerator…) │
+└──────────────────────────┬──────────────────────────────────┘
+                           │
+┌──────────────────────────▼──────────────────────────────────┐
+│  domain                                                     │
+│  AppError hierarchy (ValidationError, NotFoundError, …)     │
+└──────────────────────────┬──────────────────────────────────┘
+                           │
+┌──────────────────────────▼──────────────────────────────────┐
+│  infrastructure                                             │
+│  Prisma repositories, Redis OTP, AI clients, cron scheduler │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Layer Responsibilities
+
+| Layer | Path | Responsibility |
+|-------|------|----------------|
+| **Domain** | `src/domain/` | Shared error types and enterprise rules |
+| **Application** | `src/application/` | Business logic: use cases, services, repository/generator ports |
+| **Infrastructure** | `src/infrastructure/` | External adapters: Prisma, Redis, JWT, AI HTTP client, FCM, cron |
+| **Interfaces** | `src/interfaces/http/` | HTTP entry point: routes, controllers, middlewares |
+
+### Key Design Patterns
+
+- **Ports & Adapters**: `IDietPlanGenerator`, `IDietPlanRepository` define contracts; infrastructure provides implementations.
+- **Use Cases**: Single-purpose classes (`GenerateWeeklyDietPlanUseCase`, `UpdateDietProfileUseCase`, etc.) encapsulate one operation each.
+- **Factory**: `createDietPlanGenerator()` wires the AI client from environment config.
+- **Centralized Error Handling**: `errorHandler` middleware maps `AppError` subclasses to HTTP status codes.
+
+---
+
+## Project Structure
+
+```
+fitsho-backend/
+├── prisma/
+│   ├── schema.prisma          # Database schema (User, DietProfile, DietPlan, MealLog, Supplement, FcmToken, Session)
+│   └── migrations/            # Prisma migration history
+├── src/
+│   ├── domain/
+│   │   └── errors/
+│   │       └── AppError.js    # ValidationError, UnauthorizedError, NotFoundError, ConflictError, ExternalServiceError, NonPersianTextError
+│   ├── application/
+│   │   ├── auth/
+│   │   │   └── AuthService.js               # OTP request/verify, token refresh, logout
+│   │   ├── user/
+│   │   │   ├── UpdateProfileUseCase.js       # Update user display name
+│   │   │   └── DeleteAccountUseCase.js       # Cascading account deletion
+│   │   ├── shared/
+│   │   │   └── PersianTextGuard.js           # Rejects Latin letters in user text fields
+│   │   ├── dietProfile/
+│   │   │   ├── dietProfileOptionsConfig.js   # Goals, activity levels, dietary preferences, meal slots
+│   │   │   ├── DietProfileOptionsService.js  # isAvailable per user tier
+│   │   │   ├── formatDietProfileForApi.js    # BMI / TDEE calculation
+│   │   │   └── UpdateDietProfileUseCase.js
+│   │   ├── dietPlan/
+│   │   │   ├── dietPlanConfig.js             # Week days, meal slot labels
+│   │   │   ├── DietPlanPromptBuilder.js      # Builds Persian AI prompts (biological goals only)
+│   │   │   ├── IDietPlanGenerator.js         # AI generation port
+│   │   │   ├── IDietPlanRepository.js        # DietPlan persistence port
+│   │   │   └── GenerateWeeklyDietPlanUseCase.js
+│   │   ├── mealLog/                          # Log meals, compliance stats
+│   │   ├── supplement/
+│   │   │   └── SupplementService.js
+│   │   └── notifications/                    # FCM token registration, reminder scheduling
+│   ├── infrastructure/
+│   │   ├── ai/
+│   │   │   ├── aiConfig.js                   # Reads AI_* env vars
+│   │   │   ├── DietPlanAiClient.js           # Chat-completions client for weekly plan generation
+│   │   │   └── dietPlanGeneratorFactory.js
+│   │   ├── auth/
+│   │   │   └── TokenService.js               # JWT access/refresh token lifecycle
+│   │   ├── database/
+│   │   │   ├── prisma.js
+│   │   │   ├── UserRepository.js
+│   │   │   ├── SessionRepository.js
+│   │   │   ├── DietProfileRepository.js
+│   │   │   ├── DietPlanRepository.js
+│   │   │   ├── MealLogRepository.js
+│   │   │   └── SupplementRepository.js
+│   │   ├── notifications/                    # Firebase Admin (FCM) client
+│   │   ├── scheduler/                        # node-cron reminder jobs
+│   │   └── redis/
+│   │       ├── client.js
+│   │       └── OtpRepository.js              # OTP + deviceId storage
+│   └── interfaces/http/
+│       ├── app.js             # Express setup (helmet, cors, morgan, routes)
+│       ├── server.js          # Entry point, reads PORT from env
+│       ├── controllers/       # authController, dietProfileController, dietPlanController, mealLogController, supplementController, notificationController
+│       ├── middlewares/
+│       │   ├── auth.middleware.js
+│       │   └── errorHandler.js
+│       └── routes/
+│           ├── index.js       # Route aggregator
+│           ├── health.js
+│           ├── auth.js
+│           ├── dietProfile.js
+│           ├── dietPlans.js
+│           ├── mealLogs.js
+│           ├── supplements.js
+│           └── notifications.js
+├── docs/
+├── tests/
+│   ├── setup.js               # Sets JWT_SECRET for test runs
+│   ├── health.test.js
+│   ├── integration/           # End-to-end API tests (auth, dietProfile, dietPlan, mealLog, supplement, notifications)
+│   └── unit/                  # Isolated tests (use cases, services, AI config, prompt builder)
+├── .env.example
+├── docker-compose.yml
+├── jest.config.js
+└── package.json
+```
+
+---
+
+## Data Models
+
+Defined in `prisma/schema.prisma`:
+
+### User
+| Field | Type | Notes |
+|-------|------|-------|
+| `id` | UUID | Primary key |
+| `mobile` | String | Unique, Iranian format `09XXXXXXXXX` |
+| `name` | String? | Optional display name |
+| `createdAt` / `updatedAt` | DateTime | Auto-managed |
+
+Relations: `sessions`, `dietProfile` (1:1), `dietPlans`, `mealLogs`, `fcmTokens`, `supplements` (1:N).
+
+### DietProfile
+| Field | Type | Notes |
+|-------|------|-------|
+| `userId` | UUID | Unique FK → User |
+| `age`, `heightCm`, `weightKg`, `gender` | — | Used for BMI / calorie target computation |
+| `goal`, `goalNotes` | — | `weight_loss`, `weight_gain`, `muscle_gain`, `maintenance`, `fitness` |
+| `activityLevel` | — | Feeds TDEE calculation |
+| `doesExercise`, `exerciseType`, `exerciseDaysPerWeek` | — | Optional exercise profile |
+| `dietaryPreferences` | String[] | e.g. `vegan`, `keto` |
+| `allergiesNotes` | String? | Free-text allergies/restrictions |
+| `mealSlots` | JSON | Per-slot enabled flag + reminder time |
+| `bmi`, `dailyCalorieTarget` | — | Computed and cached |
+
+### DietPlan
+| Field | Type | Notes |
+|-------|------|-------|
+| `userId` | UUID | FK → User |
+| `status` | String | `active` by default |
+| `dailyCalorieTarget` | Int? | Snapshot from the profile at generation time |
+| `days` | JSON | `[{ day, meals: { breakfast, morning_snack, lunch, afternoon_snack, dinner } }]`, 7 days |
+
+### MealLog
+| Field | Type | Notes |
+|-------|------|-------|
+| `userId` | UUID | FK → User |
+| `slot`, `day`, `title` | — | Which planned meal was consumed |
+| `consumedAt` | DateTime | Timestamp of consumption |
+
+### Supplement
+| Field | Type | Notes |
+|-------|------|-------|
+| `userId` | UUID | FK → User |
+| `name`, `dosageNote` | — | Persian text, guarded against Latin letters |
+| `times` | JSON | Reminder times |
+| `linkedMealSlot` | String? | Optional tie-in to a meal slot |
+| `isActive` | Boolean | Soft on/off toggle |
+
+### FcmToken
+| Field | Type | Notes |
+|-------|------|-------|
+| `userId` | UUID | FK → User |
+| `token` | String | Unique device push token |
+| `deviceId`, `platform` | — | Metadata for the cron notifier |
+
+### Session
+Single-session policy: on each successful OTP verification, all existing sessions for that user are deleted before creating a new one.
+
+---
+
+## Features
+
+### 1. Health Check
+- `GET /health` — Probes PostgreSQL and Redis.
+
+### 2. Authentication (OTP + JWT)
+- Iranian mobile OTP via **SMS.ir**, JWT access/refresh tokens, single active session per user.
+- `GET /api/auth/me` returns the profile plus `dietProfileOptions` (genders, goals, activity levels, dietary preferences) for building onboarding pickers.
+
+### 3. DietProfile — BMI / TDEE
+- `PUT /api/diet-profile` computes and stores `bmi` and `dailyCalorieTarget` from age/height/weight/gender/activity/goal.
+- `PUT /api/diet-profile/meal-slots` toggles which meal slots are active and their reminder times.
+
+### 4. DietPlan — AI Weekly Generation
+- `POST /api/diet-plans/generate` builds a Persian prompt strictly from the user's `DietProfile` (goal, BMI, activity, dietary preferences, allergies) and calls the AI provider for a 7-day plan.
+- Only one `active` plan per user; regenerating replaces it.
+
+### 5. MealLog — Compliance Stats
+- Log a consumed meal, fetch today's logs, the last logged meal, and aggregate compliance stats against the active plan.
+
+### 6. Supplements
+- CRUD for supplement reminders, each with its own schedule and optional meal-slot link.
+
+### 7. Notifications (Cron Scheduler)
+- Register/unregister FCM device tokens.
+- A `node-cron` job (`src/infrastructure/scheduler/`) walks active meal slots and supplement times and pushes reminders via Firebase Admin.
+
+---
+
+## API Reference
+
+Base URL: `http://localhost:3000` (configurable via `PORT`). **`/api/diet-plans` is the primary data entry point for the app.**
+
+### Response Envelope
+
+```json
+{ "success": true, "data": { } }
+```
+
+Auth endpoints (`otp/verify`, `refresh`) return tokens at the top level without the `success` wrapper. Errors:
+
+```json
+{ "success": false, "message": "Human-readable error message" }
+```
+
+Some errors include a machine-readable `code` (e.g. `NON_PERSIAN_TEXT`) that mobile clients should branch on.
+
+### Endpoints Summary
+
+| Method | Path | Auth | Description |
+|--------|------|------|-------------|
+| `GET` | `/health` | No | Service health check |
+| `POST` | `/api/auth/otp/request` | No | Request OTP |
+| `POST` | `/api/auth/otp/verify` | No | Verify OTP, get tokens |
+| `POST` | `/api/auth/refresh` | No | Refresh access token |
+| `POST` | `/api/auth/logout` | Yes | Invalidate session |
+| `GET` | `/api/auth/me` | Yes | Get current user + diet profile options |
+| `PATCH` | `/api/auth/me` | Yes | Update user name |
+| `DELETE` | `/api/auth/me` | Yes | Permanently delete account |
+| `GET` | `/api/diet-profile/options` | Yes | Goals, activity levels, genders, dietary preferences |
+| `GET` | `/api/diet-profile` | Yes | Get current diet profile (with BMI / calorie target) |
+| `PUT` | `/api/diet-profile` | Yes | Create/update diet profile |
+| `PUT` | `/api/diet-profile/meal-slots` | Yes | Update meal slot enabled/time |
+| `POST` | `/api/diet-plans/generate` | Yes | Generate a new weekly AI diet plan |
+| `GET` | `/api/diet-plans` | Yes | Get the active diet plan |
+| `GET` | `/api/diet-plans/history` | Yes | List past diet plans |
+| `DELETE` | `/api/diet-plans/:id` | Yes | Delete a diet plan |
+| `POST` | `/api/meal-logs` | Yes | Log a consumed meal |
+| `GET` | `/api/meal-logs/last` | Yes | Get the most recently logged meal |
+| `GET` | `/api/meal-logs/today` | Yes | Get today's logged meals |
+| `GET` | `/api/meal-logs/stats` | Yes | Get compliance stats |
+| `GET` | `/api/supplements` | Yes | List supplements |
+| `POST` | `/api/supplements` | Yes | Add a supplement |
+| `PATCH` | `/api/supplements/:id` | Yes | Update a supplement |
+| `DELETE` | `/api/supplements/:id` | Yes | Remove a supplement |
+| `POST` | `/api/notifications/tokens` | Yes | Register an FCM device token |
+| `DELETE` | `/api/notifications/tokens/:token` | Yes | Unregister an FCM device token |
+
+---
+
+## Authentication Flow
+
+```
+Client                          Server                         Redis / DB
+  │                               │                               │
+  │── POST /otp/request ─────────►│                               │
+  │   { mobileNumber, deviceId }  │── save OTP + deviceId ───────►│ Redis
+  │◄── { success: true } ─────────│                               │
+  │                               │                               │
+  │── POST /otp/verify ──────────►│                               │
+  │   { mobileNumber, otpCode,    │── validate OTP ──────────────►│ Redis
+  │     deviceId }                │── find/create user ──────────►│ PostgreSQL
+  │                               │── delete old sessions ───────►│ PostgreSQL
+  │                               │── create new session ────────►│ PostgreSQL
+  │◄── { accessToken,            │                               │
+  │      refreshToken, user } ────│                               │
+  │                               │                               │
+  │── GET /api/diet-plans ───────►│                               │
+  │   Authorization: Bearer ...   │── verify JWT + session ──────►│ PostgreSQL
+  │◄── { success, data } ─────────│                               │
+```
+
+**Auth middleware** (`auth.middleware.js`): extracts the Bearer token, verifies JWT signature/expiry, confirms an active session for `userId` + `deviceId`, and attaches `req.user`.
+
+---
+
+## AI Diet Plan Generation
+
+### Provider Configuration
+
+The AI layer supports **any OpenAI-compatible** chat-completions endpoint via environment variables:
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `AI_PROVIDER` | `deepseek` | Provider identifier (informational) |
+| `AI_BASE_URL` | `https://api.deepseek.com` | API base URL |
+| `AI_API_KEY` | — | API key (falls back to `DEEPSEEK_API_KEY`) |
+| `AI_MODEL` | `deepseek-chat` | Model name |
+| `AI_TEMPERATURE` | `0.3` | Sampling temperature |
+
+### Generation Pipeline
+
+```
+DietProfile
+    │
+    ▼
+DietPlanPromptBuilder.build()   → { system, user } Persian prompts strictly
+    │                              scoped to goal, BMI, activity, diet, allergies
+    ▼
+DietPlanAiClient.generate()
+    │  POST /chat/completions, temperature from AI_TEMPERATURE
+    ▼
+JSON parse + 7-day schema validation
+    │
+    ▼
+DietPlanRepository.create()     → persisted as the new active plan
+    │
+    ▼
+Response to client
+```
+
+The prompt builder is intentionally scoped to **biological goals only** (weight loss, weight/muscle gain, maintenance, fitness) — it has no cuisine/country/style inputs, so every generated plan stays aligned with the user's health data rather than culinary preference.
+
+---
+
+## Notification Scheduler
+
+`src/infrastructure/scheduler/` runs a `node-cron` job that periodically checks each user's active meal slots and supplement reminder times, then pushes a notification through Firebase Admin (FCM) to their registered device tokens (`src/infrastructure/notifications/`). Firebase Admin credentials are required for this to function — see [Environment Variables](#environment-variables).
+
+---
+
+## Environment Variables
+
+Copy `.env.example` to `.env`:
+
+```bash
+cp .env.example .env
+```
+
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `PORT` | No | HTTP port (default: `3000`) |
+| `NODE_ENV` | No | `test`/`development` = sandbox or fixed OTP; `production` = SMS.ir production |
+| `DATABASE_URL` | Yes | PostgreSQL connection string (`fitsho_db`) |
+| `REDIS_URL` | Yes | Redis connection string |
+| `JWT_SECRET` | Yes | Secret for signing JWTs |
+| `JWT_ACCESS_EXPIRES_IN` / `JWT_REFRESH_EXPIRES_IN` | No | Token TTLs (code defaults: `15m` / `7d`) |
+| `SMS_IR_SANDBOX_API_KEY` / `SMS_IR_SANDBOX_TEMPLATE_ID` | Dev | Sandbox OTP delivery |
+| `SMS_IR_API_KEY` / `SMS_IR_TEMPLATE_ID` | Prod | Production OTP delivery |
+| `SMS_IR_VERIFY_PARAMETER_NAME` | No | Template parameter name (default `Code`) |
+| `AI_PROVIDER` / `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` / `AI_TEMPERATURE` | Yes* | Diet plan AI provider config |
+| `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` | Yes* | Fallback for `AI_API_KEY` / `AI_BASE_URL` |
+| `FIREBASE_PROJECT_ID` | Yes | Firebase Admin service account project |
+| `FIREBASE_CLIENT_EMAIL` | Yes | Firebase Admin service account email |
+| `FIREBASE_PRIVATE_KEY` | Yes | Firebase Admin service account private key (`\n` newlines) |
+| `OTP_EXPIRY_SECONDS` | No | Documented for reference (Redis TTL is 300s in code) |
+
+\* At least one of `AI_API_KEY` or `DEEPSEEK_API_KEY` must be set for diet plan generation.
+
+---
+
+## Setup
+
+### Prerequisites
+
+- Node.js (LTS)
+- Docker & Docker Compose
+- npm
+
+### Installation
+
+```bash
+# 1. Install dependencies
+npm install
+
+# 2. Configure environment
+cp .env.example .env
+# Edit .env with your values (JWT_SECRET, AI_API_KEY, Firebase credentials)
+
+# 3. Start PostgreSQL and Redis
+docker-compose up -d
+
+# 4. Run database migrations
+npx prisma migrate dev
+
+# 5. Start development server (with hot reload)
+npm run dev
+```
+
+### Production
+
+```bash
+npm start
+```
+
+Server entry point: `src/interfaces/http/server.js`
+
+### NPM Scripts
+
+| Script | Command | Description |
+|--------|---------|-------------|
+| `start` | `node src/interfaces/http/server.js` | Production server |
+| `dev` | `nodemon src/interfaces/http/server.js` | Development with reload |
+| `test` | Jest | Run all tests |
+| `test:watch` | Jest `--watch` | Watch mode |
+| `test:coverage` | Jest `--coverage` | Coverage report |
+
+---
+
+## Testing
+
+The project uses **TDD**: write failing tests first, implement minimal code, refactor.
+
+```bash
+npm test
+```
+
+| Directory | Scope |
+|-----------|-------|
+| `tests/integration/` | Full HTTP request/response cycle via Supertest |
+| `tests/unit/` | Isolated use cases, services, AI config, prompt builder |
+| `tests/health.test.js` | Health endpoint smoke test |
+
+Integration tests require running PostgreSQL and Redis (same as `docker-compose up -d`). Tests run sequentially (`maxWorkers: 1`) to avoid database conflicts. Coverage output is written to `coverage/`.
+
+---
+
+## Error Handling
+
+All application errors extend `AppError`:
+
+| Error Class | HTTP Status | `code` | When |
+|-------------|-------------|--------|------|
+| `ValidationError` | 400 | — | Invalid input (missing fields, wrong types) |
+| `InvalidOtpError` | 400 | `INVALID_OTP` | Wrong OTP code on verify |
+| `OtpExpiredError` | 400 | `OTP_EXPIRED` | OTP missing or expired on verify |
+| `UnauthorizedError` | 401 | — | Invalid/expired token or session |
+| `NotFoundError` | 404 | — | Resource not found (diet plan, supplement) |
+| `ConflictError` | 409 | — | Duplicate resource |
+| `NonPersianTextError` | 422 | `NON_PERSIAN_TEXT` | Latin letters in user-provided text fields |
+| `ExternalServiceError` | 502 | — | AI provider failure or invalid response |
+| Unhandled | 500 | — | Unexpected server error |
+
+---
+
+## Development Conventions
+
+1. **Clean Architecture**: New features add a use case in `application/`, a repository in `infrastructure/`, and a route + controller in `interfaces/`.
+2. **TDD**: Write tests in `tests/` before implementing logic.
+3. **ES Modules**: All source files use `import`/`export` (`.js` extension required).
+4. **Persian content**: AI-generated diet plans and prompts are in Persian; API field names and error messages are in English.
+5. **Single session**: Only one active session per user; new login invalidates previous tokens.
+6. **No Persian comments in code**: Comments and identifiers are in English.
+7. **Dependency injection**: Controllers instantiate repositories and wire use cases at module level.

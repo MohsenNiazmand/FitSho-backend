@@ -1,0 +1,102 @@
+import { ValidationError, NotFoundError } from '../../domain/errors/AppError.js';
+import { DietPlanPromptBuilder } from './DietPlanPromptBuilder.js';
+import { formatDietPlanForApi } from './formatDietPlanForApi.js';
+
+export class GenerateWeeklyDietPlanUseCase {
+  constructor(dietProfileRepository, dietPlanRepository, dietPlanGenerator, promptBuilder) {
+    this.dietProfileRepository = dietProfileRepository;
+    this.dietPlanRepository = dietPlanRepository;
+    this.dietPlanGenerator = dietPlanGenerator;
+    this.promptBuilder = promptBuilder ?? new DietPlanPromptBuilder();
+  }
+
+  async execute(userId) {
+    const profile = await this.dietProfileRepository.findByUserId(userId);
+
+    if (!profile) {
+      throw new ValidationError('Complete your diet profile before generating a weekly plan');
+    }
+
+    const prompt = this.promptBuilder.build(profile);
+    const generated = await this.dietPlanGenerator.generate(prompt);
+
+    // Only touch the existing active plan once generation has succeeded, so a
+    // failed AI call or invalid response never leaves the user without an
+    // active plan.
+    await this.dietPlanRepository.archiveActiveByUserId(userId);
+
+    const saved = await this.dietPlanRepository.create({
+      userId,
+      status: 'active',
+      dailyCalorieTarget: generated.dailyCalorieTarget,
+      days: generated.days,
+    });
+
+    return formatDietPlanForApi(saved);
+  }
+}
+
+export class GetActiveDietPlanUseCase {
+  constructor(dietPlanRepository) {
+    this.dietPlanRepository = dietPlanRepository;
+  }
+
+  async execute(userId) {
+    const plan = await this.dietPlanRepository.findActiveByUserId(userId);
+
+    if (!plan) {
+      throw new NotFoundError('Active diet plan not found');
+    }
+
+    return formatDietPlanForApi(plan);
+  }
+}
+
+export class ListDietPlansUseCase {
+  constructor(dietPlanRepository) {
+    this.dietPlanRepository = dietPlanRepository;
+  }
+
+  async execute(userId, input = {}) {
+    const { page, limit } = this._validate(input);
+    const { items, total } = await this.dietPlanRepository.listByUserId(userId, { page, limit });
+
+    return {
+      items: items.map((plan) => formatDietPlanForApi(plan)),
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: total === 0 ? 0 : Math.ceil(total / limit),
+      },
+    };
+  }
+
+  _validate(input) {
+    const page = input.page === undefined ? 1 : input.page;
+    if (!Number.isInteger(page) || page <= 0) {
+      throw new ValidationError('page must be a positive integer');
+    }
+
+    const limit = input.limit === undefined ? 10 : input.limit;
+    if (!Number.isInteger(limit) || limit <= 0 || limit > 50) {
+      throw new ValidationError('limit must be a positive integer up to 50');
+    }
+
+    return { page, limit };
+  }
+}
+
+export class DeleteDietPlanUseCase {
+  constructor(dietPlanRepository) {
+    this.dietPlanRepository = dietPlanRepository;
+  }
+
+  async execute(id, userId) {
+    const deleted = await this.dietPlanRepository.deleteById(id, userId);
+    if (!deleted) {
+      throw new NotFoundError('Diet plan not found');
+    }
+    return true;
+  }
+}
