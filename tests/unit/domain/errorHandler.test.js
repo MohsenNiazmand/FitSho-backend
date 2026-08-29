@@ -1,4 +1,4 @@
-import { ContentModerationError, ValidationError, NonPersianTextError } from '../../../src/domain/errors/AppError.js';
+import { ValidationError, NonPersianTextError } from '../../../src/domain/errors/AppError.js';
 import { errorHandler } from '../../../src/interfaces/http/middlewares/errorHandler.js';
 
 function createMockResponse() {
@@ -18,20 +18,6 @@ function createMockResponse() {
 }
 
 describe('errorHandler', () => {
-  it('includes machine-readable code for ContentModerationError', () => {
-    const res = createMockResponse();
-    const err = new ContentModerationError();
-
-    errorHandler(err, {}, res, () => {});
-
-    expect(res.statusCode).toBe(422);
-    expect(res.body).toEqual({
-      success: false,
-      message: 'برخی مواد وارد شده برای پخت غذا مناسب نیست. لطفاً مواد خوردنی واقعی وارد کنید.',
-      code: 'FORBIDDEN_INGREDIENTS',
-    });
-  });
-
   it('includes machine-readable code for NonPersianTextError', () => {
     const res = createMockResponse();
     const err = new NonPersianTextError();

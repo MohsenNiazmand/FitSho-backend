@@ -1,10 +1,35 @@
 # Flutter Client Integration
 
-Guide for integrating the What2Eat backend with the Flutter app.
+Guide for integrating the FitSho backend with the Flutter app. Base URL: `http://localhost:3000` (or your deployed host), configurable via `PORT` on the server.
+
+## Response envelope
+
+```json
+{ "success": true, "data": { } }
+```
+
+Errors:
+
+```json
+{ "success": false, "message": "Human-readable error message" }
+```
+
+Some errors include a machine-readable `code` (see [Error codes](#error-codes-branch-on-code)) that the client should branch on instead of parsing `message`.
+
+Auth endpoints (`otp/verify`, `refresh`) return tokens at the top level, without the `success` wrapper.
+
+## Auth flow
+
+1. `POST /api/auth/otp/request` with `{ mobileNumber, deviceId }` (Iranian format `09XXXXXXXXX`).
+2. `POST /api/auth/otp/verify` with `{ mobileNumber, otpCode, deviceId }` → `{ accessToken, refreshToken, user }`.
+3. Store both tokens. Send `Authorization: Bearer <accessToken>` on every authenticated request.
+4. On `401`, call `POST /api/auth/refresh` with `{ refreshToken, deviceId }` → `{ accessToken }`, then retry the original request once.
+5. **Single-session policy**: a new successful login on any device invalidates all previous sessions for that user — a stale token starts returning `401` immediately.
+6. `POST /api/auth/logout` (requires `Authorization`) invalidates the current device's session.
 
 ## Bootstrap after login
 
-Call `GET /api/auth/me` after OTP verify. Response includes `recipeOptions`:
+Call `GET /api/auth/me` after OTP verify. Response includes `dietProfileOptions` for building onboarding pickers:
 
 ```json
 {
@@ -13,11 +38,10 @@ Call `GET /api/auth/me` after OTP verify. Response includes `recipeOptions`:
     "id": "uuid",
     "mobileNumber": "09123456789",
     "name": null,
-    "recipeOptions": {
-      "countries": [
-        { "id": "iran", "label": "ایران", "isAvailable": true },
-        { "id": "japan", "label": "ژاپن", "isAvailable": false }
-      ],
+    "dietProfileOptions": {
+      "genders": [{ "id": "male", "label": "مرد" }],
+      "goals": [{ "id": "weight_loss", "label": "کاهش وزن" }],
+      "activityLevels": [{ "id": "moderate", "label": "فعالیت متوسط" }],
       "dietaryPreferences": [
         { "id": "vegan", "label": "وگان", "isAvailable": true }
       ]
@@ -26,15 +50,14 @@ Call `GET /api/auth/me` after OTP verify. Response includes `recipeOptions`:
 }
 ```
 
-- Use `id` as API value, `label` for UI text.
-- If `isAvailable` is `false`, show locked/disabled (Pro later).
-- No separate preferences API — selections go directly to generate.
+- Use `id` as the API value, `label` for UI text.
+- If `isAvailable` is `false` on a dietary preference, show it locked/disabled (Pro tier — not yet enforced server-side beyond this flag).
 
-## Delete account
+## Update profile / delete account
 
-`DELETE /api/auth/me` (requires `Authorization` header).
+`PATCH /api/auth/me` with `{ "name": "..." }` updates the display name.
 
-Permanently deletes the user and all related data (sessions, favorites, diet profile, diet plans, meal logs, FCM tokens, supplements) via cascading delete. There is no undo.
+`DELETE /api/auth/me` (requires `Authorization`) permanently deletes the user and all related data (sessions, diet profile, diet plans, meal logs, FCM tokens, supplements) via cascading delete. There is no undo.
 
 ```json
 { "success": true, "message": "Account deleted successfully" }
@@ -42,87 +65,18 @@ Permanently deletes the user and all related data (sessions, favorites, diet pro
 
 After a successful response, discard the local access/refresh tokens and any cached user/session state, and navigate to the login/onboarding screen — the tokens are invalidated server-side (401 on next use) since the session row is deleted along with the user.
 
-## Generate recipe
-
-`POST /api/recipes/generate`
-
-When image search is configured (`UNSPLASH_ACCESS_KEY`), the response may include an `image` field with a direct HTTPS URL suitable for `CachedNetworkImage`. If no image is found, the field is omitted — use your local placeholder in Flutter.
-
-Newly generated recipes always include `isFavorite: false`.
-
-## List and detail recipes
-
-`GET /api/recipes` and `GET /api/recipes/:id` accept an optional `Authorization` header.
-
-- Authenticated: each recipe includes `isFavorite: boolean` for the current user.
-- Unauthenticated: recipes are returned with `isFavorite: false`.
-- Use `isFavorite` on the detail screen heart icon — no need to call `GET /api/favorites` only to check one recipe.
-- Keep `GET /api/favorites` for the Favorites tab list.
-
-**At least one** of these must be set:
-
-| Field | Type | Example |
-|-------|------|---------|
-| `countries` | `string[]` | `["iran"]` |
-| `dietaryPreferences` | `string[]` | `["vegan"]` |
-| `ingredients` | `string[]` | `["مرغ", "پیاز"]` |
-| `calorieLimit` | `number` | `600` |
-| `servings` | `integer` | `2` |
-| `notes` | `string` | `غذای سبک، تند نباشد` |
-
-**Always optional:**
-
-| Field | Type | Example |
-|-------|------|---------|
-| `tools` | `string[]` | `["تابه"]` |
-| `exclusions` | `string[]` | `["چلو مرغ", "سالاد الویه"]` |
-
-### Example requests
-
-Calorie-only (gym):
-
-```json
-{ "calorieLimit": 600, "servings": 1 }
-```
-
-Country-only:
-
-```json
-{ "countries": ["italy"] }
-```
-
-Dietary-only:
-
-```json
-{ "dietaryPreferences": ["vegan"] }
-```
-
-Full example:
-
-```json
-{
-  "countries": ["iran"],
-  "dietaryPreferences": ["high_protein"],
-  "ingredients": ["مرغ"],
-  "tools": ["قابلمه"],
-  "calorieLimit": 800,
-  "servings": 2,
-  "exclusions": ["چلو مرغ", "سالاد الویه"],
-  "notes": "غذای اصلی، تند نباشد"
-}
-```
-
 ## Error codes (branch on `code`)
 
 | HTTP | code | When |
 |------|------|------|
-| 400 | — | Validation (empty body, unknown country id, locked option) |
+| 400 | — | Validation (missing/invalid field) |
 | 400 | `INVALID_OTP` | Wrong OTP on `/api/auth/otp/verify` |
 | 400 | `OTP_EXPIRED` | OTP missing/expired on `/api/auth/otp/verify` |
-| 401 | — | Missing/invalid token |
-| 422 | `NON_PERSIAN_TEXT` | Latin letters in Persian text fields |
-| 422 | `FORBIDDEN_INGREDIENTS` | Blocked terms in ingredients/tools/notes |
-| 502 | — | AI provider failure |
+| 401 | — | Missing/invalid/expired token, or session invalidated by a newer login |
+| 404 | — | Resource not found (diet profile, diet plan, supplement, ...) |
+| 409 | — | Duplicate resource |
+| 422 | `NON_PERSIAN_TEXT` | Latin letters in a Persian text field (`job`, `goalNotes`, `allergiesNotes`, `exerciseType`, supplement `dosageNote`/`name`) |
+| 502 | — | AI provider failure while generating a diet plan |
 
 Example:
 
@@ -136,10 +90,11 @@ Example:
 
 ## Persian input on client
 
-Backend rejects Latin letters in user text fields. Recommended Flutter formatter:
+The backend rejects Latin letters in free-text fields (`job`, `goalNotes`, `allergiesNotes`, `exerciseType`, supplement `name`/`dosageNote`). Recommended Flutter input formatter:
 
-- Allow Persian/Arabic letters, Persian/ASCII digits, spaces, common punctuation.
-- Country/dietary ids are English slugs from `recipeOptions` — send as-is, do not transliterate.
+- Allow Persian/Arabic letters, Persian/ASCII digits, spaces, and common punctuation.
+- Reject Latin letters client-side before submit to avoid a round-trip `422`.
+- `goal`, `activityLevel`, `gender`, and `dietaryPreferences` ids are English slugs from `dietProfileOptions` — send as-is, do not transliterate.
 
 ## Emulator networking
 
@@ -147,28 +102,23 @@ Backend rejects Latin letters in user text fields. Recommended Flutter formatter
 - Android emulator: `adb reverse tcp:3000 tcp:3000` then `http://127.0.0.1:3000`.
 - Genymotion: often `http://10.0.3.2:3000`.
 
-## Suggested Flutter UX
-
-- Load `recipeOptions` from `/me` once per session.
-- Multi-select countries and dietary preferences (respect `isAvailable`).
-- Optional sections: ingredients, tools, calorie, servings, exclusions (chips), notes (textarea).
-- Client validation: at least one constraint before submit — not all fields required.
-
 ## My Diet ("رژیم من") module
 
-New bottom-nav tab for personalized weekly diet plans, meal reminders, and supplements.
+The primary feature: personalized weekly diet plans, meal reminders, and supplements.
 
 ### Flow
 
-1. On first open: show onboarding form → `PUT /api/diet-profile`
-2. Load options from `GET /api/diet-profile/options` (genders, goals, activityLevels, dietaryPreferences)
-3. Generate plan → `POST /api/diet-plans/generate` (requires profile)
-4. Show weekly plan from `GET /api/diet-plans` (active plan)
-5. Let user set meal times → `PUT /api/diet-profile/meal-slots`
-6. Register FCM token after notification permission → `POST /api/notifications/tokens`
-7. Manage supplements → `GET/POST/PATCH/DELETE /api/supplements`
-8. Show last eaten meal on home → `GET /api/meal-logs/last`
-9. Mark meal as eaten → `POST /api/meal-logs` with `{ slot, day }`
+1. On first open: show onboarding form → `PUT /api/diet-profile`.
+2. Load options from `GET /api/diet-profile/options` (genders, goals, activityLevels, dietaryPreferences) — same shape as `dietProfileOptions` from `/me`.
+3. Generate plan → `POST /api/diet-plans/generate` (requires a saved diet profile).
+4. Show weekly plan from `GET /api/diet-plans` (active plan).
+5. If `PUT /api/diet-profile` responds with `shouldRegeneratePlan: true` (weight, goal, or activity level changed), prompt the user to regenerate the plan.
+6. Let user set meal times → `PUT /api/diet-profile/meal-slots`.
+7. Register FCM token after notification permission → `POST /api/notifications/tokens`.
+8. Manage supplements → `GET/POST/PATCH/DELETE /api/supplements`.
+9. Show last eaten meal on home → `GET /api/meal-logs/last`; today's log → `GET /api/meal-logs/today`; compliance stats → `GET /api/meal-logs/stats`.
+10. Mark meal as eaten → `POST /api/meal-logs` with `{ slot, day }` (optionally `title` to override the plan's title).
+11. Browse past plans → `GET /api/diet-plans/history?page=1&limit=10`; remove one → `DELETE /api/diet-plans/:id`.
 
 ### Diet profile — `PUT /api/diet-profile`
 
@@ -185,14 +135,16 @@ New bottom-nav tab for personalized weekly diet plans, meal reminders, and suppl
 | `goalNotes` | string (Persian) | no |
 | `exerciseType` | string (Persian) | if `doesExercise` |
 | `exerciseDaysPerWeek` | int 1–7 | if `doesExercise` |
-| `dietaryPreferences` | string[] | no |
+| `dietaryPreferences` | string[] (ids from options) | no |
 | `allergiesNotes` | string (Persian) | no |
+
+Response includes computed `bmi`, `dailyCalorieTarget`, and a `shouldRegeneratePlan` boolean (see step 5 above).
 
 ### Meal slots — `PUT /api/diet-profile/meal-slots`
 
-Fixed 5 keys: `breakfast`, `morning_snack`, `lunch`, `afternoon_snack`, `dinner`.
+Body: `{ "mealSlots": { ... } }` with all 5 fixed keys required: `breakfast`, `morning_snack`, `lunch`, `afternoon_snack`, `dinner`.
 
-Each: `{ "enabled": true, "time": "08:00" }` (HH:mm, Asia/Tehran on server).
+Each: `{ "enabled": true, "time": "08:00" }` (`HH:mm`, evaluated in `Asia/Tehran` on the server). At least one slot must be enabled.
 
 ### Weekly plan response
 
@@ -228,7 +180,16 @@ Each: `{ "enabled": true, "time": "08:00" }` (HH:mm, Asia/Tehran on server).
 }
 ```
 
-Day keys: `saturday` … `friday` (English). UI labels in Persian.
+Day keys: `saturday` … `friday` (English, in that order). Disabled meal slots are `null`. UI labels are in Persian; the client owns the day/slot → Persian label mapping.
+
+Regenerating (`POST /api/diet-plans/generate` again) archives the previous active plan and creates a new one — history is preserved via `GET /api/diet-plans/history`.
+
+### Meal logs
+
+- `POST /api/meal-logs` with `{ "slot": "breakfast", "day": "saturday" }` — requires an active plan; the meal title is pulled from the plan unless you pass an explicit `title`.
+- `GET /api/meal-logs/last` — most recently logged meal.
+- `GET /api/meal-logs/today` — all meals logged today.
+- `GET /api/meal-logs/stats` → `{ complianceRate, totalPlanned, totalConsumed }` for the current week against the active plan.
 
 ### FCM token — `POST /api/notifications/tokens`
 
@@ -236,12 +197,14 @@ Day keys: `saturday` … `friday` (English). UI labels in Persian.
 { "token": "fcm-device-token", "deviceId": "uuid", "platform": "android" }
 ```
 
+Unregister on logout / token refresh: `DELETE /api/notifications/tokens/:token`.
+
 Notification payload `data.type`:
 
 - `meal_reminder` — fields: `slot`, `day`
 - `supplement_reminder` — fields: `supplementId`
 
-Tap notification → open My Diet tab and show that meal/supplement.
+Tap notification → open My Diet tab and show that meal/supplement. Reminders are deduplicated server-side per minute, so the client does not need to guard against duplicate pushes.
 
 ### Supplements — `POST /api/supplements`
 
@@ -250,16 +213,19 @@ Tap notification → open My Diet tab and show that meal/supplement.
   "name": "ویتامین D",
   "dosageNote": "یک عدد بعد از صبحانه",
   "times": ["08:00", "20:00"],
-  "linkedMealSlot": "breakfast"
+  "linkedMealSlot": "breakfast",
+  "isActive": true
 }
 ```
 
+`times` is a non-empty array of `HH:mm` strings. `linkedMealSlot` is optional and must be one of the 5 meal slot keys when present. `PATCH /api/supplements/:id` accepts a partial body of the same shape (e.g. `{ "isActive": false }` to pause reminders without deleting).
+
 ### Firebase setup (Flutter side)
 
-1. Create Firebase project, add Android/iOS apps
-2. Enable Cloud Messaging
-3. Request notification permission on My Diet first visit
-4. Send token to backend after login
-5. Handle foreground/background notification taps
+1. Create a Firebase project, add Android/iOS apps.
+2. Enable Cloud Messaging.
+3. Request notification permission on My Diet's first visit.
+4. Send the token to the backend after login (`POST /api/notifications/tokens`).
+5. Handle foreground/background notification taps, routing by `data.type`.
 
-Backend env: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`
+Backend env required for push to work: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`.

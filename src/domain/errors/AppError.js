@@ -49,14 +49,6 @@ export class ExternalServiceError extends AppError {
   }
 }
 
-export class ContentModerationError extends AppError {
-  constructor(
-    message = 'برخی مواد وارد شده برای پخت غذا مناسب نیست. لطفاً مواد خوردنی واقعی وارد کنید.'
-  ) {
-    super(message, 422, 'FORBIDDEN_INGREDIENTS');
-  }
-}
-
 export class NonPersianTextError extends AppError {
   constructor(message = 'فقط حروف فارسی مجاز است. عدد فارسی یا انگلیسی مشکلی ندارد.') {
     super(message, 422, 'NON_PERSIAN_TEXT');
