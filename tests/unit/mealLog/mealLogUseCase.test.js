@@ -3,8 +3,11 @@ import { ValidationError, NotFoundError } from '../../../src/domain/errors/AppEr
 import { UpdateMealSlotsUseCase } from '../../../src/application/dietProfile/UpdateMealSlotsUseCase.js';
 import {
   GetLastMealUseCase,
+  GetMealLogStatsUseCase,
   LogMealConsumedUseCase,
 } from '../../../src/application/mealLog/LogMealConsumedUseCase.js';
+import { getTehranDateParts } from '../../../src/application/shared/tehranTime.js';
+import { WEEK_DAYS } from '../../../src/application/dietPlan/dietPlanConfig.js';
 import { validWeeklyPlan } from '../../fixtures/dietPlanFixtures.js';
 
 const validMealSlots = {
@@ -69,6 +72,141 @@ describe('LogMealConsumedUseCase', () => {
 
     expect(result.mealTitle).toBe('saturday-breakfast');
     expect(result.day).toBe('saturday');
+  });
+});
+
+describe('GetMealLogStatsUseCase', () => {
+  const { weekday: today } = getTehranDateParts();
+  const MEAL_SLOT_KEYS = ['breakfast', 'morning_snack', 'lunch', 'afternoon_snack', 'dinner'];
+
+  function buildPlanWithTodayOnly(enabledSlots, createdAt = '2000-01-01T00:00:00.000Z') {
+    return {
+      createdAt,
+      days: WEEK_DAYS.map((day) => ({
+        day,
+        meals: Object.fromEntries(
+          MEAL_SLOT_KEYS.map((slot) => [
+            slot,
+            day === today && enabledSlots.includes(slot) ? { title: `${day}-${slot}` } : null,
+          ])
+        ),
+      })),
+    };
+  }
+
+  function buildPlanEveryDay(enabledSlots, createdAt) {
+    return {
+      createdAt,
+      days: WEEK_DAYS.map((day) => ({
+        day,
+        meals: Object.fromEntries(
+          MEAL_SLOT_KEYS.map((slot) => [
+            slot,
+            enabledSlots.includes(slot) ? { title: `${day}-${slot}` } : null,
+          ])
+        ),
+      })),
+    };
+  }
+
+  it('caps a repeatedly-logged slot at its single planned occurrence (no >100% rates)', async () => {
+    const dietPlanRepository = {
+      findActiveByUserId: jest
+        .fn()
+        .mockResolvedValue(buildPlanWithTodayOnly(['breakfast', 'lunch', 'afternoon_snack', 'dinner'])),
+    };
+    const mealLogRepository = {
+      findForRange: jest.fn().mockResolvedValue([
+        { day: today, slot: 'breakfast' },
+        { day: today, slot: 'breakfast' },
+        { day: today, slot: 'breakfast' },
+        { day: today, slot: 'breakfast' },
+      ]),
+    };
+    const useCase = new GetMealLogStatsUseCase(mealLogRepository, dietPlanRepository);
+
+    const result = await useCase.execute('user-1');
+
+    expect(result.totalPlanned).toBe(4);
+    expect(result.totalConsumed).toBe(1);
+    expect(result.complianceRate).toBe(25);
+    expect(result.complianceRate).toBeLessThanOrEqual(100);
+  });
+
+  it('returns 100% when every planned slot for elapsed days is logged exactly once', async () => {
+    const dietPlanRepository = {
+      findActiveByUserId: jest
+        .fn()
+        .mockResolvedValue(buildPlanWithTodayOnly(['breakfast', 'lunch'])),
+    };
+    const mealLogRepository = {
+      findForRange: jest.fn().mockResolvedValue([
+        { day: today, slot: 'breakfast' },
+        { day: today, slot: 'lunch' },
+      ]),
+    };
+    const useCase = new GetMealLogStatsUseCase(mealLogRepository, dietPlanRepository);
+
+    const result = await useCase.execute('user-1');
+
+    expect(result.totalPlanned).toBe(2);
+    expect(result.totalConsumed).toBe(2);
+    expect(result.complianceRate).toBe(100);
+  });
+
+  it('ignores logs for slots the plan does not have that day', async () => {
+    const dietPlanRepository = {
+      findActiveByUserId: jest.fn().mockResolvedValue(buildPlanWithTodayOnly(['breakfast'])),
+    };
+    const mealLogRepository = {
+      findForRange: jest.fn().mockResolvedValue([
+        { day: today, slot: 'breakfast' },
+        { day: today, slot: 'dinner' },
+      ]),
+    };
+    const useCase = new GetMealLogStatsUseCase(mealLogRepository, dietPlanRepository);
+
+    const result = await useCase.execute('user-1');
+
+    expect(result.totalPlanned).toBe(1);
+    expect(result.totalConsumed).toBe(1);
+    expect(result.complianceRate).toBe(100);
+  });
+
+  it('does not count days before the active plan was created', async () => {
+    // Plan has 3 meals/day, every day of the week (a recurring weekly template),
+    // but was only generated today — earlier days this week must not count as
+    // "missed" since the user had no plan to follow then.
+    const dietPlanRepository = {
+      findActiveByUserId: jest
+        .fn()
+        .mockResolvedValue(buildPlanEveryDay(['breakfast', 'lunch', 'dinner'], new Date().toISOString())),
+    };
+    const mealLogRepository = {
+      findForRange: jest.fn().mockResolvedValue([
+        { day: today, slot: 'breakfast' },
+        { day: today, slot: 'lunch' },
+        { day: today, slot: 'dinner' },
+      ]),
+    };
+    const useCase = new GetMealLogStatsUseCase(mealLogRepository, dietPlanRepository);
+
+    const result = await useCase.execute('user-1');
+
+    expect(result.totalPlanned).toBe(3);
+    expect(result.totalConsumed).toBe(3);
+    expect(result.complianceRate).toBe(100);
+  });
+
+  it('returns zeros when there is no active plan', async () => {
+    const dietPlanRepository = { findActiveByUserId: jest.fn().mockResolvedValue(null) };
+    const mealLogRepository = { findForRange: jest.fn() };
+    const useCase = new GetMealLogStatsUseCase(mealLogRepository, dietPlanRepository);
+
+    const result = await useCase.execute('user-1');
+
+    expect(result).toEqual({ complianceRate: 0, totalPlanned: 0, totalConsumed: 0 });
+    expect(mealLogRepository.findForRange).not.toHaveBeenCalled();
   });
 });
 
