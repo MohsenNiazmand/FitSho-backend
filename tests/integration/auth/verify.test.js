@@ -1,10 +1,8 @@
 import request from 'supertest';
 import jwt from 'jsonwebtoken';
 import app from '../../../src/interfaces/http/app.js';
-import redisClient from '../../../src/infrastructure/redis/client.js';
 import prisma from '../../../src/infrastructure/database/prisma.js';
 
-const OTP_KEY_PREFIX = 'otp:';
 const TEST_MOBILE = '09129876543';
 const OTHER_MOBILE = '09131112233';
 const TEST_DEVICE_ID = '550e8400-e29b-41d4-a716-446655440000';
@@ -24,24 +22,14 @@ async function cleanupUser(mobileNumber) {
     await prisma.session.deleteMany({ where: { userId: user.id } });
     await prisma.user.delete({ where: { id: user.id } });
   }
-  await redisClient.del(`${OTP_KEY_PREFIX}${mobileNumber}`);
-  await redisClient.del(`${OTP_KEY_PREFIX}${mobileNumber}:device`);
+  await prisma.otp.deleteMany({ where: { mobile: mobileNumber } });
 }
 
 describe('POST /api/v1/auth/otp/verify', () => {
-  beforeAll(async () => {
-    if (!redisClient.isOpen) {
-      await redisClient.connect();
-    }
-  });
-
   afterAll(async () => {
     await cleanupUser(TEST_MOBILE);
     await cleanupUser(OTHER_MOBILE);
     await prisma.$disconnect();
-    if (redisClient.isOpen) {
-      await redisClient.quit();
-    }
   });
 
   beforeEach(async () => {
@@ -136,11 +124,12 @@ describe('POST /api/v1/auth/otp/verify', () => {
     });
   });
 
-  it('should return 400 with OTP_EXPIRED when OTP is not found in Redis', async () => {
+  it('should return 400 with OTP_EXPIRED when OTP is not requested', async () => {
+    const UNUSED_MOBILE = '09000000000';
     const response = await request(app)
       .post('/api/v1/auth/otp/verify')
       .send({
-        mobileNumber: TEST_MOBILE,
+        mobileNumber: UNUSED_MOBILE,
         otpCode: TEST_OTP,
         deviceId: TEST_DEVICE_ID,
       });

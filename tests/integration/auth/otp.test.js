@@ -1,27 +1,18 @@
 import request from 'supertest';
 import app from '../../../src/interfaces/http/app.js';
-import redisClient from '../../../src/infrastructure/redis/client.js';
+import prisma from '../../../src/infrastructure/database/prisma.js';
 
-const OTP_KEY_PREFIX = 'otp:';
 const TEST_MOBILE = '09121234567';
 const TEST_DEVICE_ID = '550e8400-e29b-41d4-a716-446655440000';
 
 describe('POST /api/v1/auth/otp/request', () => {
-  beforeAll(async () => {
-    if (!redisClient.isOpen) {
-      await redisClient.connect();
-    }
-  });
-
   afterAll(async () => {
-    if (redisClient.isOpen) {
-      await redisClient.quit();
-    }
+    await prisma.otp.deleteMany({ where: { mobile: TEST_MOBILE } });
+    await prisma.$disconnect();
   });
 
   beforeEach(async () => {
-    await redisClient.del(`${OTP_KEY_PREFIX}${TEST_MOBILE}`);
-    await redisClient.del(`${OTP_KEY_PREFIX}${TEST_MOBILE}:device`);
+    await prisma.otp.deleteMany({ where: { mobile: TEST_MOBILE } });
   });
 
   it('should return success when mobile number and deviceId are valid', async () => {
@@ -36,21 +27,20 @@ describe('POST /api/v1/auth/otp/request', () => {
     });
   });
 
-  it('should store OTP and deviceId in Redis with 5-minute expiration', async () => {
+  it('should store OTP and deviceId in Database with 5-minute expiration', async () => {
     await request(app)
       .post('/api/v1/auth/otp/request')
       .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
-    const storedOtp = await redisClient.get(`${OTP_KEY_PREFIX}${TEST_MOBILE}`);
-    const storedDeviceId = await redisClient.get(
-      `${OTP_KEY_PREFIX}${TEST_MOBILE}:device`
-    );
-    const ttl = await redisClient.ttl(`${OTP_KEY_PREFIX}${TEST_MOBILE}`);
+    const storedOtpEntry = await prisma.otp.findUnique({
+      where: { mobile: TEST_MOBILE },
+    });
 
-    expect(storedOtp).toBe('123456');
-    expect(storedDeviceId).toBe(TEST_DEVICE_ID);
-    expect(ttl).toBeGreaterThan(0);
-    expect(ttl).toBeLessThanOrEqual(300);
+    expect(storedOtpEntry).not.toBeNull();
+    expect(storedOtpEntry.code).toBe('123456');
+    expect(storedOtpEntry.deviceId).toBe(TEST_DEVICE_ID);
+    expect(storedOtpEntry.expiresAt.getTime()).toBeGreaterThan(Date.now());
+    expect(storedOtpEntry.expiresAt.getTime()).toBeLessThanOrEqual(Date.now() + 300000);
   });
 
   it('should return 400 when mobile number format is invalid', async () => {

@@ -1,4 +1,4 @@
-import redisClient from '../redis/client.js';
+import prisma from '../database/prisma.js';
 import { findDueMealReminders, findDueSupplementReminders } from './reminderMatcher.js';
 
 const REMINDER_TTL_SECONDS = 120;
@@ -10,17 +10,25 @@ export class ReminderDispatchService {
     supplementRepository,
     fcmTokenRepository,
     notificationSender,
-    redis = redisClient,
   }) {
     this.dietProfileRepository = dietProfileRepository;
     this.dietPlanRepository = dietPlanRepository;
     this.supplementRepository = supplementRepository;
     this.fcmTokenRepository = fcmTokenRepository;
     this.notificationSender = notificationSender;
-    this.redis = redis;
   }
 
   async dispatchDueReminders(now = new Date()) {
+    // Optional: Clean up old logs (older than 5 mins)
+    try {
+      await prisma.reminderLog.deleteMany({
+        where: {
+          sentAt: { lt: new Date(Date.now() - 300000) },
+        },
+      });
+    } catch (e) {
+      // Ignore
+    }
     const profiles = await this.dietProfileRepository.listAllWithMealSlots();
     const activePlansByUserId = new Map();
 
@@ -81,8 +89,17 @@ export class ReminderDispatchService {
   }
 
   async _markReminderIfNew(dedupeKey) {
-    const redisKey = `reminder:${dedupeKey}`;
-    const result = await this.redis.set(redisKey, '1', { NX: true, EX: REMINDER_TTL_SECONDS });
-    return result === 'OK';
+    try {
+      await prisma.reminderLog.create({
+        data: { dedupeKey },
+      });
+      return true;
+    } catch (error) {
+      // If P2002 (Unique constraint failed), it means it's not new
+      if (error.code === 'P2002') {
+        return false;
+      }
+      throw error;
+    }
   }
 }

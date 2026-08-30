@@ -1,0 +1,15 @@
+{
+  "app": "fitsho",
+  "platform": "node",
+  "port": 3000,
+  "build": {
+    "location": "iran"
+  },
+  "node": {
+    "version": "20"
+  },
+  "scripts": {
+    "build": "npx prisma generate",
+    "start": "npx prisma migrate deploy && node src/interfaces/http/server.js"
+  }
+}

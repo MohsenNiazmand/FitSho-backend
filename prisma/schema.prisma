@@ -98,3 +98,16 @@ model Session {
   expiresAt DateTime
   createdAt DateTime @default(now())
 }
+
+model Otp {
+  mobile    String   @id
+  code      String
+  deviceId  String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
+
+model ReminderLog {
+  dedupeKey String   @id
+  sentAt    DateTime @default(now())
+}
