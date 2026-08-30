@@ -239,10 +239,10 @@
     },
     {
       "name": "Profile",
-      "description": "`GET /api/auth/me` returns user profile plus `recipeOptions` (countries and dietary preferences with `isAvailable`).\n\nRun this after login before generate requests — same data the Flutter app loads on startup.",
+      "description": "`GET /api/v1/auth/me` returns the user profile plus `dietProfileOptions` (genders, goals, activityLevels, dietaryPreferences with `isAvailable`).\n\nRun this after login — same data the Flutter app loads on startup for the diet-profile onboarding form.",
       "item": [
         {
-          "name": "GET /api/auth/me",
+          "name": "GET /api/v1/auth/me",
           "request": {
             "auth": {
               "type": "bearer",
@@ -257,7 +257,7 @@
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/v1/auth/me",
-            "description": "Returns `id`, `mobileNumber`, `name`, and `recipeOptions`.\n\nEach option: `{ id, label, isAvailable }`.\n\nUse `id` values in generate body (`countries`, `dietaryPreferences`)."
+            "description": "Returns `id`, `mobileNumber`, `name`, and `dietProfileOptions`.\n\nEach option: `{ id, label }` (dietary preferences also carry `isAvailable`).\n\nUse `id` values when building the diet-profile form (`goal`, `activityLevel`, `gender`, `dietaryPreferences`)."
           },
           "response": [],
           "event": [
@@ -269,30 +269,28 @@
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
                   "",
                   "const data = pm.response.json().data;",
-                  "pm.test('Has recipeOptions', () => {",
-                  "  pm.expect(data).to.have.property('recipeOptions');",
-                  "  pm.expect(data.recipeOptions.countries).to.be.an('array').and.not.empty;",
-                  "  pm.expect(data.recipeOptions.dietaryPreferences).to.be.an('array').and.not.empty;",
+                  "pm.test('Has dietProfileOptions', () => {",
+                  "  pm.expect(data).to.have.property('dietProfileOptions');",
+                  "  pm.expect(data.dietProfileOptions.goals).to.be.an('array').and.not.empty;",
+                  "  pm.expect(data.dietProfileOptions.dietaryPreferences).to.be.an('array').and.not.empty;",
                   "});",
                   "",
-                  "const availableCountry = data.recipeOptions.countries.find(c => c.isAvailable);",
-                  "const proCountry = data.recipeOptions.countries.find(c => !c.isAvailable);",
-                  "const availableDiet = data.recipeOptions.dietaryPreferences.find(d => d.isAvailable);",
+                  "const availableDiet = data.dietProfileOptions.dietaryPreferences.find(d => d.isAvailable);",
+                  "const goal = data.dietProfileOptions.goals[0];",
+                  "const activityLevel = data.dietProfileOptions.activityLevels[0];",
                   "",
-                  "if (availableCountry) {",
-                  "  pm.collectionVariables.set('countryId', availableCountry.id);",
-                  "  pm.environment.set('countryId', availableCountry.id);",
-                  "  console.log('countryId:', availableCountry.id, '-', availableCountry.label);",
-                  "}",
-                  "if (proCountry) {",
-                  "  pm.collectionVariables.set('proCountryId', proCountry.id);",
-                  "  pm.environment.set('proCountryId', proCountry.id);",
-                  "  console.log('proCountryId (locked):', proCountry.id, '-', proCountry.label);",
-                  "}",
                   "if (availableDiet) {",
                   "  pm.collectionVariables.set('dietaryPreferenceId', availableDiet.id);",
                   "  pm.environment.set('dietaryPreferenceId', availableDiet.id);",
                   "  console.log('dietaryPreferenceId:', availableDiet.id, '-', availableDiet.label);",
+                  "}",
+                  "if (goal) {",
+                  "  pm.collectionVariables.set('dietGoalId', goal.id);",
+                  "  pm.environment.set('dietGoalId', goal.id);",
+                  "}",
+                  "if (activityLevel) {",
+                  "  pm.collectionVariables.set('activityLevelId', activityLevel.id);",
+                  "  pm.environment.set('activityLevelId', activityLevel.id);",
                   "}"
                 ]
               }
@@ -300,7 +298,7 @@
           ]
         },
         {
-          "name": "PATCH /api/auth/me",
+          "name": "PATCH /api/v1/auth/me",
           "request": {
             "auth": {
               "type": "bearer",
@@ -329,7 +327,7 @@
           "response": []
         },
         {
-          "name": "DELETE /api/auth/me",
+          "name": "DELETE /api/v1/auth/me",
           "request": {
             "auth": {
               "type": "bearer",
@@ -344,7 +342,7 @@
             "method": "DELETE",
             "header": [],
             "url": "{{baseUrl}}/api/v1/auth/me",
-            "description": "Permanently deletes the account and all related data (sessions, favorites, diet profile/plans, meal logs, FCM tokens, supplements). Irreversible."
+            "description": "Permanently deletes the account and all related data (sessions, diet profile, diet plans, meal logs, FCM tokens, supplements). Irreversible."
           },
           "response": []
         }
@@ -358,7 +356,7 @@
           "name": "Diet Profile",
           "item": [
             {
-              "name": "GET /api/diet-profile/options",
+              "name": "GET /api/v1/diet-profile/options",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -378,7 +376,7 @@
               "response": []
             },
             {
-              "name": "GET /api/diet-profile",
+              "name": "GET /api/v1/diet-profile",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -398,7 +396,7 @@
               "response": []
             },
             {
-              "name": "PUT /api/diet-profile",
+              "name": "PUT /api/v1/diet-profile",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -427,7 +425,7 @@
               "response": []
             },
             {
-              "name": "PUT /api/diet-profile/meal-slots",
+              "name": "PUT /api/v1/diet-profile/meal-slots",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -461,7 +459,7 @@
           "name": "Diet Plans",
           "item": [
             {
-              "name": "POST /api/diet-plans/generate",
+              "name": "POST /api/v1/diet-plans/generate",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -499,7 +497,7 @@
               ]
             },
             {
-              "name": "GET /api/diet-plans (active)",
+              "name": "GET /api/v1/diet-plans (active)",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -519,7 +517,7 @@
               "response": []
             },
             {
-              "name": "GET /api/diet-plans/history",
+              "name": "GET /api/v1/diet-plans/history",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -540,6 +538,7 @@
                   ],
                   "path": [
                     "api",
+                    "v1",
                     "diet-plans",
                     "history"
                   ],
@@ -559,7 +558,7 @@
               "response": []
             },
             {
-              "name": "DELETE /api/diet-plans/:id",
+              "name": "DELETE /api/v1/diet-plans/:id",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -584,7 +583,7 @@
           "name": "Meal Logs",
           "item": [
             {
-              "name": "POST /api/meal-logs",
+              "name": "POST /api/v1/meal-logs",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -613,7 +612,7 @@
               "response": []
             },
             {
-              "name": "GET /api/meal-logs/last",
+              "name": "GET /api/v1/meal-logs/last",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -633,7 +632,7 @@
               "response": []
             },
             {
-              "name": "GET /api/meal-logs/today",
+              "name": "GET /api/v1/meal-logs/today",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -653,7 +652,7 @@
               "response": []
             },
             {
-              "name": "GET /api/meal-logs/stats",
+              "name": "GET /api/v1/meal-logs/stats",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -678,7 +677,7 @@
           "name": "Notifications",
           "item": [
             {
-              "name": "POST /api/notifications/tokens",
+              "name": "POST /api/v1/notifications/tokens",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -707,7 +706,7 @@
               "response": []
             },
             {
-              "name": "DELETE /api/notifications/tokens/:token",
+              "name": "DELETE /api/v1/notifications/tokens/:token",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -732,7 +731,7 @@
           "name": "Supplements",
           "item": [
             {
-              "name": "GET /api/supplements",
+              "name": "GET /api/v1/supplements",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -751,7 +750,7 @@
               "response": []
             },
             {
-              "name": "POST /api/supplements",
+              "name": "POST /api/v1/supplements",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -797,7 +796,7 @@
               ]
             },
             {
-              "name": "PATCH /api/supplements/:id",
+              "name": "PATCH /api/v1/supplements/:id",
               "request": {
                 "auth": {
                   "type": "bearer",
@@ -826,7 +825,7 @@
               "response": []
             },
             {
-              "name": "DELETE /api/supplements/:id",
+              "name": "DELETE /api/v1/supplements/:id",
               "request": {
                 "auth": {
                   "type": "bearer",
