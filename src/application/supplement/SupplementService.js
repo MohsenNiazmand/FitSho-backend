@@ -76,18 +76,28 @@ export class SupplementService {
       this.persianTextGuard.validate([normalizedName]);
     }
 
-    if (!Array.isArray(times) || times.length === 0) {
-      throw new ValidationError('times must be a non-empty array of HH:mm strings');
+    const hasLinkedMealSlot =
+      linkedMealSlot !== undefined && linkedMealSlot !== null && linkedMealSlot !== '';
+
+    if (hasLinkedMealSlot && !MEAL_SLOT_KEYS.includes(linkedMealSlot)) {
+      throw new ValidationError('linkedMealSlot is invalid');
     }
 
-    if (!times.every((time) => typeof time === 'string' && TIME_PATTERN.test(time))) {
+    // times is only required when the supplement has no meal to piggyback on —
+    // a supplement pinned to a meal slot is reminded as part of that meal's
+    // own notification instead of getting a separate schedule.
+    if (times !== undefined && times !== null && !Array.isArray(times)) {
+      throw new ValidationError('times must be an array of HH:mm strings');
+    }
+
+    const normalizedTimes = Array.isArray(times) ? times : [];
+
+    if (!normalizedTimes.every((time) => typeof time === 'string' && TIME_PATTERN.test(time))) {
       throw new ValidationError('times must contain valid HH:mm values');
     }
 
-    if (linkedMealSlot !== undefined && linkedMealSlot !== null && linkedMealSlot !== '') {
-      if (!MEAL_SLOT_KEYS.includes(linkedMealSlot)) {
-        throw new ValidationError('linkedMealSlot is invalid');
-      }
+    if (normalizedTimes.length === 0 && !hasLinkedMealSlot) {
+      throw new ValidationError('Provide either times or a linkedMealSlot');
     }
 
     if (typeof isActive !== 'boolean') {
@@ -98,9 +108,8 @@ export class SupplementService {
       name: normalizedName ?? input.name,
       dosageNote:
         typeof dosageNote === 'string' && dosageNote.trim().length > 0 ? dosageNote.trim() : null,
-      times,
-      linkedMealSlot:
-        typeof linkedMealSlot === 'string' && linkedMealSlot.length > 0 ? linkedMealSlot : null,
+      times: normalizedTimes,
+      linkedMealSlot: hasLinkedMealSlot ? linkedMealSlot : null,
       isActive,
     };
   }

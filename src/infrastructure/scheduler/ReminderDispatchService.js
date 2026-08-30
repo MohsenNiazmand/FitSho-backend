@@ -36,7 +36,7 @@ export class ReminderDispatchService {
     });
 
     const supplements = await this.supplementRepository.listActiveAll();
-    const mealReminders = findDueMealReminders({ profiles, activePlansByUserId, now });
+    const mealReminders = findDueMealReminders({ profiles, activePlansByUserId, supplements, now });
     const supplementReminders = findDueSupplementReminders({ supplements, now });
     const reminders = [...mealReminders, ...supplementReminders];
 

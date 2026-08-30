@@ -66,4 +66,36 @@ describe('SupplementService', () => {
       service.addSupplement('user-1', { name: 'امگا ۳', times: ['invalid'] })
     ).rejects.toThrow(ValidationError);
   });
+
+  it('allows an empty times array when linked to a meal slot', async () => {
+    const { service, supplementRepository } = makeService();
+
+    await service.addSupplement('user-1', {
+      name: 'کراتین',
+      times: [],
+      linkedMealSlot: 'lunch',
+    });
+
+    expect(supplementRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ times: [], linkedMealSlot: 'lunch' })
+    );
+  });
+
+  it('allows times to be omitted entirely when linked to a meal slot', async () => {
+    const { service, supplementRepository } = makeService();
+
+    await service.addSupplement('user-1', { name: 'کراتین', linkedMealSlot: 'lunch' });
+
+    expect(supplementRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({ times: [], linkedMealSlot: 'lunch' })
+    );
+  });
+
+  it('throws ValidationError when neither times nor linkedMealSlot is provided', async () => {
+    const { service } = makeService();
+
+    await expect(service.addSupplement('user-1', { name: 'کراتین', times: [] })).rejects.toThrow(
+      ValidationError
+    );
+  });
 });

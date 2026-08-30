@@ -224,8 +224,8 @@ Relations: `sessions`, `dietProfile` (1:1), `dietPlans`, `mealLogs`, `fcmTokens`
 |-------|------|-------|
 | `userId` | UUID | FK → User |
 | `name`, `dosageNote` | — | Persian text, guarded against Latin letters |
-| `times` | JSON | Reminder times |
-| `linkedMealSlot` | String? | Optional tie-in to a meal slot |
+| `times` | JSON | Own reminder times; `[]` when relying solely on `linkedMealSlot` |
+| `linkedMealSlot` | String? | Tie-in to a meal slot; when set and `times` is empty, the reminder rides on that meal's notification instead of its own schedule |
 | `isActive` | Boolean | Soft on/off toggle |
 
 ### FcmToken
@@ -261,11 +261,11 @@ Single-session policy: on each successful OTP verification, all existing session
 - Log a consumed meal, fetch today's logs, the last logged meal, and aggregate compliance stats against the active plan.
 
 ### 6. Supplements
-- CRUD for supplement reminders, each with its own schedule and optional meal-slot link.
+- CRUD for supplement reminders. Each supplement needs **either** its own `times` (independent schedule) **or** a `linkedMealSlot` (piggybacks on that meal's reminder, no separate time) — at least one is required.
 
 ### 7. Notifications (Cron Scheduler)
 - Register/unregister FCM device tokens.
-- A `node-cron` job (`src/infrastructure/scheduler/`) walks active meal slots and supplement times and pushes reminders via Firebase Admin.
+- A `node-cron` job (`src/infrastructure/scheduler/`) walks active meal slots and supplement times and pushes reminders via Firebase Admin. A supplement with a `linkedMealSlot` and no `times` is not scheduled on its own — it's appended to that meal's reminder body/`data.linkedSupplementIds` instead.
 
 ---
 

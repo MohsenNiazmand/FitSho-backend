@@ -224,24 +224,39 @@ Unregister on logout / token refresh: `DELETE /api/v1/notifications/tokens/:toke
 
 Notification payload `data.type`:
 
-- `meal_reminder` — fields: `slot`, `day`
-- `supplement_reminder` — fields: `supplementId`
+- `meal_reminder` — fields: `slot`, `day`, `linkedSupplementIds` (comma-separated ids of supplements pinned to this slot, `""` if none — see below)
+- `supplement_reminder` — fields: `supplementId` (only fired for supplements with their own `times`)
 
 Tap notification → open My Diet tab and show that meal/supplement. Reminders are deduplicated server-side per minute, so the client does not need to guard against duplicate pushes.
 
 ### Supplements — `POST /api/v1/supplements`
+
+A supplement needs **either** its own `times` **or** a `linkedMealSlot` — at least one is required.
+
+Independent schedule (own reminder, unrelated to any meal):
 
 ```json
 {
   "name": "ویتامین D",
   "dosageNote": "یک عدد بعد از صبحانه",
   "times": ["08:00", "20:00"],
-  "linkedMealSlot": "breakfast",
   "isActive": true
 }
 ```
 
-`times` is a non-empty array of `HH:mm` strings. `linkedMealSlot` is optional and must be one of the 5 meal slot keys when present. `PATCH /api/v1/supplements/:id` accepts a partial body of the same shape (e.g. `{ "isActive": false }` to pause reminders without deleting).
+Pinned to a meal, no separate time — it's mentioned inside that meal's own notification (e.g. `"همراه با: کراتین (۵ گرم)"` appended to the lunch reminder body) instead of sending its own push:
+
+```json
+{
+  "name": "کراتین",
+  "dosageNote": "۵ گرم",
+  "times": [],
+  "linkedMealSlot": "lunch",
+  "isActive": true
+}
+```
+
+`times` may be `[]` or omitted when `linkedMealSlot` is set; `linkedMealSlot` must be one of the 5 meal slot keys when present. `PATCH /api/v1/supplements/:id` accepts a partial body of the same shape (e.g. `{ "isActive": false }` to pause reminders without deleting).
 
 ### Firebase setup (Flutter side)
 

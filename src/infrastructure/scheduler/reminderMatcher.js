@@ -4,13 +4,15 @@ import { getTehranDateParts, TEHRAN_TIMEZONE } from '../../application/shared/te
 
 export { getTehranDateParts };
 
-export function findDueMealReminders({ profiles, activePlansByUserId, now = new Date() }) {
+export function findDueMealReminders({ profiles, activePlansByUserId, supplements = [], now = new Date() }) {
   const { weekday, time, dateKey } = getTehranDateParts(now);
   const reminders = [];
 
   if (!weekday) {
     return reminders;
   }
+
+  const linkedSupplementsBySlot = _indexLinkedSupplements(supplements);
 
   for (const profile of profiles) {
     const mealSlots = profile.mealSlots ?? {};
@@ -29,6 +31,12 @@ export function findDueMealReminders({ profiles, activePlansByUserId, now = new 
         continue;
       }
 
+      const linkedSupplements = linkedSupplementsBySlot.get(`${profile.userId}:${slot}`) ?? [];
+      const body =
+        linkedSupplements.length > 0
+          ? `${meal.title}\nهمراه با: ${linkedSupplements.map(_describeSupplement).join('، ')}`
+          : meal.title;
+
       reminders.push({
         userId: profile.userId,
         slot,
@@ -36,11 +44,12 @@ export function findDueMealReminders({ profiles, activePlansByUserId, now = new 
         dedupeKey: `meal:${profile.userId}:${slot}:${dateKey}:${time}`,
         notification: {
           title: `وقت ${MEAL_SLOT_LABELS[slot]}`,
-          body: meal.title,
+          body,
           data: {
             type: 'meal_reminder',
             slot,
             day: weekday,
+            linkedSupplementIds: linkedSupplements.map((supplement) => supplement.id).join(','),
           },
         },
       });
@@ -50,12 +59,36 @@ export function findDueMealReminders({ profiles, activePlansByUserId, now = new 
   return reminders;
 }
 
+// Supplements pinned to a meal slot (no time of their own) ride along on that
+// meal's reminder instead of getting a standalone schedule.
+function _indexLinkedSupplements(supplements) {
+  const map = new Map();
+
+  for (const supplement of supplements) {
+    if (!supplement.isActive || !supplement.linkedMealSlot) {
+      continue;
+    }
+
+    const key = `${supplement.userId}:${supplement.linkedMealSlot}`;
+    if (!map.has(key)) {
+      map.set(key, []);
+    }
+    map.get(key).push(supplement);
+  }
+
+  return map;
+}
+
+function _describeSupplement(supplement) {
+  return supplement.dosageNote ? `${supplement.name} (${supplement.dosageNote})` : supplement.name;
+}
+
 export function findDueSupplementReminders({ supplements, now = new Date() }) {
   const { time, dateKey } = getTehranDateParts(now);
   const reminders = [];
 
   for (const supplement of supplements) {
-    if (!supplement.isActive || !Array.isArray(supplement.times)) {
+    if (!supplement.isActive || !Array.isArray(supplement.times) || supplement.times.length === 0) {
       continue;
     }
 
