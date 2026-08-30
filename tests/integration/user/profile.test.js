@@ -9,11 +9,11 @@ const TEST_DEVICE_ID = '990e8400-e29b-41d4-a716-446655440004';
 
 async function getAccessToken() {
   await request(app)
-    .post('/api/auth/otp/request')
+    .post('/api/v1/auth/otp/request')
     .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
   const verifyResponse = await request(app)
-    .post('/api/auth/otp/verify')
+    .post('/api/v1/auth/otp/verify')
     .send({
       mobileNumber: TEST_MOBILE,
       otpCode: '123456',
@@ -52,11 +52,11 @@ describe('User profile API', () => {
     await cleanupTestData();
   });
 
-  it('returns name in GET /api/auth/me', async () => {
+  it('returns name in GET /api/v1/auth/me', async () => {
     const accessToken = await getAccessToken();
 
     const response = await request(app)
-      .get('/api/auth/me')
+      .get('/api/v1/auth/me')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(response.status).toBe(200);
@@ -76,11 +76,11 @@ describe('User profile API', () => {
     });
   });
 
-  it('updates the user name via PATCH /api/auth/me', async () => {
+  it('updates the user name via PATCH /api/v1/auth/me', async () => {
     const accessToken = await getAccessToken();
 
     const response = await request(app)
-      .patch('/api/auth/me')
+      .patch('/api/v1/auth/me')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({ name: '  Ali  ' });
 
@@ -98,7 +98,7 @@ describe('User profile API', () => {
     expect(user.name).toBe('Ali');
 
     const meResponse = await request(app)
-      .get('/api/auth/me')
+      .get('/api/v1/auth/me')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(meResponse.body.data.name).toBe('Ali');
@@ -108,7 +108,7 @@ describe('User profile API', () => {
     const accessToken = await getAccessToken();
 
     const response = await request(app)
-      .patch('/api/auth/me')
+      .patch('/api/v1/auth/me')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({ name: '' });
 
@@ -119,7 +119,7 @@ describe('User profile API', () => {
 
   it('returns 401 when no access token is provided', async () => {
     const response = await request(app)
-      .patch('/api/auth/me')
+      .patch('/api/v1/auth/me')
       .send({ name: 'Ali' });
 
     expect(response.status).toBe(401);

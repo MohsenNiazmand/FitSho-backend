@@ -17,6 +17,7 @@ The project follows **Clean Architecture** with **TDD** (Test-Driven Development
 - [Authentication Flow](#authentication-flow)
 - [AI Diet Plan Generation](#ai-diet-plan-generation)
 - [Notification Scheduler](#notification-scheduler)
+- [API Versioning & App Update Gate](#api-versioning--app-update-gate)
 - [Environment Variables](#environment-variables)
 - [Setup](#setup)
 - [Testing](#testing)
@@ -148,13 +149,14 @@ fitsho-backend/
 │   └── interfaces/http/
 │       ├── app.js             # Express setup (helmet, cors, morgan, routes)
 │       ├── server.js          # Entry point, reads PORT from env
-│       ├── controllers/       # authController, dietProfileController, dietPlanController, mealLogController, supplementController, notificationController
+│       ├── controllers/       # authController, appConfigController, dietProfileController, dietPlanController, mealLogController, supplementController, notificationController
 │       ├── middlewares/
 │       │   ├── auth.middleware.js
 │       │   └── errorHandler.js
 │       └── routes/
-│           ├── index.js       # Route aggregator
+│           ├── index.js       # Route aggregator — mounts everything under /api/v1 (except /health)
 │           ├── health.js
+│           ├── appConfig.js
 │           ├── auth.js
 │           ├── dietProfile.js
 │           ├── dietPlans.js
@@ -245,14 +247,14 @@ Single-session policy: on each successful OTP verification, all existing session
 
 ### 2. Authentication (OTP + JWT)
 - Iranian mobile OTP via **SMS.ir**, JWT access/refresh tokens, single active session per user.
-- `GET /api/auth/me` returns the profile plus `dietProfileOptions` (genders, goals, activity levels, dietary preferences) for building onboarding pickers.
+- `GET /api/v1/auth/me` returns the profile plus `dietProfileOptions` (genders, goals, activity levels, dietary preferences) for building onboarding pickers.
 
 ### 3. DietProfile — BMI / TDEE
-- `PUT /api/diet-profile` computes and stores `bmi` and `dailyCalorieTarget` from age/height/weight/gender/activity/goal.
-- `PUT /api/diet-profile/meal-slots` toggles which meal slots are active and their reminder times.
+- `PUT /api/v1/diet-profile` computes and stores `bmi` and `dailyCalorieTarget` from age/height/weight/gender/activity/goal.
+- `PUT /api/v1/diet-profile/meal-slots` toggles which meal slots are active and their reminder times.
 
 ### 4. DietPlan — AI Weekly Generation
-- `POST /api/diet-plans/generate` builds a Persian prompt strictly from the user's `DietProfile` (goal, BMI, activity, dietary preferences, allergies) and calls the AI provider for a 7-day plan.
+- `POST /api/v1/diet-plans/generate` builds a Persian prompt strictly from the user's `DietProfile` (goal, BMI, activity, dietary preferences, allergies) and calls the AI provider for a 7-day plan.
 - Only one `active` plan per user; regenerating replaces it.
 
 ### 5. MealLog — Compliance Stats
@@ -269,7 +271,7 @@ Single-session policy: on each successful OTP verification, all existing session
 
 ## API Reference
 
-Base URL: `http://localhost:3000` (configurable via `PORT`). **`/api/diet-plans` is the primary data entry point for the app.**
+Base URL: `http://localhost:3000` (configurable via `PORT`). **`/api/v1/diet-plans` is the primary data entry point for the app.**
 
 ### Response Envelope
 
@@ -290,31 +292,32 @@ Some errors include a machine-readable `code` (e.g. `NON_PERSIAN_TEXT`) that mob
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | `GET` | `/health` | No | Service health check |
-| `POST` | `/api/auth/otp/request` | No | Request OTP |
-| `POST` | `/api/auth/otp/verify` | No | Verify OTP, get tokens |
-| `POST` | `/api/auth/refresh` | No | Refresh access token |
-| `POST` | `/api/auth/logout` | Yes | Invalidate session |
-| `GET` | `/api/auth/me` | Yes | Get current user + diet profile options |
-| `PATCH` | `/api/auth/me` | Yes | Update user name |
-| `DELETE` | `/api/auth/me` | Yes | Permanently delete account |
-| `GET` | `/api/diet-profile/options` | Yes | Goals, activity levels, genders, dietary preferences |
-| `GET` | `/api/diet-profile` | Yes | Get current diet profile (with BMI / calorie target) |
-| `PUT` | `/api/diet-profile` | Yes | Create/update diet profile |
-| `PUT` | `/api/diet-profile/meal-slots` | Yes | Update meal slot enabled/time |
-| `POST` | `/api/diet-plans/generate` | Yes | Generate a new weekly AI diet plan |
-| `GET` | `/api/diet-plans` | Yes | Get the active diet plan |
-| `GET` | `/api/diet-plans/history` | Yes | List past diet plans |
-| `DELETE` | `/api/diet-plans/:id` | Yes | Delete a diet plan |
-| `POST` | `/api/meal-logs` | Yes | Log a consumed meal |
-| `GET` | `/api/meal-logs/last` | Yes | Get the most recently logged meal |
-| `GET` | `/api/meal-logs/today` | Yes | Get today's logged meals |
-| `GET` | `/api/meal-logs/stats` | Yes | Get compliance stats |
-| `GET` | `/api/supplements` | Yes | List supplements |
-| `POST` | `/api/supplements` | Yes | Add a supplement |
-| `PATCH` | `/api/supplements/:id` | Yes | Update a supplement |
-| `DELETE` | `/api/supplements/:id` | Yes | Remove a supplement |
-| `POST` | `/api/notifications/tokens` | Yes | Register an FCM device token |
-| `DELETE` | `/api/notifications/tokens/:token` | Yes | Unregister an FCM device token |
+| `GET` | `/api/v1/app-config` | No | App version gate (min/latest version, force update, store URL) |
+| `POST` | `/api/v1/auth/otp/request` | No | Request OTP |
+| `POST` | `/api/v1/auth/otp/verify` | No | Verify OTP, get tokens |
+| `POST` | `/api/v1/auth/refresh` | No | Refresh access token |
+| `POST` | `/api/v1/auth/logout` | Yes | Invalidate session |
+| `GET` | `/api/v1/auth/me` | Yes | Get current user + diet profile options |
+| `PATCH` | `/api/v1/auth/me` | Yes | Update user name |
+| `DELETE` | `/api/v1/auth/me` | Yes | Permanently delete account |
+| `GET` | `/api/v1/diet-profile/options` | Yes | Goals, activity levels, genders, dietary preferences |
+| `GET` | `/api/v1/diet-profile` | Yes | Get current diet profile (with BMI / calorie target) |
+| `PUT` | `/api/v1/diet-profile` | Yes | Create/update diet profile |
+| `PUT` | `/api/v1/diet-profile/meal-slots` | Yes | Update meal slot enabled/time |
+| `POST` | `/api/v1/diet-plans/generate` | Yes | Generate a new weekly AI diet plan |
+| `GET` | `/api/v1/diet-plans` | Yes | Get the active diet plan |
+| `GET` | `/api/v1/diet-plans/history` | Yes | List past diet plans |
+| `DELETE` | `/api/v1/diet-plans/:id` | Yes | Delete a diet plan |
+| `POST` | `/api/v1/meal-logs` | Yes | Log a consumed meal |
+| `GET` | `/api/v1/meal-logs/last` | Yes | Get the most recently logged meal |
+| `GET` | `/api/v1/meal-logs/today` | Yes | Get today's logged meals |
+| `GET` | `/api/v1/meal-logs/stats` | Yes | Get compliance stats |
+| `GET` | `/api/v1/supplements` | Yes | List supplements |
+| `POST` | `/api/v1/supplements` | Yes | Add a supplement |
+| `PATCH` | `/api/v1/supplements/:id` | Yes | Update a supplement |
+| `DELETE` | `/api/v1/supplements/:id` | Yes | Remove a supplement |
+| `POST` | `/api/v1/notifications/tokens` | Yes | Register an FCM device token |
+| `DELETE` | `/api/v1/notifications/tokens/:token` | Yes | Unregister an FCM device token |
 
 ---
 
@@ -335,7 +338,7 @@ Client                          Server                         Redis / DB
   │◄── { accessToken,            │                               │
   │      refreshToken, user } ────│                               │
   │                               │                               │
-  │── GET /api/diet-plans ───────►│                               │
+  │── GET /api/v1/diet-plans ───────►│                               │
   │   Authorization: Bearer ...   │── verify JWT + session ──────►│ PostgreSQL
   │◄── { success, data } ─────────│                               │
 ```
@@ -389,6 +392,33 @@ The prompt builder is intentionally scoped to **biological goals only** (weight 
 
 ---
 
+## API Versioning & App Update Gate
+
+All API routes are prefixed with `/api/v1`. There is only one Flutter client today, but the prefix is in place from the start so a future breaking change (e.g. a new diet-plan response shape) can ship as `/api/v2` alongside `/v1` without forcing every installed app to update immediately.
+
+Since the app is distributed through app stores (Bazaar, Google Play, ...) the backend has no control over whether a user updates. `GET /api/v1/app-config` (no auth) lets the Flutter app self-check on startup:
+
+```json
+{
+  "success": true,
+  "data": {
+    "latestVersion": "1.0.0",
+    "minSupportedVersion": "1.0.0",
+    "forceUpdate": false,
+    "updateUrl": "https://cafebazaar.ir/app/com.fitsho.app"
+  }
+}
+```
+
+Client behavior:
+- installed version `< minSupportedVersion` → block the app with a non-dismissible "please update" dialog linking to `updateUrl`.
+- `minSupportedVersion` ≤ installed version `< latestVersion` → show a dismissible "update available" banner.
+- `forceUpdate: true` → treat like being below `minSupportedVersion` regardless of the actual version (a kill-switch for a bad release).
+
+Values are read from env (`APP_LATEST_VERSION`, `APP_MIN_SUPPORTED_VERSION`, `APP_FORCE_UPDATE`, `APP_UPDATE_URL`) — update and restart/redeploy the server to change them; there's no admin panel yet.
+
+---
+
 ## Environment Variables
 
 Copy `.env.example` to `.env`:
@@ -414,6 +444,9 @@ cp .env.example .env
 | `FIREBASE_CLIENT_EMAIL` | Yes | Firebase Admin service account email |
 | `FIREBASE_PRIVATE_KEY` | Yes | Firebase Admin service account private key (`\n` newlines) |
 | `OTP_EXPIRY_SECONDS` | No | Documented for reference (Redis TTL is 300s in code) |
+| `APP_LATEST_VERSION` / `APP_MIN_SUPPORTED_VERSION` | No | Served by `GET /api/v1/app-config` for the Flutter update gate (default `1.0.0`) |
+| `APP_FORCE_UPDATE` | No | `true` forces every client to update regardless of version (default `false`) |
+| `APP_UPDATE_URL` | No | Store link shown by the client's update dialog |
 
 \* At least one of `AI_API_KEY` or `DEEPSEEK_API_KEY` must be set for diet plan generation.
 

@@ -34,11 +34,11 @@ const profileBody = {
 
 async function getAccessToken() {
   await request(app)
-    .post('/api/auth/otp/request')
+    .post('/api/v1/auth/otp/request')
     .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
   const verifyResponse = await request(app)
-    .post('/api/auth/otp/verify')
+    .post('/api/v1/auth/otp/verify')
     .send({
       mobileNumber: TEST_MOBILE,
       otpCode: '123456',
@@ -85,7 +85,7 @@ describe('Diet plans API', () => {
     const accessToken = await getAccessToken();
 
     const response = await request(app)
-      .post('/api/diet-plans/generate')
+      .post('/api/v1/diet-plans/generate')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(response.status).toBe(400);
@@ -96,12 +96,12 @@ describe('Diet plans API', () => {
     const accessToken = await getAccessToken();
 
     await request(app)
-      .put('/api/diet-profile')
+      .put('/api/v1/diet-profile')
       .set('Authorization', `Bearer ${accessToken}`)
       .send(profileBody);
 
     const response = await request(app)
-      .post('/api/diet-plans/generate')
+      .post('/api/v1/diet-plans/generate')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(response.status).toBe(201);
@@ -115,14 +115,14 @@ describe('Diet plans API', () => {
     expect(mockGenerate).toHaveBeenCalledTimes(1);
 
     const activeResponse = await request(app)
-      .get('/api/diet-plans')
+      .get('/api/v1/diet-plans')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(activeResponse.status).toBe(200);
     expect(activeResponse.body.data.id).toBe(response.body.data.id);
 
     const historyResponse = await request(app)
-      .get('/api/diet-plans/history')
+      .get('/api/v1/diet-plans/history')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(historyResponse.status).toBe(200);
@@ -133,22 +133,22 @@ describe('Diet plans API', () => {
     const accessToken = await getAccessToken();
 
     await request(app)
-      .put('/api/diet-profile')
+      .put('/api/v1/diet-profile')
       .set('Authorization', `Bearer ${accessToken}`)
       .send(profileBody);
 
     const first = await request(app)
-      .post('/api/diet-plans/generate')
+      .post('/api/v1/diet-plans/generate')
       .set('Authorization', `Bearer ${accessToken}`);
 
     const second = await request(app)
-      .post('/api/diet-plans/generate')
+      .post('/api/v1/diet-plans/generate')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(second.body.data.id).not.toBe(first.body.data.id);
 
     const historyResponse = await request(app)
-      .get('/api/diet-plans/history?page=1&limit=10')
+      .get('/api/v1/diet-plans/history?page=1&limit=10')
       .set('Authorization', `Bearer ${accessToken}`);
 
     const statuses = historyResponse.body.data.items.map((item) => item.status);

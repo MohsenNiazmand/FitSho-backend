@@ -6,7 +6,7 @@ const OTP_KEY_PREFIX = 'otp:';
 const TEST_MOBILE = '09121234567';
 const TEST_DEVICE_ID = '550e8400-e29b-41d4-a716-446655440000';
 
-describe('POST /api/auth/otp/request', () => {
+describe('POST /api/v1/auth/otp/request', () => {
   beforeAll(async () => {
     if (!redisClient.isOpen) {
       await redisClient.connect();
@@ -26,7 +26,7 @@ describe('POST /api/auth/otp/request', () => {
 
   it('should return success when mobile number and deviceId are valid', async () => {
     const response = await request(app)
-      .post('/api/auth/otp/request')
+      .post('/api/v1/auth/otp/request')
       .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
     expect(response.status).toBe(200);
@@ -38,7 +38,7 @@ describe('POST /api/auth/otp/request', () => {
 
   it('should store OTP and deviceId in Redis with 5-minute expiration', async () => {
     await request(app)
-      .post('/api/auth/otp/request')
+      .post('/api/v1/auth/otp/request')
       .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
     const storedOtp = await redisClient.get(`${OTP_KEY_PREFIX}${TEST_MOBILE}`);
@@ -55,7 +55,7 @@ describe('POST /api/auth/otp/request', () => {
 
   it('should return 400 when mobile number format is invalid', async () => {
     const response = await request(app)
-      .post('/api/auth/otp/request')
+      .post('/api/v1/auth/otp/request')
       .send({ mobileNumber: '12345', deviceId: TEST_DEVICE_ID });
 
     expect(response.status).toBe(400);
@@ -65,7 +65,7 @@ describe('POST /api/auth/otp/request', () => {
 
   it('should return 400 when deviceId is missing', async () => {
     const response = await request(app)
-      .post('/api/auth/otp/request')
+      .post('/api/v1/auth/otp/request')
       .send({ mobileNumber: TEST_MOBILE });
 
     expect(response.status).toBe(400);

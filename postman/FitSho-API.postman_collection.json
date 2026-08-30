@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
     "name": "FitSho API",
-    "description": "Complete FitSho backend API collection.\n\n## Quick start\n1. Import `FitSho-Local.postman_environment.json`.\n2. Run **Health → GET /health** to confirm the server is up.\n3. Run **Auth → Request OTP** then **Verify OTP** — tokens are saved automatically.\n4. Run **Profile → GET /api/auth/me** to load `dietProfileOptions` (genders, goals, activity levels, dietary preferences).\n5. **My Diet** folder: diet profile → generate weekly AI plan → meal slots → FCM token → supplements → meal logs.\n\n## Dev OTP\nIn non-production (`NODE_ENV=development`), OTP is always `123456`.\n\n## My Diet flow\n1. **GET /api/diet-profile/options** — load form options\n2. **PUT /api/diet-profile** — save body metrics & goals (returns BMI, daily calorie target, `shouldRegeneratePlan`)\n3. **POST /api/diet-plans/generate** — AI weekly plan (requires profile)\n4. **PUT /api/diet-profile/meal-slots** — reminder times (Asia/Tehran)\n5. **POST /api/notifications/tokens** — register FCM device token\n6. **POST /api/meal-logs** — mark meal eaten\n7. **GET /api/supplements** — list supplements/medications",
+    "description": "Complete FitSho backend API collection.\n\n## Quick start\n1. Import `FitSho-Local.postman_environment.json`.\n2. Run **Health → GET /health** to confirm the server is up.\n3. Run **Auth → Request OTP** then **Verify OTP** — tokens are saved automatically.\n4. Run **Profile → GET /api/v1/auth/me** to load `dietProfileOptions` (genders, goals, activity levels, dietary preferences).\n5. **My Diet** folder: diet profile → generate weekly AI plan → meal slots → FCM token → supplements → meal logs.\n\n## Dev OTP\nIn non-production (`NODE_ENV=development`), OTP is always `123456`.\n\n## My Diet flow\n1. **GET /api/v1/diet-profile/options** — load form options\n2. **PUT /api/v1/diet-profile** — save body metrics & goals (returns BMI, daily calorie target, `shouldRegeneratePlan`)\n3. **POST /api/v1/diet-plans/generate** — AI weekly plan (requires profile)\n4. **PUT /api/v1/diet-profile/meal-slots** — reminder times (Asia/Tehran)\n5. **POST /api/v1/notifications/tokens** — register FCM device token\n6. **POST /api/v1/meal-logs** — mark meal eaten\n7. **GET /api/v1/supplements** — list supplements/medications",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -31,36 +31,8 @@
       "value": ""
     },
     {
-      "key": "recipeId",
-      "value": ""
-    },
-    {
-      "key": "countryId",
-      "value": "iran"
-    },
-    {
       "key": "dietaryPreferenceId",
       "value": "vegan"
-    },
-    {
-      "key": "proCountryId",
-      "value": "japan"
-    },
-    {
-      "key": "deepseekBaseUrl",
-      "value": "https://api.deepseek.com"
-    },
-    {
-      "key": "deepseekApiKey",
-      "value": ""
-    },
-    {
-      "key": "aiModel",
-      "value": "deepseek-chat"
-    },
-    {
-      "key": "aiTemperature",
-      "value": "0.3"
     },
     {
       "key": "dietPlanId",
@@ -113,6 +85,16 @@
               }
             }
           ]
+        },
+        {
+          "name": "GET /api/v1/app-config",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/app-config",
+            "description": "Returns the Flutter app version gate: latestVersion, minSupportedVersion, forceUpdate, updateUrl. No auth required."
+          },
+          "response": []
         }
       ]
     },
@@ -134,7 +116,7 @@
               "mode": "raw",
               "raw": "{\n  \"mobileNumber\": \"{{mobileNumber}}\",\n  \"deviceId\": \"{{deviceId}}\"\n}"
             },
-            "url": "{{baseUrl}}/api/auth/otp/request",
+            "url": "{{baseUrl}}/api/v1/auth/otp/request",
             "description": "Sends OTP to mobile. Dev mode always uses OTP `123456`."
           },
           "response": [],
@@ -167,7 +149,7 @@
               "mode": "raw",
               "raw": "{\n  \"mobileNumber\": \"{{mobileNumber}}\",\n  \"otpCode\": \"{{otpCode}}\",\n  \"deviceId\": \"{{deviceId}}\"\n}"
             },
-            "url": "{{baseUrl}}/api/auth/otp/verify",
+            "url": "{{baseUrl}}/api/v1/auth/otp/verify",
             "description": "Verifies OTP and returns JWT tokens. Saves tokens automatically."
           },
           "response": [],
@@ -212,7 +194,7 @@
               "mode": "raw",
               "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\",\n  \"deviceId\": \"{{deviceId}}\"\n}"
             },
-            "url": "{{baseUrl}}/api/auth/refresh",
+            "url": "{{baseUrl}}/api/v1/auth/refresh",
             "description": "Issues a new access token using the refresh token."
           },
           "response": [],
@@ -248,7 +230,7 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{baseUrl}}/api/auth/logout",
+            "url": "{{baseUrl}}/api/v1/auth/logout",
             "description": "Invalidates the current session for this device."
           },
           "response": []
@@ -274,7 +256,7 @@
             },
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/auth/me",
+            "url": "{{baseUrl}}/api/v1/auth/me",
             "description": "Returns `id`, `mobileNumber`, `name`, and `recipeOptions`.\n\nEach option: `{ id, label, isAvailable }`.\n\nUse `id` values in generate body (`countries`, `dietaryPreferences`)."
           },
           "response": [],
@@ -341,7 +323,7 @@
               "mode": "raw",
               "raw": "{\n  \"name\": \"Ali\"\n}"
             },
-            "url": "{{baseUrl}}/api/auth/me",
+            "url": "{{baseUrl}}/api/v1/auth/me",
             "description": "Update display name. Send `{ \"name\": \"...\" }`."
           },
           "response": []
@@ -361,7 +343,7 @@
             },
             "method": "DELETE",
             "header": [],
-            "url": "{{baseUrl}}/api/auth/me",
+            "url": "{{baseUrl}}/api/v1/auth/me",
             "description": "Permanently deletes the account and all related data (sessions, favorites, diet profile/plans, meal logs, FCM tokens, supplements). Irreversible."
           },
           "response": []
@@ -390,7 +372,7 @@
                 },
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/api/diet-profile/options",
+                "url": "{{baseUrl}}/api/v1/diet-profile/options",
                 "description": "Returns genders, goals, activityLevels, dietaryPreferences for the onboarding form."
               },
               "response": []
@@ -410,7 +392,7 @@
                 },
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/api/diet-profile",
+                "url": "{{baseUrl}}/api/v1/diet-profile",
                 "description": "Returns saved diet profile. 404 if not created yet."
               },
               "response": []
@@ -439,7 +421,7 @@
                   "mode": "raw",
                   "raw": "{\n  \"age\": 30,\n  \"heightCm\": 175,\n  \"weightKg\": 75,\n  \"gender\": \"male\",\n  \"job\": \"مهندس نرم‌افزار\",\n  \"goal\": \"{{dietGoalId}}\",\n  \"goalNotes\": \"کاهش تدریجی وزن\",\n  \"activityLevel\": \"{{activityLevelId}}\",\n  \"doesExercise\": true,\n  \"exerciseType\": \"دویدن\",\n  \"exerciseDaysPerWeek\": 3,\n  \"dietaryPreferences\": [\"{{dietaryPreferenceId}}\"],\n  \"allergiesNotes\": \"حساسیت به بادام زمینی ندارم\"\n}"
                 },
-                "url": "{{baseUrl}}/api/diet-profile",
+                "url": "{{baseUrl}}/api/v1/diet-profile",
                 "description": "Create or update diet profile (upsert). Required before generating a weekly plan."
               },
               "response": []
@@ -468,7 +450,7 @@
                   "mode": "raw",
                   "raw": "{\n  \"mealSlots\": {\n    \"breakfast\": { \"enabled\": true, \"time\": \"08:00\" },\n    \"morning_snack\": { \"enabled\": false, \"time\": \"11:00\" },\n    \"lunch\": { \"enabled\": true, \"time\": \"13:00\" },\n    \"afternoon_snack\": { \"enabled\": false, \"time\": \"16:00\" },\n    \"dinner\": { \"enabled\": true, \"time\": \"20:00\" }\n  }\n}"
                 },
-                "url": "{{baseUrl}}/api/diet-profile/meal-slots",
+                "url": "{{baseUrl}}/api/v1/diet-profile/meal-slots",
                 "description": "Set reminder times for 5 fixed meal slots (HH:mm, server timezone Asia/Tehran). At least one slot must be enabled."
               },
               "response": []
@@ -493,7 +475,7 @@
                 },
                 "method": "POST",
                 "header": [],
-                "url": "{{baseUrl}}/api/diet-plans/generate",
+                "url": "{{baseUrl}}/api/v1/diet-plans/generate",
                 "description": "Generates a 7-day AI diet plan from the user's profile. Archives any previous active plan. Requires `AI_API_KEY` in server `.env`."
               },
               "response": [],
@@ -531,7 +513,7 @@
                 },
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/api/diet-plans",
+                "url": "{{baseUrl}}/api/v1/diet-plans",
                 "description": "Returns the current active weekly diet plan."
               },
               "response": []
@@ -552,7 +534,7 @@
                 "method": "GET",
                 "header": [],
                 "url": {
-                  "raw": "{{baseUrl}}/api/diet-plans/history?page=1&limit=10",
+                  "raw": "{{baseUrl}}/api/v1/diet-plans/history?page=1&limit=10",
                   "host": [
                     "{{baseUrl}}"
                   ],
@@ -591,7 +573,7 @@
                 },
                 "method": "DELETE",
                 "header": [],
-                "url": "{{baseUrl}}/api/diet-plans/{{dietPlanId}}",
+                "url": "{{baseUrl}}/api/v1/diet-plans/{{dietPlanId}}",
                 "description": "Deletes a diet plan by id (must belong to the authenticated user)."
               },
               "response": []
@@ -625,7 +607,7 @@
                   "mode": "raw",
                   "raw": "{\n  \"slot\": \"breakfast\",\n  \"day\": \"saturday\"\n}"
                 },
-                "url": "{{baseUrl}}/api/meal-logs",
+                "url": "{{baseUrl}}/api/v1/meal-logs",
                 "description": "Mark a meal as consumed. Title is taken from the active plan for the given day/slot unless `title` override is sent.\n\nDay keys: saturday … friday.\nSlot keys: breakfast, morning_snack, lunch, afternoon_snack, dinner."
               },
               "response": []
@@ -645,7 +627,7 @@
                 },
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/api/meal-logs/last",
+                "url": "{{baseUrl}}/api/v1/meal-logs/last",
                 "description": "Returns the most recently logged meal for the home screen widget."
               },
               "response": []
@@ -665,7 +647,7 @@
                 },
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/api/meal-logs/today",
+                "url": "{{baseUrl}}/api/v1/meal-logs/today",
                 "description": "Returns today's logged meals."
               },
               "response": []
@@ -685,7 +667,7 @@
                 },
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/api/meal-logs/stats",
+                "url": "{{baseUrl}}/api/v1/meal-logs/stats",
                 "description": "Returns weekly compliance stats against the active plan."
               },
               "response": []
@@ -719,7 +701,7 @@
                   "mode": "raw",
                   "raw": "{\n  \"token\": \"{{fcmToken}}\",\n  \"deviceId\": \"{{deviceId}}\",\n  \"platform\": \"android\"\n}"
                 },
-                "url": "{{baseUrl}}/api/notifications/tokens",
+                "url": "{{baseUrl}}/api/v1/notifications/tokens",
                 "description": "Register FCM device token for meal/supplement reminders. Server needs Firebase env vars configured."
               },
               "response": []
@@ -739,7 +721,7 @@
                 },
                 "method": "DELETE",
                 "header": [],
-                "url": "{{baseUrl}}/api/notifications/tokens/{{fcmToken}}",
+                "url": "{{baseUrl}}/api/v1/notifications/tokens/{{fcmToken}}",
                 "description": "Unregister FCM token on logout or when notifications are disabled."
               },
               "response": []
@@ -764,7 +746,7 @@
                 },
                 "method": "GET",
                 "header": [],
-                "url": "{{baseUrl}}/api/supplements"
+                "url": "{{baseUrl}}/api/v1/supplements"
               },
               "response": []
             },
@@ -792,7 +774,7 @@
                   "mode": "raw",
                   "raw": "{\n  \"name\": \"ویتامین D\",\n  \"dosageNote\": \"یک عدد بعد از صبحانه\",\n  \"times\": [\"08:00\", \"20:00\"],\n  \"linkedMealSlot\": \"breakfast\"\n}"
                 },
-                "url": "{{baseUrl}}/api/supplements",
+                "url": "{{baseUrl}}/api/v1/supplements",
                 "description": "Add supplement or medication with reminder times (HH:mm)."
               },
               "response": [],
@@ -838,7 +820,7 @@
                   "mode": "raw",
                   "raw": "{\n  \"isActive\": false\n}"
                 },
-                "url": "{{baseUrl}}/api/supplements/{{supplementId}}",
+                "url": "{{baseUrl}}/api/v1/supplements/{{supplementId}}",
                 "description": "Update supplement fields or deactivate reminders."
               },
               "response": []
@@ -858,7 +840,7 @@
                 },
                 "method": "DELETE",
                 "header": [],
-                "url": "{{baseUrl}}/api/supplements/{{supplementId}}"
+                "url": "{{baseUrl}}/api/v1/supplements/{{supplementId}}"
               },
               "response": []
             }

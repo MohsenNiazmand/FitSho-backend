@@ -9,11 +9,11 @@ const TEST_DEVICE_ID = 'aa0e8400-e29b-41d4-a716-446655440011';
 
 async function getAccessToken() {
   await request(app)
-    .post('/api/auth/otp/request')
+    .post('/api/v1/auth/otp/request')
     .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
   const verifyResponse = await request(app)
-    .post('/api/auth/otp/verify')
+    .post('/api/v1/auth/otp/verify')
     .send({
       mobileNumber: TEST_MOBILE,
       otpCode: '123456',
@@ -57,7 +57,7 @@ describe('Supplements API', () => {
     const accessToken = await getAccessToken();
 
     const createResponse = await request(app)
-      .post('/api/supplements')
+      .post('/api/v1/supplements')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
         name: 'مولتی ویتامین',
@@ -70,14 +70,14 @@ describe('Supplements API', () => {
     const supplementId = createResponse.body.data.id;
 
     const listResponse = await request(app)
-      .get('/api/supplements')
+      .get('/api/v1/supplements')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(listResponse.status).toBe(200);
     expect(listResponse.body.data).toHaveLength(1);
 
     const updateResponse = await request(app)
-      .patch(`/api/supplements/${supplementId}`)
+      .patch(`/api/v1/supplements/${supplementId}`)
       .set('Authorization', `Bearer ${accessToken}`)
       .send({ isActive: false });
 
@@ -85,7 +85,7 @@ describe('Supplements API', () => {
     expect(updateResponse.body.data.isActive).toBe(false);
 
     const deleteResponse = await request(app)
-      .delete(`/api/supplements/${supplementId}`)
+      .delete(`/api/v1/supplements/${supplementId}`)
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(deleteResponse.status).toBe(200);

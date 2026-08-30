@@ -18,18 +18,41 @@ Some errors include a machine-readable `code` (see [Error codes](#error-codes-br
 
 Auth endpoints (`otp/verify`, `refresh`) return tokens at the top level, without the `success` wrapper.
 
+## App version gate (call before login)
+
+`GET /api/v1/app-config` — no auth required. Call it once on app startup (splash screen), before showing login/home.
+
+```json
+{
+  "success": true,
+  "data": {
+    "latestVersion": "1.0.0",
+    "minSupportedVersion": "1.0.0",
+    "forceUpdate": false,
+    "updateUrl": "https://cafebazaar.ir/app/com.fitsho.app"
+  }
+}
+```
+
+Compare against the installed app's version (e.g. via `package_info_plus`), using semver comparison:
+
+- `forceUpdate == true` **or** installed version `< minSupportedVersion` → show a **non-dismissible** dialog: "Update required", with a button opening `updateUrl`. Do not let the user proceed past this screen.
+- installed version `>= minSupportedVersion` and `< latestVersion` → show a **dismissible** "update available" banner/dialog, then continue to login/home as normal.
+- installed version `>= latestVersion` → no dialog.
+- If the request fails (offline, server down), don't block the user — treat it the same as "no update needed" and proceed; retry silently on the next app open.
+
 ## Auth flow
 
-1. `POST /api/auth/otp/request` with `{ mobileNumber, deviceId }` (Iranian format `09XXXXXXXXX`).
-2. `POST /api/auth/otp/verify` with `{ mobileNumber, otpCode, deviceId }` → `{ accessToken, refreshToken, user }`.
+1. `POST /api/v1/auth/otp/request` with `{ mobileNumber, deviceId }` (Iranian format `09XXXXXXXXX`).
+2. `POST /api/v1/auth/otp/verify` with `{ mobileNumber, otpCode, deviceId }` → `{ accessToken, refreshToken, user }`.
 3. Store both tokens. Send `Authorization: Bearer <accessToken>` on every authenticated request.
-4. On `401`, call `POST /api/auth/refresh` with `{ refreshToken, deviceId }` → `{ accessToken }`, then retry the original request once.
+4. On `401`, call `POST /api/v1/auth/refresh` with `{ refreshToken, deviceId }` → `{ accessToken }`, then retry the original request once.
 5. **Single-session policy**: a new successful login on any device invalidates all previous sessions for that user — a stale token starts returning `401` immediately.
-6. `POST /api/auth/logout` (requires `Authorization`) invalidates the current device's session.
+6. `POST /api/v1/auth/logout` (requires `Authorization`) invalidates the current device's session.
 
 ## Bootstrap after login
 
-Call `GET /api/auth/me` after OTP verify. Response includes `dietProfileOptions` for building onboarding pickers:
+Call `GET /api/v1/auth/me` after OTP verify. Response includes `dietProfileOptions` for building onboarding pickers:
 
 ```json
 {
@@ -55,9 +78,9 @@ Call `GET /api/auth/me` after OTP verify. Response includes `dietProfileOptions`
 
 ## Update profile / delete account
 
-`PATCH /api/auth/me` with `{ "name": "..." }` updates the display name.
+`PATCH /api/v1/auth/me` with `{ "name": "..." }` updates the display name.
 
-`DELETE /api/auth/me` (requires `Authorization`) permanently deletes the user and all related data (sessions, diet profile, diet plans, meal logs, FCM tokens, supplements) via cascading delete. There is no undo.
+`DELETE /api/v1/auth/me` (requires `Authorization`) permanently deletes the user and all related data (sessions, diet profile, diet plans, meal logs, FCM tokens, supplements) via cascading delete. There is no undo.
 
 ```json
 { "success": true, "message": "Account deleted successfully" }
@@ -70,8 +93,8 @@ After a successful response, discard the local access/refresh tokens and any cac
 | HTTP | code | When |
 |------|------|------|
 | 400 | — | Validation (missing/invalid field) |
-| 400 | `INVALID_OTP` | Wrong OTP on `/api/auth/otp/verify` |
-| 400 | `OTP_EXPIRED` | OTP missing/expired on `/api/auth/otp/verify` |
+| 400 | `INVALID_OTP` | Wrong OTP on `/api/v1/auth/otp/verify` |
+| 400 | `OTP_EXPIRED` | OTP missing/expired on `/api/v1/auth/otp/verify` |
 | 401 | — | Missing/invalid/expired token, or session invalidated by a newer login |
 | 404 | — | Resource not found (diet profile, diet plan, supplement, ...) |
 | 409 | — | Duplicate resource |
@@ -108,19 +131,19 @@ The primary feature: personalized weekly diet plans, meal reminders, and supplem
 
 ### Flow
 
-1. On first open: show onboarding form → `PUT /api/diet-profile`.
-2. Load options from `GET /api/diet-profile/options` (genders, goals, activityLevels, dietaryPreferences) — same shape as `dietProfileOptions` from `/me`.
-3. Generate plan → `POST /api/diet-plans/generate` (requires a saved diet profile).
-4. Show weekly plan from `GET /api/diet-plans` (active plan).
-5. If `PUT /api/diet-profile` responds with `shouldRegeneratePlan: true` (weight, goal, or activity level changed), prompt the user to regenerate the plan.
-6. Let user set meal times → `PUT /api/diet-profile/meal-slots`.
-7. Register FCM token after notification permission → `POST /api/notifications/tokens`.
-8. Manage supplements → `GET/POST/PATCH/DELETE /api/supplements`.
-9. Show last eaten meal on home → `GET /api/meal-logs/last`; today's log → `GET /api/meal-logs/today`; compliance stats → `GET /api/meal-logs/stats`.
-10. Mark meal as eaten → `POST /api/meal-logs` with `{ slot, day }` (optionally `title` to override the plan's title).
-11. Browse past plans → `GET /api/diet-plans/history?page=1&limit=10`; remove one → `DELETE /api/diet-plans/:id`.
+1. On first open: show onboarding form → `PUT /api/v1/diet-profile`.
+2. Load options from `GET /api/v1/diet-profile/options` (genders, goals, activityLevels, dietaryPreferences) — same shape as `dietProfileOptions` from `/me`.
+3. Generate plan → `POST /api/v1/diet-plans/generate` (requires a saved diet profile).
+4. Show weekly plan from `GET /api/v1/diet-plans` (active plan).
+5. If `PUT /api/v1/diet-profile` responds with `shouldRegeneratePlan: true` (weight, goal, or activity level changed), prompt the user to regenerate the plan.
+6. Let user set meal times → `PUT /api/v1/diet-profile/meal-slots`.
+7. Register FCM token after notification permission → `POST /api/v1/notifications/tokens`.
+8. Manage supplements → `GET/POST/PATCH/DELETE /api/v1/supplements`.
+9. Show last eaten meal on home → `GET /api/v1/meal-logs/last`; today's log → `GET /api/v1/meal-logs/today`; compliance stats → `GET /api/v1/meal-logs/stats`.
+10. Mark meal as eaten → `POST /api/v1/meal-logs` with `{ slot, day }` (optionally `title` to override the plan's title).
+11. Browse past plans → `GET /api/v1/diet-plans/history?page=1&limit=10`; remove one → `DELETE /api/v1/diet-plans/:id`.
 
-### Diet profile — `PUT /api/diet-profile`
+### Diet profile — `PUT /api/v1/diet-profile`
 
 | Field | Type | Required |
 |-------|------|----------|
@@ -140,7 +163,7 @@ The primary feature: personalized weekly diet plans, meal reminders, and supplem
 
 Response includes computed `bmi`, `dailyCalorieTarget`, and a `shouldRegeneratePlan` boolean (see step 5 above).
 
-### Meal slots — `PUT /api/diet-profile/meal-slots`
+### Meal slots — `PUT /api/v1/diet-profile/meal-slots`
 
 Body: `{ "mealSlots": { ... } }` with all 5 fixed keys required: `breakfast`, `morning_snack`, `lunch`, `afternoon_snack`, `dinner`.
 
@@ -182,22 +205,22 @@ Each: `{ "enabled": true, "time": "08:00" }` (`HH:mm`, evaluated in `Asia/Tehran
 
 Day keys: `saturday` … `friday` (English, in that order). Disabled meal slots are `null`. UI labels are in Persian; the client owns the day/slot → Persian label mapping.
 
-Regenerating (`POST /api/diet-plans/generate` again) archives the previous active plan and creates a new one — history is preserved via `GET /api/diet-plans/history`.
+Regenerating (`POST /api/v1/diet-plans/generate` again) archives the previous active plan and creates a new one — history is preserved via `GET /api/v1/diet-plans/history`.
 
 ### Meal logs
 
-- `POST /api/meal-logs` with `{ "slot": "breakfast", "day": "saturday" }` — requires an active plan; the meal title is pulled from the plan unless you pass an explicit `title`.
-- `GET /api/meal-logs/last` — most recently logged meal.
-- `GET /api/meal-logs/today` — all meals logged today.
-- `GET /api/meal-logs/stats` → `{ complianceRate, totalPlanned, totalConsumed }` for the current week against the active plan.
+- `POST /api/v1/meal-logs` with `{ "slot": "breakfast", "day": "saturday" }` — requires an active plan; the meal title is pulled from the plan unless you pass an explicit `title`.
+- `GET /api/v1/meal-logs/last` — most recently logged meal.
+- `GET /api/v1/meal-logs/today` — all meals logged today.
+- `GET /api/v1/meal-logs/stats` → `{ complianceRate, totalPlanned, totalConsumed }` for the current week against the active plan.
 
-### FCM token — `POST /api/notifications/tokens`
+### FCM token — `POST /api/v1/notifications/tokens`
 
 ```json
 { "token": "fcm-device-token", "deviceId": "uuid", "platform": "android" }
 ```
 
-Unregister on logout / token refresh: `DELETE /api/notifications/tokens/:token`.
+Unregister on logout / token refresh: `DELETE /api/v1/notifications/tokens/:token`.
 
 Notification payload `data.type`:
 
@@ -206,7 +229,7 @@ Notification payload `data.type`:
 
 Tap notification → open My Diet tab and show that meal/supplement. Reminders are deduplicated server-side per minute, so the client does not need to guard against duplicate pushes.
 
-### Supplements — `POST /api/supplements`
+### Supplements — `POST /api/v1/supplements`
 
 ```json
 {
@@ -218,14 +241,14 @@ Tap notification → open My Diet tab and show that meal/supplement. Reminders a
 }
 ```
 
-`times` is a non-empty array of `HH:mm` strings. `linkedMealSlot` is optional and must be one of the 5 meal slot keys when present. `PATCH /api/supplements/:id` accepts a partial body of the same shape (e.g. `{ "isActive": false }` to pause reminders without deleting).
+`times` is a non-empty array of `HH:mm` strings. `linkedMealSlot` is optional and must be one of the 5 meal slot keys when present. `PATCH /api/v1/supplements/:id` accepts a partial body of the same shape (e.g. `{ "isActive": false }` to pause reminders without deleting).
 
 ### Firebase setup (Flutter side)
 
 1. Create a Firebase project, add Android/iOS apps.
 2. Enable Cloud Messaging.
 3. Request notification permission on My Diet's first visit.
-4. Send the token to the backend after login (`POST /api/notifications/tokens`).
+4. Send the token to the backend after login (`POST /api/v1/notifications/tokens`).
 5. Handle foreground/background notification taps, routing by `data.type`.
 
 Backend env required for push to work: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`.

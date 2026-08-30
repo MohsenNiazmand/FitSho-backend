@@ -14,7 +14,7 @@ const JWT_SECRET = process.env.JWT_SECRET;
 
 async function requestOtp(mobileNumber, deviceId) {
   return request(app)
-    .post('/api/auth/otp/request')
+    .post('/api/v1/auth/otp/request')
     .send({ mobileNumber, deviceId });
 }
 
@@ -28,7 +28,7 @@ async function cleanupUser(mobileNumber) {
   await redisClient.del(`${OTP_KEY_PREFIX}${mobileNumber}:device`);
 }
 
-describe('POST /api/auth/otp/verify', () => {
+describe('POST /api/v1/auth/otp/verify', () => {
   beforeAll(async () => {
     if (!redisClient.isOpen) {
       await redisClient.connect();
@@ -53,7 +53,7 @@ describe('POST /api/auth/otp/verify', () => {
     await requestOtp(TEST_MOBILE, TEST_DEVICE_ID);
 
     const response = await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: TEST_OTP,
@@ -79,7 +79,7 @@ describe('POST /api/auth/otp/verify', () => {
     await requestOtp(TEST_MOBILE, TEST_DEVICE_ID);
 
     const response = await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: TEST_OTP,
@@ -97,7 +97,7 @@ describe('POST /api/auth/otp/verify', () => {
     await requestOtp(TEST_MOBILE, TEST_DEVICE_ID);
 
     const first = await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: TEST_OTP,
@@ -107,7 +107,7 @@ describe('POST /api/auth/otp/verify', () => {
     await requestOtp(TEST_MOBILE, TEST_DEVICE_ID);
 
     const second = await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: TEST_OTP,
@@ -121,7 +121,7 @@ describe('POST /api/auth/otp/verify', () => {
     await requestOtp(TEST_MOBILE, TEST_DEVICE_ID);
 
     const response = await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: '000000',
@@ -138,7 +138,7 @@ describe('POST /api/auth/otp/verify', () => {
 
   it('should return 400 with OTP_EXPIRED when OTP is not found in Redis', async () => {
     const response = await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: TEST_OTP,
@@ -157,7 +157,7 @@ describe('POST /api/auth/otp/verify', () => {
     await requestOtp(TEST_MOBILE, TEST_DEVICE_ID);
 
     const response = await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: TEST_OTP,
@@ -173,7 +173,7 @@ describe('POST /api/auth/otp/verify', () => {
     await requestOtp(TEST_MOBILE, TEST_DEVICE_ID);
 
     await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: TEST_OTP,
@@ -193,7 +193,7 @@ describe('POST /api/auth/otp/verify', () => {
     await requestOtp(TEST_MOBILE, TEST_DEVICE_ID);
 
     const response = await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: TEST_OTP,
@@ -212,7 +212,7 @@ describe('POST /api/auth/otp/verify', () => {
     await requestOtp(TEST_MOBILE, TEST_DEVICE_ID);
 
     const response = await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: TEST_OTP,

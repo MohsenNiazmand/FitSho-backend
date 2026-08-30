@@ -41,11 +41,11 @@ const mealSlotsBody = {
 
 async function getAccessToken() {
   await request(app)
-    .post('/api/auth/otp/request')
+    .post('/api/v1/auth/otp/request')
     .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
   const verifyResponse = await request(app)
-    .post('/api/auth/otp/verify')
+    .post('/api/v1/auth/otp/verify')
     .send({
       mobileNumber: TEST_MOBILE,
       otpCode: '123456',
@@ -93,16 +93,16 @@ describe('Meal slots and meal logs API', () => {
     const accessToken = await getAccessToken();
 
     await request(app)
-      .put('/api/diet-profile')
+      .put('/api/v1/diet-profile')
       .set('Authorization', `Bearer ${accessToken}`)
       .send(profileBody);
 
     await request(app)
-      .post('/api/diet-plans/generate')
+      .post('/api/v1/diet-plans/generate')
       .set('Authorization', `Bearer ${accessToken}`);
 
     const slotsResponse = await request(app)
-      .put('/api/diet-profile/meal-slots')
+      .put('/api/v1/diet-profile/meal-slots')
       .set('Authorization', `Bearer ${accessToken}`)
       .send(mealSlotsBody);
 
@@ -110,7 +110,7 @@ describe('Meal slots and meal logs API', () => {
     expect(slotsResponse.body.data.mealSlots.breakfast.time).toBe('07:30');
 
     const logResponse = await request(app)
-      .post('/api/meal-logs')
+      .post('/api/v1/meal-logs')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({ slot: 'breakfast', day: 'saturday' });
 
@@ -119,14 +119,14 @@ describe('Meal slots and meal logs API', () => {
     expect(logResponse.body.data.day).toBe('saturday');
 
     const lastResponse = await request(app)
-      .get('/api/meal-logs/last')
+      .get('/api/v1/meal-logs/last')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(lastResponse.status).toBe(200);
     expect(lastResponse.body.data.mealTitle).toBe('saturday-breakfast');
 
     const todayResponse = await request(app)
-      .get('/api/meal-logs/today')
+      .get('/api/v1/meal-logs/today')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(todayResponse.status).toBe(200);

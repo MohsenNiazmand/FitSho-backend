@@ -1,6 +1,7 @@
 import express from 'express';
 import healthRoutes from './health.js';
 import authRoutes from './auth.js';
+import appConfigRoutes from './appConfig.js';
 import dietProfileRoutes from './dietProfile.js';
 import dietPlanRoutes from './dietPlans.js';
 import mealLogRoutes from './mealLogs.js';
@@ -10,11 +11,12 @@ import supplementRoutes from './supplements.js';
 const router = express.Router();
 
 router.use('/health', healthRoutes);
-router.use('/api/auth', authRoutes);
-router.use('/api/diet-profile', dietProfileRoutes);
-router.use('/api/diet-plans', dietPlanRoutes);
-router.use('/api/meal-logs', mealLogRoutes);
-router.use('/api/notifications', notificationRoutes);
-router.use('/api/supplements', supplementRoutes);
+router.use('/api/v1/app-config', appConfigRoutes);
+router.use('/api/v1/auth', authRoutes);
+router.use('/api/v1/diet-profile', dietProfileRoutes);
+router.use('/api/v1/diet-plans', dietPlanRoutes);
+router.use('/api/v1/meal-logs', mealLogRoutes);
+router.use('/api/v1/notifications', notificationRoutes);
+router.use('/api/v1/supplements', supplementRoutes);
 
 export default router;

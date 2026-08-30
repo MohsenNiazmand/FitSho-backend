@@ -9,11 +9,11 @@ const TEST_DEVICE_ID = '990e8400-e29b-41d4-a716-446655440005';
 
 async function getAccessToken() {
   await request(app)
-    .post('/api/auth/otp/request')
+    .post('/api/v1/auth/otp/request')
     .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
   const verifyResponse = await request(app)
-    .post('/api/auth/otp/verify')
+    .post('/api/v1/auth/otp/verify')
     .send({
       mobileNumber: TEST_MOBILE,
       otpCode: '123456',
@@ -52,11 +52,11 @@ describe('Delete account API', () => {
     await cleanupTestData();
   });
 
-  it('deletes the authenticated user and their sessions via DELETE /api/auth/me', async () => {
+  it('deletes the authenticated user and their sessions via DELETE /api/v1/auth/me', async () => {
     const accessToken = await getAccessToken();
 
     const response = await request(app)
-      .delete('/api/auth/me')
+      .delete('/api/v1/auth/me')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(response.status).toBe(200);
@@ -66,14 +66,14 @@ describe('Delete account API', () => {
     expect(user).toBeNull();
 
     const meResponse = await request(app)
-      .get('/api/auth/me')
+      .get('/api/v1/auth/me')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(meResponse.status).toBe(401);
   });
 
   it('returns 401 when no access token is provided', async () => {
-    const response = await request(app).delete('/api/auth/me');
+    const response = await request(app).delete('/api/v1/auth/me');
 
     expect(response.status).toBe(401);
     expect(response.body).toEqual({

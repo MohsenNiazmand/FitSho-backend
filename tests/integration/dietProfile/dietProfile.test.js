@@ -26,11 +26,11 @@ const validProfileBody = {
 
 async function getAccessToken() {
   await request(app)
-    .post('/api/auth/otp/request')
+    .post('/api/v1/auth/otp/request')
     .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
   const verifyResponse = await request(app)
-    .post('/api/auth/otp/verify')
+    .post('/api/v1/auth/otp/verify')
     .send({
       mobileNumber: TEST_MOBILE,
       otpCode: '123456',
@@ -71,7 +71,7 @@ describe('Diet profile API', () => {
   });
 
   it('returns 401 when no access token is provided', async () => {
-    const response = await request(app).get('/api/diet-profile');
+    const response = await request(app).get('/api/v1/diet-profile');
 
     expect(response.status).toBe(401);
   });
@@ -80,7 +80,7 @@ describe('Diet profile API', () => {
     const accessToken = await getAccessToken();
 
     const response = await request(app)
-      .get('/api/diet-profile')
+      .get('/api/v1/diet-profile')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(response.status).toBe(404);
@@ -91,7 +91,7 @@ describe('Diet profile API', () => {
     const accessToken = await getAccessToken();
 
     const response = await request(app)
-      .put('/api/diet-profile')
+      .put('/api/v1/diet-profile')
       .set('Authorization', `Bearer ${accessToken}`)
       .send(validProfileBody);
 
@@ -111,7 +111,7 @@ describe('Diet profile API', () => {
     });
 
     const getResponse = await request(app)
-      .get('/api/diet-profile')
+      .get('/api/v1/diet-profile')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(getResponse.status).toBe(200);
@@ -122,7 +122,7 @@ describe('Diet profile API', () => {
     const accessToken = await getAccessToken();
 
     const response = await request(app)
-      .get('/api/diet-profile/options')
+      .get('/api/v1/diet-profile/options')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(response.status).toBe(200);
@@ -138,7 +138,7 @@ describe('Diet profile API', () => {
     const accessToken = await getAccessToken();
 
     const response = await request(app)
-      .put('/api/diet-profile')
+      .put('/api/v1/diet-profile')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({ ...validProfileBody, age: 200 });
 

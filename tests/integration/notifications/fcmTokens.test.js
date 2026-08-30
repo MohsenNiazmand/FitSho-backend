@@ -9,11 +9,11 @@ const TEST_DEVICE_ID = 'ff0e8400-e29b-41d4-a716-446655440010';
 
 async function getAccessToken() {
   await request(app)
-    .post('/api/auth/otp/request')
+    .post('/api/v1/auth/otp/request')
     .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
   const verifyResponse = await request(app)
-    .post('/api/auth/otp/verify')
+    .post('/api/v1/auth/otp/verify')
     .send({
       mobileNumber: TEST_MOBILE,
       otpCode: '123456',
@@ -57,7 +57,7 @@ describe('Notifications API', () => {
     const accessToken = await getAccessToken();
 
     const registerResponse = await request(app)
-      .post('/api/notifications/tokens')
+      .post('/api/v1/notifications/tokens')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({ token: 'fcm-token-123', deviceId: TEST_DEVICE_ID, platform: 'android' });
 
@@ -65,7 +65,7 @@ describe('Notifications API', () => {
     expect(registerResponse.body.data.token).toBe('fcm-token-123');
 
     const deleteResponse = await request(app)
-      .delete('/api/notifications/tokens/fcm-token-123')
+      .delete('/api/v1/notifications/tokens/fcm-token-123')
       .set('Authorization', `Bearer ${accessToken}`);
 
     expect(deleteResponse.status).toBe(200);

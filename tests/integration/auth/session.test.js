@@ -28,7 +28,7 @@ describe('Auth middleware and session management', () => {
   });
 
   it('should reject requests without a valid access token', async () => {
-    const response = await request(app).get('/api/auth/me');
+    const response = await request(app).get('/api/v1/auth/me');
 
     expect(response.status).toBe(401);
     expect(response.body).toEqual({
@@ -39,11 +39,11 @@ describe('Auth middleware and session management', () => {
 
   it('should allow access when a valid session token is provided', async () => {
     await request(app)
-      .post('/api/auth/otp/request')
+      .post('/api/v1/auth/otp/request')
       .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
     const verifyResponse = await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: '123456',
@@ -51,7 +51,7 @@ describe('Auth middleware and session management', () => {
       });
 
     const response = await request(app)
-      .get('/api/auth/me')
+      .get('/api/v1/auth/me')
       .set('Authorization', `Bearer ${verifyResponse.body.accessToken}`);
 
     expect(response.status).toBe(200);
@@ -75,11 +75,11 @@ describe('Auth middleware and session management', () => {
 
   it('should issue a new access token when a valid refresh token is provided', async () => {
     await request(app)
-      .post('/api/auth/otp/request')
+      .post('/api/v1/auth/otp/request')
       .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
     const verifyResponse = await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: '123456',
@@ -87,7 +87,7 @@ describe('Auth middleware and session management', () => {
       });
 
     const response = await request(app)
-      .post('/api/auth/refresh')
+      .post('/api/v1/auth/refresh')
       .send({
         refreshToken: verifyResponse.body.refreshToken,
         deviceId: TEST_DEVICE_ID,
@@ -100,11 +100,11 @@ describe('Auth middleware and session management', () => {
 
   it('should revoke the current session on logout', async () => {
     await request(app)
-      .post('/api/auth/otp/request')
+      .post('/api/v1/auth/otp/request')
       .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
 
     const verifyResponse = await request(app)
-      .post('/api/auth/otp/verify')
+      .post('/api/v1/auth/otp/verify')
       .send({
         mobileNumber: TEST_MOBILE,
         otpCode: '123456',
@@ -112,13 +112,13 @@ describe('Auth middleware and session management', () => {
       });
 
     const logoutResponse = await request(app)
-      .post('/api/auth/logout')
+      .post('/api/v1/auth/logout')
       .set('Authorization', `Bearer ${verifyResponse.body.accessToken}`);
 
     expect(logoutResponse.status).toBe(200);
 
     const protectedResponse = await request(app)
-      .get('/api/auth/me')
+      .get('/api/v1/auth/me')
       .set('Authorization', `Bearer ${verifyResponse.body.accessToken}`);
 
     expect(protectedResponse.status).toBe(401);
@@ -126,7 +126,7 @@ describe('Auth middleware and session management', () => {
 
   it('should reject refresh requests with an invalid refresh token', async () => {
     const response = await request(app)
-      .post('/api/auth/refresh')
+      .post('/api/v1/auth/refresh')
       .send({
         refreshToken: 'invalid-token',
         deviceId: TEST_DEVICE_ID,
@@ -138,7 +138,7 @@ describe('Auth middleware and session management', () => {
 
   it('should reject protected requests with an invalid bearer token', async () => {
     const response = await request(app)
-      .get('/api/auth/me')
+      .get('/api/v1/auth/me')
       .set('Authorization', 'Bearer invalid-token');
 
     expect(response.status).toBe(401);
