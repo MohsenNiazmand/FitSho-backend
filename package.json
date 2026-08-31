@@ -4,8 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "start": "prisma migrate deploy && node src/interfaces/http/server.js",
-    "postinstall": "prisma generate",
+    "start": "node src/interfaces/http/server.js",
     "dev": "nodemon src/interfaces/http/server.js",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
