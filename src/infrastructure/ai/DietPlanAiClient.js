@@ -152,7 +152,7 @@ export class DietPlanAiClient extends IDietPlanGenerator {
 
     return MEAL_SLOT_KEYS.every((slot) => {
       const meal = dayEntry.meals[slot];
-      return meal === null || this._isValidMeal(meal);
+      return meal === null || meal === undefined || this._isValidMeal(meal);
     });
   }
 
@@ -171,8 +171,8 @@ export class DietPlanAiClient extends IDietPlanGenerator {
           typeof item === 'object' &&
           typeof item.name === 'string' &&
           item.name.trim().length > 0 &&
-          typeof item.amount === 'string' &&
-          item.amount.trim().length > 0
+          (typeof item.amount === 'number' ||
+            (typeof item.amount === 'string' && item.amount.trim().length > 0))
       );
     const hasMacros = ['calories', 'proteinG', 'carbsG', 'fatG'].every(
       (key) => typeof meal[key] === 'number'
