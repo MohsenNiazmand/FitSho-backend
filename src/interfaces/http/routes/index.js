@@ -7,6 +7,7 @@ import dietPlanRoutes from './dietPlans.js';
 import mealLogRoutes from './mealLogs.js';
 import notificationRoutes from './notifications.js';
 import supplementRoutes from './supplements.js';
+import mealSwapRoutes from './mealSwap.js';
 
 const router = express.Router();
 
@@ -18,5 +19,6 @@ router.use('/api/v1/diet-plans', dietPlanRoutes);
 router.use('/api/v1/meal-logs', mealLogRoutes);
 router.use('/api/v1/notifications', notificationRoutes);
 router.use('/api/v1/supplements', supplementRoutes);
+router.use('/api/v1/diet-plans/swap-meal', mealSwapRoutes);
 
 export default router;

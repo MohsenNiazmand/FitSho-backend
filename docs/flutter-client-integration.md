@@ -99,7 +99,8 @@ After a successful response, discard the local access/refresh tokens and any cac
 | 404 | — | Resource not found (diet profile, diet plan, supplement, ...) |
 | 409 | — | Duplicate resource |
 | 422 | `NON_PERSIAN_TEXT` | Latin letters in a Persian text field (`job`, `goalNotes`, `allergiesNotes`, `exerciseType`, supplement `dosageNote`/`name`) |
-| 502 | — | AI provider failure while generating a diet plan |
+| 429 | `RATE_LIMIT_EXCEEDED` | Full plan generation limit (3/week) or meal swap limit (5/day) exceeded |
+| 502 | — | AI provider failure while generating a diet plan or swapping a meal |
 
 Example:
 
@@ -206,6 +207,67 @@ Each: `{ "enabled": true, "time": "08:00" }` (`HH:mm`, evaluated in `Asia/Tehran
 Day keys: `saturday` … `friday` (English, in that order). Disabled meal slots are `null`. UI labels are in Persian; the client owns the day/slot → Persian label mapping.
 
 Regenerating (`POST /api/v1/diet-plans/generate` again) archives the previous active plan and creates a new one — history is preserved via `GET /api/v1/diet-plans/history`.
+
+**Rate limiting**: The generate response now includes `remaining_full_generations` (0–3). Users are limited to **3 full regenerations per 7-day rolling window**. When the limit is exceeded the server returns HTTP **429** with `code: "RATE_LIMIT_EXCEEDED"`. Client guidance:
+- Display `remaining_full_generations` below the generate button: `"X بار تا پایان هفته"`.
+- When `remaining_full_generations == 0`, disable the button and show a tooltip with the reason.
+- On 429, show a non-dismissible dialog with `data.message` from the response body.
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": "uuid",
+    "status": "active",
+    "dailyCalorieTarget": 2000,
+    "days": [ "..." ],
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "remaining_full_generations": 2
+  }
+}
+```
+
+### Meal swap — `POST /api/v1/diet-plans/swap-meal`
+
+Ask the AI to replace a single meal with a nutritionally equivalent alternative. Pass the target meal's exact macros from the active plan:
+
+```json
+{
+  "calories": 450,
+  "proteinG": 35,
+  "carbsG": 40,
+  "fatG": 12
+}
+```
+
+Response:
+
+```json
+{
+  "success": true,
+  "data": {
+    "meal": {
+      "title": "جوجه کباب با برنج",
+      "description": "...",
+      "ingredients": [
+        { "name": "مرغ", "amount": 150, "unit": "گرم" },
+        { "name": "برنج پخته", "amount": 200, "unit": "گرم" }
+      ],
+      "calories": 450,
+      "proteinG": 35,
+      "carbsG": 40,
+      "fatG": 12
+    },
+    "remaining_meal_swaps": 3
+  }
+}
+```
+
+**Rate limiting**: **5 swaps per day** (resets at midnight Tehran time). On limit exceeded → HTTP **429** `RATE_LIMIT_EXCEEDED`. Client guidance:
+- Show a swap icon button on each meal card.
+- On success: replace that meal in local state (no need to refetch the full plan). Show `"X بار جایگزینی امروز باقی مانده"`.
+- On 429: show a SnackBar with `data.message`.
+- On 502 or network error: show a retry option.
 
 ### Meal logs
 

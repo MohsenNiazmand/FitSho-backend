@@ -474,7 +474,7 @@
                 "method": "POST",
                 "header": [],
                 "url": "{{baseUrl}}/api/v1/diet-plans/generate",
-                "description": "Generates a 7-day AI diet plan from the user's profile. Archives any previous active plan. Requires `AI_API_KEY` in server `.env`."
+                "description": "Generate full weekly diet plan. Returns remaining_full_generations (max 3 per 7 days). Returns 429 RATE_LIMIT_EXCEEDED when limit reached."
               },
               "response": [],
               "event": [
@@ -574,6 +574,51 @@
                 "header": [],
                 "url": "{{baseUrl}}/api/v1/diet-plans/{{dietPlanId}}",
                 "description": "Deletes a diet plan by id (must belong to the authenticated user)."
+              },
+              "response": []
+            },
+            {
+              "name": "POST /api/v1/diet-plans/swap-meal",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/api/v1/diet-plans/swap-meal",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "diet-plans",
+                    "swap-meal"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"calories\": 450,\n  \"proteinG\": 35,\n  \"carbsG\": 40,\n  \"fatG\": 12\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "description": "Swap a single meal with AI-generated alternative matching exact macros. Max 5 swaps per day. Returns 429 RATE_LIMIT_EXCEEDED when limit reached. Response includes remaining_meal_swaps.",
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{accessToken}}",
+                      "type": "string"
+                    }
+                  ]
+                }
               },
               "response": []
             }
