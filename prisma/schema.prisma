@@ -40,10 +40,14 @@ model DietProfile {
   dietaryPreferences  String[]
   allergiesNotes      String?
   mealSlots           Json     @default("{}")
-  bmi                 Float?
-  dailyCalorieTarget  Int?
-  createdAt           DateTime @default(now())
-  updatedAt           DateTime @updatedAt
+  bmi                          Float?
+  dailyCalorieTarget           Int?
+  fullDietGenerationsCount     Int       @default(0)
+  lastFullDietGenerationAt     DateTime?
+  dailyMealSwapsCount          Int       @default(0)
+  lastMealSwapAt               DateTime?
+  createdAt                    DateTime  @default(now())
+  updatedAt                    DateTime  @updatedAt
 }
 
 model DietPlan {

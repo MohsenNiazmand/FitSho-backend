@@ -26,6 +26,46 @@ export class DietProfileRepository extends IDietProfileRepository {
     });
   }
 
+  async incrementFullDietGenerations(userId) {
+    return prisma.dietProfile.update({
+      where: { userId },
+      data: {
+        fullDietGenerationsCount: { increment: 1 },
+        lastFullDietGenerationAt: new Date(),
+      },
+    });
+  }
+
+  async resetFullDietGenerations(userId) {
+    return prisma.dietProfile.update({
+      where: { userId },
+      data: {
+        fullDietGenerationsCount: 1,
+        lastFullDietGenerationAt: new Date(),
+      },
+    });
+  }
+
+  async incrementMealSwaps(userId) {
+    return prisma.dietProfile.update({
+      where: { userId },
+      data: {
+        dailyMealSwapsCount: { increment: 1 },
+        lastMealSwapAt: new Date(),
+      },
+    });
+  }
+
+  async resetMealSwaps(userId) {
+    return prisma.dietProfile.update({
+      where: { userId },
+      data: {
+        dailyMealSwapsCount: 1,
+        lastMealSwapAt: new Date(),
+      },
+    });
+  }
+
   async listAllWithMealSlots() {
     return prisma.dietProfile.findMany();
   }

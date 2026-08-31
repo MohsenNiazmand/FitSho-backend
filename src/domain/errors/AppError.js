@@ -49,6 +49,12 @@ export class ExternalServiceError extends AppError {
   }
 }
 
+export class RateLimitExceededError extends AppError {
+  constructor(message = 'Rate limit exceeded') {
+    super(message, 429, 'RATE_LIMIT_EXCEEDED');
+  }
+}
+
 export class NonPersianTextError extends AppError {
   constructor(message = 'فقط حروف فارسی مجاز است. عدد فارسی یا انگلیسی مشکلی ندارد.') {
     super(message, 422, 'NON_PERSIAN_TEXT');

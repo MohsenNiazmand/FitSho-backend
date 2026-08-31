@@ -1,13 +1,15 @@
 import { ValidationError, NotFoundError } from '../../domain/errors/AppError.js';
 import { DietPlanPromptBuilder } from './DietPlanPromptBuilder.js';
 import { formatDietPlanForApi } from './formatDietPlanForApi.js';
+import { GenerationRateLimitService } from '../rateLimit/GenerationRateLimitService.js';
 
 export class GenerateWeeklyDietPlanUseCase {
-  constructor(dietProfileRepository, dietPlanRepository, dietPlanGenerator, promptBuilder) {
+  constructor(dietProfileRepository, dietPlanRepository, dietPlanGenerator, promptBuilder, rateLimitService) {
     this.dietProfileRepository = dietProfileRepository;
     this.dietPlanRepository = dietPlanRepository;
     this.dietPlanGenerator = dietPlanGenerator;
     this.promptBuilder = promptBuilder ?? new DietPlanPromptBuilder();
+    this.rateLimitService = rateLimitService ?? new GenerationRateLimitService();
   }
 
   async execute(userId) {
@@ -16,6 +18,11 @@ export class GenerateWeeklyDietPlanUseCase {
     if (!profile) {
       throw new ValidationError('Complete your diet profile before generating a weekly plan');
     }
+
+    const remainingAfter = await this.rateLimitService.checkAndTrackFullGeneration(
+      profile,
+      this.dietProfileRepository
+    );
 
     const prompt = this.promptBuilder.build(profile);
     const generated = await this.dietPlanGenerator.generate(prompt);
@@ -32,7 +39,10 @@ export class GenerateWeeklyDietPlanUseCase {
       days: generated.days,
     });
 
-    return formatDietPlanForApi(saved);
+    return {
+      ...formatDietPlanForApi(saved),
+      remaining_full_generations: remainingAfter,
+    };
   }
 }
 

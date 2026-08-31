@@ -31,15 +31,19 @@ function makeGenerateUseCase({ profile = validDietProfile, generatedPlan = valid
   const promptBuilder = {
     build: jest.fn().mockReturnValue({ system: 'sys', user: 'usr' }),
   };
+  const rateLimitService = {
+    checkAndTrackFullGeneration: jest.fn().mockResolvedValue(2),
+  };
 
   const useCase = new GenerateWeeklyDietPlanUseCase(
     dietProfileRepository,
     dietPlanRepository,
     dietPlanGenerator,
-    promptBuilder
+    promptBuilder,
+    rateLimitService
   );
 
-  return { useCase, dietProfileRepository, dietPlanRepository, dietPlanGenerator, promptBuilder };
+  return { useCase, dietProfileRepository, dietPlanRepository, dietPlanGenerator, promptBuilder, rateLimitService };
 }
 
 describe('DietPlanPromptBuilder', () => {

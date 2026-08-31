@@ -39,6 +39,9 @@ describe('ReminderDispatchService', () => {
       redis,
     });
 
+    // _markReminderIfNew uses Prisma directly; stub it for unit tests
+    service._markReminderIfNew = jest.fn().mockResolvedValue(true);
+
     const now = new Date('2026-01-03T04:30:00.000Z');
     const result = await service.dispatchDueReminders(now);
 
