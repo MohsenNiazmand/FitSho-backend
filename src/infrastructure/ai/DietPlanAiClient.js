@@ -4,6 +4,7 @@ import { ExternalServiceError } from '../../domain/errors/AppError.js';
 import { MEAL_SLOT_KEYS } from '../../application/dietProfile/dietProfileOptionsConfig.js';
 import { getAiConfig } from './aiConfig.js';
 import { WEEK_DAYS } from '../../application/dietPlan/dietPlanConfig.js';
+import { extractAndParseJSON } from './extractJson.js';
 
 export class DietPlanAiClient extends IDietPlanGenerator {
   constructor({ apiKey, baseURL, model, httpClient } = {}) {
@@ -31,7 +32,8 @@ export class DietPlanAiClient extends IDietPlanGenerator {
             { role: 'user', content: user },
           ],
           response_format: { type: 'json_object' },
-          temperature: this.temperature,
+          temperature: 0.2, // Lower for full plan too
+          max_tokens: 4000, // Full plans need more tokens
           stream: false,
         },
         {
@@ -42,11 +44,11 @@ export class DietPlanAiClient extends IDietPlanGenerator {
         }
       );
 
-      const content = response?.data?.choices?.[0]?.message?.content;
+      const content = response?.data?.choices?.[0]?.message?.content ?? '';
       let plan;
 
       try {
-        plan = JSON.parse(content);
+        plan = extractAndParseJSON(content);
       } catch {
         throw new ExternalServiceError('AI returned invalid JSON for diet plan');
       }

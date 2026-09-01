@@ -10,7 +10,7 @@ export class SwapMealUseCase {
     this.rateLimitService = rateLimitService ?? new GenerationRateLimitService();
   }
 
-  async execute(userId, { calories, proteinG, carbsG, fatG }) {
+  async execute(userId, { calories, proteinG, carbsG, fatG, currentMealTitle, mealType }) {
     if (!calories || !proteinG || !carbsG || !fatG) {
       throw new ValidationError('calories, proteinG, carbsG, and fatG are required');
     }
@@ -28,6 +28,8 @@ export class SwapMealUseCase {
     const prompt = this.promptBuilder.build({
       targetMacros: { calories, proteinG, carbsG, fatG },
       profile,
+      currentMealTitle: currentMealTitle ?? null,
+      mealType: mealType ?? null,
     });
 
     const meal = await this.mealGenerator.generate(prompt);
