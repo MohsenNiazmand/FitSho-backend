@@ -32,8 +32,8 @@ export class DietPlanAiClient extends IDietPlanGenerator {
             { role: 'user', content: user },
           ],
           response_format: { type: 'json_object' },
-          temperature: 0.2, // Lower for full plan too
-          max_tokens: 4000, // Full plans need more tokens
+          temperature: 0.1, // Minimal creativity for strict JSON consistency
+          max_tokens: 8000, // Sufficient overhead for a full 7-day Persian diet JSON
           stream: false,
         },
         {
@@ -91,8 +91,19 @@ export class DietPlanAiClient extends IDietPlanGenerator {
     for (const slot of MEAL_SLOT_KEYS) {
       const meal = dayEntry.meals[slot];
       if (meal && typeof meal === 'object') {
+        // Coerce top-level macros
         for (const key of ['calories', 'proteinG', 'carbsG', 'fatG']) {
-          meal[key] = this._toNumber(meal[key]);
+          if (meal[key] !== undefined) {
+            meal[key] = this._toNumber(meal[key]);
+          }
+        }
+        // Coerce ingredient amounts
+        if (Array.isArray(meal.ingredients)) {
+          meal.ingredients.forEach((ing) => {
+            if (ing && ing.amount !== undefined) {
+              ing.amount = this._toNumber(ing.amount);
+            }
+          });
         }
       }
     }
@@ -173,8 +184,7 @@ export class DietPlanAiClient extends IDietPlanGenerator {
           typeof item === 'object' &&
           typeof item.name === 'string' &&
           item.name.trim().length > 0 &&
-          (typeof item.amount === 'number' ||
-            (typeof item.amount === 'string' && item.amount.trim().length > 0))
+          typeof item.amount === 'number'
       );
     const hasMacros = ['calories', 'proteinG', 'carbsG', 'fatG'].every(
       (key) => typeof meal[key] === 'number'
