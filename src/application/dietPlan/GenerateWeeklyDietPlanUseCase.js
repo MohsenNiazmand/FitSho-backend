@@ -47,18 +47,27 @@ export class GenerateWeeklyDietPlanUseCase {
 }
 
 export class GetActiveDietPlanUseCase {
-  constructor(dietPlanRepository) {
+  constructor(dietPlanRepository, dietProfileRepository, rateLimitService) {
     this.dietPlanRepository = dietPlanRepository;
+    this.dietProfileRepository = dietProfileRepository;
+    this.rateLimitService = rateLimitService;
   }
 
   async execute(userId) {
-    const plan = await this.dietPlanRepository.findActiveByUserId(userId);
+    const [plan, profile] = await Promise.all([
+      this.dietPlanRepository.findActiveByUserId(userId),
+      this.dietProfileRepository ? this.dietProfileRepository.findByUserId(userId) : Promise.resolve(null),
+    ]);
 
     if (!plan) {
       throw new NotFoundError('Active diet plan not found');
     }
 
-    return formatDietPlanForApi(plan);
+    const limits = this.rateLimitService
+      ? this.rateLimitService.calculateCurrentLimits(profile)
+      : {};
+
+    return { ...formatDietPlanForApi(plan), ...limits };
   }
 }
 

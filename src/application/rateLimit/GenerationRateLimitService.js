@@ -76,4 +76,31 @@ export class GenerationRateLimitService {
       isExpired: lastDate !== todayDate,
     };
   }
+
+  /**
+   * Read-only: calculates current remaining limits without any DB writes.
+   * Safe to call from GET endpoints on app startup.
+   * @param {object|null} profile - the DietProfile record from DB
+   * @returns {{ remaining_full_generations: number, remaining_meal_swaps: number }}
+   */
+  calculateCurrentLimits(profile) {
+    if (!profile) {
+      return {
+        remaining_full_generations: MAX_FULL_GENERATIONS,
+        remaining_meal_swaps: MAX_MEAL_SWAPS,
+      };
+    }
+
+    const { count: fullCount, isExpired: fullExpired } = this._getFullGenerationState(profile);
+    const { count: swapCount, isExpired: swapExpired } = this._getMealSwapState(profile);
+
+    return {
+      remaining_full_generations: fullExpired
+        ? MAX_FULL_GENERATIONS
+        : Math.max(0, MAX_FULL_GENERATIONS - fullCount),
+      remaining_meal_swaps: swapExpired
+        ? MAX_MEAL_SWAPS
+        : Math.max(0, MAX_MEAL_SWAPS - swapCount),
+    };
+  }
 }

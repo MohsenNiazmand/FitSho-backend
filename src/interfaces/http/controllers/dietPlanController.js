@@ -8,6 +8,7 @@ import {
 } from '../../../application/dietPlan/GenerateWeeklyDietPlanUseCase.js';
 import { DietPlanPromptBuilder } from '../../../application/dietPlan/DietPlanPromptBuilder.js';
 import { createDietPlanGenerator } from '../../../infrastructure/ai/dietPlanGeneratorFactory.js';
+import { GenerationRateLimitService } from '../../../application/rateLimit/GenerationRateLimitService.js';
 
 const dietProfileRepository = new DietProfileRepository();
 const dietPlanRepository = new DietPlanRepository();
@@ -18,7 +19,11 @@ const generateWeeklyDietPlanUseCase = new GenerateWeeklyDietPlanUseCase(
   createDietPlanGenerator(),
   new DietPlanPromptBuilder()
 );
-const getActiveDietPlanUseCase = new GetActiveDietPlanUseCase(dietPlanRepository);
+const getActiveDietPlanUseCase = new GetActiveDietPlanUseCase(
+  dietPlanRepository,
+  dietProfileRepository,
+  new GenerationRateLimitService()
+);
 const listDietPlansUseCase = new ListDietPlansUseCase(dietPlanRepository);
 const deleteDietPlanUseCase = new DeleteDietPlanUseCase(dietPlanRepository);
 
