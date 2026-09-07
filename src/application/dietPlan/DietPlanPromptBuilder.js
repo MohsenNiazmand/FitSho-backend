@@ -5,7 +5,7 @@ import { MEAL_SLOT_KEYS } from '../dietProfile/dietProfileOptionsConfig.js';
 import { MEAL_SLOT_LABELS, WEEK_DAYS } from './dietPlanConfig.js';
 
 const MEAL_SCHEMA_TEMPLATE = {
-  title: 'string (Persian)',
+  title: 'string (نام دقیق و جذاب غذا به فارسی، مثلاً "خوراک ماهی قزلآلا". اکیداً از نوشتن کلمات کلی مثل "ناهار" یا "شام" خودداری کنید)',
   description: 'string (Persian)',
   ingredients: [
     {

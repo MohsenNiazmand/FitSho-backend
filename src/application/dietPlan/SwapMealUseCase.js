@@ -10,9 +10,19 @@ export class SwapMealUseCase {
     this.rateLimitService = rateLimitService ?? new GenerationRateLimitService();
   }
 
-  async execute(userId, { calories, proteinG, carbsG, fatG, currentMealTitle, mealType }) {
+  async execute(
+    userId,
+    { calories, proteinG, carbsG, fatG, currentMealTitle, mealType, otherMealsOfDay }
+  ) {
     if (!calories || !proteinG || !carbsG || !fatG) {
       throw new ValidationError('calories, proteinG, carbsG, and fatG are required');
+    }
+
+    if (
+      otherMealsOfDay !== undefined &&
+      (!Array.isArray(otherMealsOfDay) || !otherMealsOfDay.every((item) => typeof item === 'string'))
+    ) {
+      throw new ValidationError('otherMealsOfDay must be an array of strings');
     }
 
     const profile = await this.dietProfileRepository.findByUserId(userId);
@@ -30,6 +40,7 @@ export class SwapMealUseCase {
       profile,
       currentMealTitle: currentMealTitle ?? null,
       mealType: mealType ?? null,
+      otherMealsOfDay: otherMealsOfDay ?? [],
     });
 
     const meal = await this.mealGenerator.generate(prompt);

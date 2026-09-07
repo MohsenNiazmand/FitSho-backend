@@ -9,7 +9,8 @@ const swapMealUseCase = new SwapMealUseCase(
 
 export async function swapMeal(req, res, next) {
   try {
-    const { calories, proteinG, carbsG, fatG, currentMealTitle, mealType } = req.body;
+    const { calories, proteinG, carbsG, fatG, currentMealTitle, mealType, otherMealsOfDay } =
+      req.body;
     const result = await swapMealUseCase.execute(req.user.id, {
       calories: Number(calories),
       proteinG: Number(proteinG),
@@ -17,6 +18,12 @@ export async function swapMeal(req, res, next) {
       fatG: Number(fatG),
       currentMealTitle: typeof currentMealTitle === 'string' ? currentMealTitle.trim() : null,
       mealType: typeof mealType === 'string' ? mealType.trim() : null,
+      otherMealsOfDay: Array.isArray(otherMealsOfDay)
+        ? otherMealsOfDay
+            .filter((item) => typeof item === 'string')
+            .map((item) => item.trim())
+            .filter((item) => item.length > 0)
+        : [],
     });
     res.status(200).json({ success: true, data: result });
   } catch (error) {
