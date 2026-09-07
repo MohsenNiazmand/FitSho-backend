@@ -77,12 +77,23 @@ export class UpdateDietProfileUseCase {
     const multiplier = multipliers[activityLevel] || 1.2;
     const tdee = bmr * multiplier;
 
+    const bmi = weightKg / ((heightCm / 100) * (heightCm / 100));
+
     let target = tdee;
     if (goal === 'weight_loss') {
-      target -= 500;
-    } else if (goal === 'weight_gain' || goal === 'muscle_gain') {
-      target += 500;
+      target = tdee - 500;
+    } else if (goal === 'fitness') {
+      target = bmi > 25 ? tdee - 500 : tdee;
+    } else if (goal === 'maintenance') {
+      target = tdee;
+    } else if (goal === 'muscle_gain') {
+      target = tdee + 300;
+    } else if (goal === 'weight_gain') {
+      target = tdee + 500;
     }
+
+    const isMale = gender === 'male';
+    target = Math.max(target, isMale ? 1500 : 1200);
 
     return Math.round(target);
   }
