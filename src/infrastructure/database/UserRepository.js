@@ -9,6 +9,13 @@ export class UserRepository {
     return prisma.user.findUnique({ where: { id } });
   }
 
+  async findByIdWithDietProfile(id) {
+    return prisma.user.findUnique({
+      where: { id },
+      include: { dietProfile: true },
+    });
+  }
+
   async create(mobile) {
     return prisma.user.create({ data: { mobile } });
   }
@@ -20,7 +27,8 @@ export class UserRepository {
     });
   }
 
-  async deleteById(id) {
-    return prisma.user.delete({ where: { id } });
+  async deleteById(id, tx = prisma) {
+    const client = tx ?? prisma;
+    return client.user.delete({ where: { id } });
   }
 }

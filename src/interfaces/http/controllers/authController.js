@@ -5,21 +5,25 @@ import { TokenService } from '../../../infrastructure/auth/TokenService.js';
 import { AuthService } from '../../../application/auth/AuthService.js';
 import { UpdateProfileUseCase } from '../../../application/user/UpdateProfileUseCase.js';
 import { DeleteAccountUseCase } from '../../../application/user/DeleteAccountUseCase.js';
+import { UsageQuotaRepository } from '../../../infrastructure/database/UsageQuotaRepository.js';
 import { DietProfileOptionsService } from '../../../application/dietProfile/DietProfileOptionsService.js';
 import { createSmsSender } from '../../../infrastructure/sms/smsSenderFactory.js';
 import { getOtpModeFromSmsConfig } from '../../../infrastructure/sms/smsConfig.js';
 
+const userRepository = new UserRepository();
+const usageQuotaRepository = new UsageQuotaRepository();
+
 const authService = new AuthService(
   new OtpRepository(),
-  new UserRepository(),
+  userRepository,
   new SessionRepository(),
   new TokenService(),
   createSmsSender(),
   { otpMode: getOtpModeFromSmsConfig() }
 );
 
-const updateProfileUseCase = new UpdateProfileUseCase(new UserRepository());
-const deleteAccountUseCase = new DeleteAccountUseCase(new UserRepository());
+const updateProfileUseCase = new UpdateProfileUseCase(userRepository);
+const deleteAccountUseCase = new DeleteAccountUseCase(userRepository, usageQuotaRepository);
 const dietProfileOptionsService = new DietProfileOptionsService();
 
 export async function requestOtp(req, res, next) {

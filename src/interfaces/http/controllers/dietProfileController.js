@@ -1,4 +1,7 @@
 import { DietProfileRepository } from '../../../infrastructure/database/DietProfileRepository.js';
+import { UserRepository } from '../../../infrastructure/database/UserRepository.js';
+import { UsageQuotaRepository } from '../../../infrastructure/database/UsageQuotaRepository.js';
+import { PersianTextGuard } from '../../../application/shared/PersianTextGuard.js';
 import {
   GetDietProfileUseCase,
   UpdateDietProfileUseCase,
@@ -8,10 +11,15 @@ import { DietProfileOptionsService } from '../../../application/dietProfile/Diet
 
 const dietProfileRepository = new DietProfileRepository();
 const dietProfileOptionsService = new DietProfileOptionsService();
+const userRepository = new UserRepository();
+const usageQuotaRepository = new UsageQuotaRepository();
 
 const updateDietProfileUseCase = new UpdateDietProfileUseCase(
   dietProfileRepository,
-  dietProfileOptionsService
+  dietProfileOptionsService,
+  new PersianTextGuard(),
+  userRepository,
+  usageQuotaRepository
 );
 const getDietProfileUseCase = new GetDietProfileUseCase(dietProfileRepository);
 const updateMealSlotsUseCase = new UpdateMealSlotsUseCase(dietProfileRepository);

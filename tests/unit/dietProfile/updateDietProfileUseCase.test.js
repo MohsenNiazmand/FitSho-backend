@@ -32,18 +32,35 @@ const savedProfile = {
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
 };
 
-function makeUpdateUseCase({ upsertResult = savedProfile, existingProfile = null } = {}) {
+function makeUpdateUseCase({
+  upsertResult = savedProfile,
+  existingProfile = null,
+  user = null,
+  usageQuota = null,
+} = {}) {
   const dietProfileRepository = {
     findByUserId: jest.fn().mockResolvedValue(existingProfile),
     upsert: jest.fn().mockResolvedValue(upsertResult),
   };
 
+  const userRepository = {
+    findById: jest.fn().mockResolvedValue(user ?? { id: 'user-1', mobile: '09121234567' }),
+  };
+
+  const usageQuotaRepository = {
+    findByMobile: jest.fn().mockResolvedValue(usageQuota),
+    upsertQuota: jest.fn().mockResolvedValue({}),
+  };
+
   const useCase = new UpdateDietProfileUseCase(
     dietProfileRepository,
-    new DietProfileOptionsService()
+    new DietProfileOptionsService(),
+    undefined,
+    userRepository,
+    usageQuotaRepository
   );
 
-  return { useCase, dietProfileRepository };
+  return { useCase, dietProfileRepository, userRepository, usageQuotaRepository };
 }
 
 function makeGetUseCase({ findResult = savedProfile } = {}) {
@@ -125,6 +142,37 @@ describe('UpdateDietProfileUseCase', () => {
     await expect(
       useCase.execute('user-1', { ...validInput, exerciseType: '' })
     ).rejects.toThrow(ValidationError);
+  });
+
+  it('restores existing usage quota overrides when creating a profile for the first time', async () => {
+    const genDate = new Date('2026-09-01T10:00:00Z');
+    const swapDate = new Date('2026-09-01T12:00:00Z');
+    const existingQuota = {
+      mobile: '09121234567',
+      fullDietGenerationsCount: 2,
+      lastFullDietGenerationAt: genDate,
+      dailyMealSwapsCount: 3,
+      lastMealSwapAt: swapDate,
+    };
+
+    const { useCase, dietProfileRepository } = makeUpdateUseCase({
+      existingProfile: null,
+      usageQuota: existingQuota,
+    });
+
+    await useCase.execute('user-1', validInput, {
+      user: { id: 'user-1', mobileNumber: '09121234567' },
+    });
+
+    expect(dietProfileRepository.upsert).toHaveBeenCalledWith(
+      'user-1',
+      expect.objectContaining({
+        fullDietGenerationsCount: 2,
+        lastFullDietGenerationAt: genDate,
+        dailyMealSwapsCount: 3,
+        lastMealSwapAt: swapDate,
+      })
+    );
   });
 });
 

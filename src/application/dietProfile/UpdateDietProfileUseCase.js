@@ -16,23 +16,52 @@ export class UpdateDietProfileUseCase {
   constructor(
     dietProfileRepository,
     dietProfileOptionsService = new DietProfileOptionsService(),
-    persianTextGuard = new PersianTextGuard()
+    persianTextGuard = new PersianTextGuard(),
+    userRepository = null,
+    usageQuotaRepository = null
   ) {
     this.dietProfileRepository = dietProfileRepository;
     this.dietProfileOptionsService = dietProfileOptionsService;
     this.persianTextGuard = persianTextGuard;
+    this.userRepository = userRepository;
+    this.usageQuotaRepository = usageQuotaRepository;
   }
 
   async execute(userId, input, context = {}) {
-    const user = context.user ?? null;
+    let user = context.user ?? null;
+    if (!user && this.userRepository) {
+      user = await this.userRepository.findById(userId);
+    }
+
     const oldProfile = await this.dietProfileRepository.findByUserId(userId);
     const validated = this._validate(input, user);
 
     const bmi = computeBmi(validated.weightKg, validated.heightCm);
     const dailyCalorieTarget = this._calculateCalorieTarget(validated);
 
+    let quotaOverrides = {};
+    if (!oldProfile && this.usageQuotaRepository) {
+      const mobile =
+        user?.mobileNumber ??
+        user?.mobile ??
+        (this.userRepository ? (await this.userRepository.findById(userId))?.mobile : null);
+
+      if (mobile) {
+        const existingQuota = await this.usageQuotaRepository.findByMobile(mobile);
+        if (existingQuota) {
+          quotaOverrides = {
+            fullDietGenerationsCount: existingQuota.fullDietGenerationsCount ?? 0,
+            lastFullDietGenerationAt: existingQuota.lastFullDietGenerationAt ?? null,
+            dailyMealSwapsCount: existingQuota.dailyMealSwapsCount ?? 0,
+            lastMealSwapAt: existingQuota.lastMealSwapAt ?? null,
+          };
+        }
+      }
+    }
+
     const data = {
       ...validated,
+      ...quotaOverrides,
       bmi,
       dailyCalorieTarget,
     };
