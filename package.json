@@ -28,7 +28,6 @@
     "joi": "^18.2.3",
     "jsonwebtoken": "^9.0.3",
     "morgan": "^1.11.0",
-    "node-cron": "^4.6.0",
     "prisma": "^6.19.3",
     "redis": "^6.1.0"
   },

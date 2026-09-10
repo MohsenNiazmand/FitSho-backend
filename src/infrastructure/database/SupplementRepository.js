@@ -36,8 +36,4 @@ export class SupplementRepository extends ISupplementRepository {
       orderBy: { createdAt: 'desc' },
     });
   }
-
-  async listActiveAll() {
-    return prisma.supplement.findMany({ where: { isActive: true } });
-  }
 }
