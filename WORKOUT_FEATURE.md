@@ -7,13 +7,13 @@
 | Phase | Title | Status |
 |-------|-------|--------|
 | B1 | Options config + exercise catalog + `GET /workout-profile/options` | ☑ |
-| B2 | `WorkoutProfile` model + GET/PUT profile | ⬜ |
+| B2 | `WorkoutProfile` model + GET/PUT profile | ☑ |
 | B3 | AI plan generation (`WorkoutPlan`, prompt, AI client, quota, medical referral) | ⬜ |
 | B4 | Active plan / history / delete endpoints | ⬜ |
 | B5 | Exercise swap (catalog-based, no AI) | ⬜ |
 | B6 | Account-deletion quota persistence, docs, Postman | ⬜ |
 
-Last completed phase: **B1** · Next phase: **B2**
+Last completed phase: **B2** · Next phase: **B3**
 
 ---
 
@@ -128,7 +128,7 @@ Write a unit test asserting: unique ids, valid enum values, coverage minimums, e
 
 ---
 
-## Phase B2 — WorkoutProfile ⬜
+## Phase B2 — WorkoutProfile ☑
 
 **Prisma** (new migration `add_workout_profile`):
 ```prisma
