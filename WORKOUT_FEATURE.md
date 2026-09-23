@@ -10,10 +10,10 @@
 | B2 | `WorkoutProfile` model + GET/PUT profile | ☑ |
 | B3 | AI plan generation (`WorkoutPlan`, prompt, AI client, quota, medical referral) | ☑ |
 | B4 | Active plan / history / delete endpoints | ☑ |
-| B5 | Exercise swap (catalog-based, no AI) | ⬜ |
+| B5 | Exercise swap (catalog-based, no AI) | ☑ |
 | B6 | Account-deletion quota persistence, docs, Postman | ⬜ |
 
-Last completed phase: **B4** · Next phase: **B5**
+Last completed phase: **B5** · Next phase: **B6**
 
 ---
 
@@ -263,7 +263,7 @@ Tests: integration for all three.
 
 ---
 
-## Phase B5 — Exercise swap ⬜
+## Phase B5 — Exercise swap ☑
 
 `POST /api/v1/workout-plans/:id/swap-exercise` body `{ day, itemId }`.
 1. Plan must belong to user and be `active` (else 404 / 400).
