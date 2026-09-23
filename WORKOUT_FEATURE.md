@@ -6,14 +6,14 @@
 
 | Phase | Title | Status |
 |-------|-------|--------|
-| B1 | Options config + exercise catalog + `GET /workout-profile/options` | ⬜ |
+| B1 | Options config + exercise catalog + `GET /workout-profile/options` | ☑ |
 | B2 | `WorkoutProfile` model + GET/PUT profile | ⬜ |
 | B3 | AI plan generation (`WorkoutPlan`, prompt, AI client, quota, medical referral) | ⬜ |
 | B4 | Active plan / history / delete endpoints | ⬜ |
 | B5 | Exercise swap (catalog-based, no AI) | ⬜ |
 | B6 | Account-deletion quota persistence, docs, Postman | ⬜ |
 
-Last completed phase: — · Next phase: **B1**
+Last completed phase: **B1** · Next phase: **B2**
 
 ---
 
@@ -117,14 +117,14 @@ Write a unit test asserting: unique ids, valid enum values, coverage minimums, e
 
 ---
 
-## Phase B1 — Options + catalog ⬜
+## Phase B1 — Options + catalog ☑
 
 **Deliverables**
-- [ ] `workoutOptionsConfig.js` with all lists above (Persian labels/descriptions).
-- [ ] `exerciseCatalog.js` (~150 entries) + `exerciseFilter.js`.
-- [ ] `WorkoutOptionsService.getOptions()` returns `{ disciplines, styles, goals, levels, sessionMinutes, locations, equipment, injuries, maxDisciplines: 2, minDaysPerWeek: 2, maxDaysPerWeek: 6 }`; every item has `isAvailable: true`.
-- [ ] `GET /api/v1/workout-profile/options` (auth).
-- [ ] Unit tests: catalog integrity, filter logic (injury exclusion, home + no equipment, level).
+- [x] `workoutOptionsConfig.js` with all lists above (Persian labels/descriptions).
+- [x] `exerciseCatalog.js` (~150 entries) + `exerciseFilter.js`.
+- [x] `WorkoutOptionsService.getOptions()` returns `{ disciplines, styles, goals, levels, sessionMinutes, locations, equipment, injuries, maxDisciplines: 2, minDaysPerWeek: 2, maxDaysPerWeek: 6 }`; every item has `isAvailable: true`.
+- [x] `GET /api/v1/workout-profile/options` (auth).
+- [x] Unit tests: catalog integrity, filter logic (injury exclusion, home + no equipment, level).
 
 ---
 
