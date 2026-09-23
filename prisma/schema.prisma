@@ -18,6 +18,7 @@ model User {
   dietProfile    DietProfile?
   workoutProfile WorkoutProfile?
   dietPlans      DietPlan[]
+  workoutPlans   WorkoutPlan[]
   mealLogs       MealLog[]
   fcmTokens      FcmToken[]
   supplements    Supplement[]
@@ -149,4 +150,18 @@ model WorkoutProfile {
   lastExerciseSwapAt           DateTime?
   createdAt                    DateTime  @default(now())
   updatedAt                    DateTime  @updatedAt
+}
+
+model WorkoutPlan {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status          String   @default("active")
+  profileSnapshot Json
+  summary         String?
+  notes           Json
+  days            Json
+  createdAt       DateTime @default(now())
+
+  @@index([userId, status])
 }

@@ -8,12 +8,12 @@
 |-------|-------|--------|
 | B1 | Options config + exercise catalog + `GET /workout-profile/options` | ☑ |
 | B2 | `WorkoutProfile` model + GET/PUT profile | ☑ |
-| B3 | AI plan generation (`WorkoutPlan`, prompt, AI client, quota, medical referral) | ⬜ |
+| B3 | AI plan generation (`WorkoutPlan`, prompt, AI client, quota, medical referral) | ☑ |
 | B4 | Active plan / history / delete endpoints | ⬜ |
 | B5 | Exercise swap (catalog-based, no AI) | ⬜ |
 | B6 | Account-deletion quota persistence, docs, Postman | ⬜ |
 
-Last completed phase: **B2** · Next phase: **B3**
+Last completed phase: **B3** · Next phase: **B4**
 
 ---
 
@@ -176,7 +176,7 @@ Add `workoutProfile WorkoutProfile?` to `User`.
 
 ---
 
-## Phase B3 — Plan generation ⬜
+## Phase B3 — Plan generation ☑
 
 **Prisma** (migration `add_workout_plan`):
 ```prisma

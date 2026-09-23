@@ -9,6 +9,7 @@ import notificationRoutes from './notifications.js';
 import supplementRoutes from './supplements.js';
 import mealSwapRoutes from './mealSwap.js';
 import workoutProfileRoutes from './workoutProfile.js';
+import workoutPlanRoutes from './workoutPlans.js';
 
 const router = express.Router();
 
@@ -22,5 +23,6 @@ router.use('/api/v1/notifications', notificationRoutes);
 router.use('/api/v1/supplements', supplementRoutes);
 router.use('/api/v1/diet-plans/swap-meal', mealSwapRoutes);
 router.use('/api/v1/workout-profile', workoutProfileRoutes);
+router.use('/api/v1/workout-plans', workoutPlanRoutes);
 
 export default router;
