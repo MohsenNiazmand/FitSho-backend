@@ -11,9 +11,9 @@
 | B3 | AI plan generation (`WorkoutPlan`, prompt, AI client, quota, medical referral) | ☑ |
 | B4 | Active plan / history / delete endpoints | ☑ |
 | B5 | Exercise swap (catalog-based, no AI) | ☑ |
-| B6 | Account-deletion quota persistence, docs, Postman | ⬜ |
+| B6 | Account-deletion quota persistence, docs, Postman | ☑ |
 
-Last completed phase: **B5** · Next phase: **B6**
+Last completed phase: **B6** · Next phase: **—**
 
 ---
 
@@ -276,7 +276,7 @@ Tests: unit (candidate selection, exclusion of duplicates/contraindications), in
 
 ---
 
-## Phase B6 — Wrap-up ⬜
+## Phase B6 — Wrap-up ☑
 
 - `DeleteAccountUseCase`: also persist workout counters. Extend `UsageQuota` model with `fullWorkoutGenerationsCount`, `lastFullWorkoutGenerationAt`, `dailyExerciseSwapsCount`, `lastExerciseSwapAt` (migration) and restore them in `UpdateWorkoutProfileUseCase` on first creation.
 - README: new models, endpoints, error codes (`MEDICAL_REFERRAL_REQUIRED`, `NO_ALTERNATIVE_EXERCISE`).

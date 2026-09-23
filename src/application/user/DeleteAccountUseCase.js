@@ -9,7 +9,9 @@ export class DeleteAccountUseCase {
   }
 
   async execute(userId) {
-    const user = this.userRepository.findByIdWithDietProfile
+    const user = this.userRepository.findByIdWithProfiles
+      ? await this.userRepository.findByIdWithProfiles(userId)
+      : this.userRepository.findByIdWithDietProfile
       ? await this.userRepository.findByIdWithDietProfile(userId)
       : await this.userRepository.findById(userId);
 
@@ -18,22 +20,37 @@ export class DeleteAccountUseCase {
     }
 
     const dietProfile = user.dietProfile;
-    const hasQuotaUsage =
+    const workoutProfile = user.workoutProfile;
+
+    const hasDietUsage =
       dietProfile &&
       ((dietProfile.fullDietGenerationsCount ?? 0) > 0 ||
         (dietProfile.dailyMealSwapsCount ?? 0) > 0 ||
         dietProfile.lastFullDietGenerationAt != null ||
         dietProfile.lastMealSwapAt != null);
 
+    const hasWorkoutUsage =
+      workoutProfile &&
+      ((workoutProfile.fullWorkoutGenerationsCount ?? 0) > 0 ||
+        (workoutProfile.dailyExerciseSwapsCount ?? 0) > 0 ||
+        workoutProfile.lastFullWorkoutGenerationAt != null ||
+        workoutProfile.lastExerciseSwapAt != null);
+
+    const hasQuotaUsage = hasDietUsage || hasWorkoutUsage;
+
     const performDeletion = async (tx) => {
       if (hasQuotaUsage && this.usageQuotaRepository) {
         await this.usageQuotaRepository.upsertQuota(
           user.mobile,
           {
-            fullDietGenerationsCount: dietProfile.fullDietGenerationsCount ?? 0,
-            lastFullDietGenerationAt: dietProfile.lastFullDietGenerationAt ?? null,
-            dailyMealSwapsCount: dietProfile.dailyMealSwapsCount ?? 0,
-            lastMealSwapAt: dietProfile.lastMealSwapAt ?? null,
+            fullDietGenerationsCount: dietProfile?.fullDietGenerationsCount ?? 0,
+            lastFullDietGenerationAt: dietProfile?.lastFullDietGenerationAt ?? null,
+            dailyMealSwapsCount: dietProfile?.dailyMealSwapsCount ?? 0,
+            lastMealSwapAt: dietProfile?.lastMealSwapAt ?? null,
+            fullWorkoutGenerationsCount: workoutProfile?.fullWorkoutGenerationsCount ?? 0,
+            lastFullWorkoutGenerationAt: workoutProfile?.lastFullWorkoutGenerationAt ?? null,
+            dailyExerciseSwapsCount: workoutProfile?.dailyExerciseSwapsCount ?? 0,
+            lastExerciseSwapAt: workoutProfile?.lastExerciseSwapAt ?? null,
           },
           tx
         );

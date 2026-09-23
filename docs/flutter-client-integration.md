@@ -329,3 +329,28 @@ Pinned to a meal, no separate time — it's mentioned inside that meal's own not
 5. Handle foreground/background notification taps, routing by `data.type`.
 
 Backend env required for push to work: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`.
+
+## Workout Plan ("تمرین") module
+
+AI-generated weekly workout plans with safety screening, custom equipment/location filters, exercise catalog, and exercise swapping.
+
+### Flow
+1. Load options: `GET /api/v1/workout-profile/options` (disciplines, styles, goals, levels, locations, equipment, injuries).
+2. Save profile: `PUT /api/v1/workout-profile` (precondition: DietProfile must exist).
+3. Get current profile: `GET /api/v1/workout-profile`.
+4. Generate AI workout plan: `POST /api/v1/workout-plans/generate`.
+5. Get active workout plan: `GET /api/v1/workout-plans`.
+6. Swap exercise: `POST /api/v1/workout-plans/:id/swap-exercise` with `{ "day": "saturday", "itemId": "uuid" }`.
+7. View history: `GET /api/v1/workout-plans/history?page=1&limit=10`.
+8. Delete plan: `DELETE /api/v1/workout-plans/:id`.
+
+### Error Codes for Workout Feature
+
+| HTTP | code | When |
+|------|------|------|
+| 400 | — | Missing DietProfile or WorkoutProfile / invalid payload |
+| 422 | `MEDICAL_REFERRAL_REQUIRED` | Pain level >= 7 or referral injury selected |
+| 422 | `NO_ALTERNATIVE_EXERCISE` | No candidate exercise found for swap |
+| 429 | `RATE_LIMIT_EXCEEDED` | 3 full generations / 7 days or 5 swaps / Tehran day exceeded |
+| 502 | — | AI provider failure or invalid AI output |
+

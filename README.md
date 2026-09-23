@@ -97,31 +97,32 @@ The codebase is organized into four layers with strict dependency direction: **i
 ```
 fitsho-backend/
 ├── prisma/
-│   ├── schema.prisma          # Database schema (User, DietProfile, DietPlan, MealLog, Supplement, FcmToken, Session)
+│   ├── schema.prisma          # Database schema (User, DietProfile, WorkoutProfile, DietPlan, WorkoutPlan, MealLog, Supplement, FcmToken, Session)
 │   └── migrations/            # Prisma migration history
 ├── src/
 │   ├── domain/
 │   │   └── errors/
-│   │       └── AppError.js    # ValidationError, UnauthorizedError, NotFoundError, ConflictError, ExternalServiceError, NonPersianTextError
+│   │       └── AppError.js    # ValidationError, UnauthorizedError, NotFoundError, ConflictError, ExternalServiceError, NonPersianTextError, MedicalReferralRequiredError, NoAlternativeExerciseError
 │   ├── application/
 │   │   ├── auth/
 │   │   │   └── AuthService.js               # OTP request/verify, token refresh, logout
 │   │   ├── user/
 │   │   │   ├── UpdateProfileUseCase.js       # Update user display name
-│   │   │   └── DeleteAccountUseCase.js       # Cascading account deletion
+│   │   │   └── DeleteAccountUseCase.js       # Cascading account deletion + usage quota persistence
 │   │   ├── shared/
 │   │   │   └── PersianTextGuard.js           # Rejects Latin letters in user text fields
 │   │   ├── dietProfile/
-│   │   │   ├── dietProfileOptionsConfig.js   # Goals, activity levels, dietary preferences, meal slots
-│   │   │   ├── DietProfileOptionsService.js  # isAvailable per user tier
-│   │   │   ├── formatDietProfileForApi.js    # BMI / TDEE calculation
-│   │   │   └── UpdateDietProfileUseCase.js
 │   │   ├── dietPlan/
-│   │   │   ├── dietPlanConfig.js             # Week days, meal slot labels
-│   │   │   ├── DietPlanPromptBuilder.js      # Builds Persian AI prompts (biological goals only)
-│   │   │   ├── IDietPlanGenerator.js         # AI generation port
-│   │   │   ├── IDietPlanRepository.js        # DietPlan persistence port
-│   │   │   └── GenerateWeeklyDietPlanUseCase.js
+│   │   ├── workout/                          # Workout options, catalog, filter, profiles & AI plans
+│   │   │   ├── workoutOptionsConfig.js
+│   │   │   ├── exerciseCatalog.js            # ~150 static exercises
+│   │   │   ├── exerciseFilter.js             # Catalog filtering by location, level, equipment, injuries
+│   │   │   ├── WorkoutOptionsService.js
+│   │   │   ├── WorkoutProfileUseCases.js
+│   │   │   ├── WorkoutPlanPromptBuilder.js
+│   │   │   ├── workoutPlanValidator.js
+│   │   │   ├── GenerateWeeklyWorkoutPlanUseCase.js
+│   │   │   └── SwapExerciseUseCase.js
 │   │   ├── mealLog/                          # Log meals, compliance stats
 │   │   ├── supplement/
 │   │   │   └── SupplementService.js
@@ -129,8 +130,10 @@ fitsho-backend/
 │   ├── infrastructure/
 │   │   ├── ai/
 │   │   │   ├── aiConfig.js                   # Reads AI_* env vars
-│   │   │   ├── DietPlanAiClient.js           # Chat-completions client for weekly plan generation
-│   │   │   └── dietPlanGeneratorFactory.js
+│   │   │   ├── DietPlanAiClient.js           # Chat-completions client for weekly diet plan generation
+│   │   │   ├── WorkoutPlanAiClient.js        # Chat-completions client for weekly workout plan generation
+│   │   │   ├── dietPlanGeneratorFactory.js
+│   │   │   └── workoutPlanGeneratorFactory.js
 │   │   ├── auth/
 │   │   │   └── TokenService.js               # JWT access/refresh token lifecycle
 │   │   ├── database/
@@ -138,7 +141,9 @@ fitsho-backend/
 │   │   │   ├── UserRepository.js
 │   │   │   ├── SessionRepository.js
 │   │   │   ├── DietProfileRepository.js
+│   │   │   ├── WorkoutProfileRepository.js
 │   │   │   ├── DietPlanRepository.js
+│   │   │   ├── WorkoutPlanRepository.js
 │   │   │   ├── MealLogRepository.js
 │   │   │   └── SupplementRepository.js
 │   │   ├── notifications/                    # Firebase Admin (FCM) client

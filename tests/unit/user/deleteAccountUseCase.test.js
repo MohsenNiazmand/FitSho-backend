@@ -54,6 +54,12 @@ describe('DeleteAccountUseCase', () => {
         dailyMealSwapsCount: 4,
         lastMealSwapAt: swapDate,
       },
+      workoutProfile: {
+        fullWorkoutGenerationsCount: 1,
+        lastFullWorkoutGenerationAt: genDate,
+        dailyExerciseSwapsCount: 3,
+        lastExerciseSwapAt: swapDate,
+      },
     };
 
     const { useCase, userRepository, usageQuotaRepository, mockTx } = makeUseCase({
@@ -69,6 +75,10 @@ describe('DeleteAccountUseCase', () => {
         lastFullDietGenerationAt: genDate,
         dailyMealSwapsCount: 4,
         lastMealSwapAt: swapDate,
+        fullWorkoutGenerationsCount: 1,
+        lastFullWorkoutGenerationAt: genDate,
+        dailyExerciseSwapsCount: 3,
+        lastExerciseSwapAt: swapDate,
       },
       mockTx
     );
