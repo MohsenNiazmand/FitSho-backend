@@ -58,9 +58,9 @@ describe('UpdateWorkoutProfileUseCase Unit Tests', () => {
   test('should upsert valid profile and return formatted result', async () => {
     const result = await useCase.execute('user_1', validPayload);
 
-    expect(result).toHaveProperty('profile');
-    expect(result.profile.disciplines).toEqual(['bodybuilding']);
-    expect(result.profile.goal).toBe('muscle_gain');
+    expect(result).toHaveProperty('id', 'prof_1');
+    expect(result.disciplines).toEqual(['bodybuilding']);
+    expect(result.goal).toBe('muscle_gain');
     expect(result.shouldRegeneratePlan).toBe(false);
   });
 

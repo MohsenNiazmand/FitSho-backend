@@ -5,6 +5,7 @@ export function formatWorkoutPlanForApi(plan) {
     id: plan.id,
     userId: plan.userId,
     status: plan.status,
+    profileSnapshot: plan.profileSnapshot ?? null,
     summary: plan.summary ?? null,
     notes: plan.notes ?? { progression: '', safety: [] },
     days: plan.days ?? [],

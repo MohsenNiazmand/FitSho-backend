@@ -41,11 +41,8 @@ export class GenerateWeeklyWorkoutPlanUseCase {
     // 3. Medical Referral Check
     this._checkMedicalReferral(workoutProfile);
 
-    // 4. Rate Limit Check
-    await this.workoutRateLimitService.checkAndTrackFullGeneration(
-      workoutProfile,
-      this.workoutProfileRepository
-    );
+    // 4. Rate limit check only — quota is consumed after the AI succeeds
+    this.workoutRateLimitService.assertFullGenerationAllowed(workoutProfile);
 
     // 5. Filter allowed exercises
     const allowedExercises = filterCatalog(workoutProfile);
@@ -86,7 +83,12 @@ export class GenerateWeeklyWorkoutPlanUseCase {
       painLevel: workoutProfile.painLevel,
     };
 
-    // 9. Archive previous active plan & Save new
+    // 9. Consume quota, archive previous active plan & save new
+    await this.workoutRateLimitService.checkAndTrackFullGeneration(
+      workoutProfile,
+      this.workoutProfileRepository
+    );
+
     await this.workoutPlanRepository.archiveActiveByUserId(userId);
 
     const savedPlan = await this.workoutPlanRepository.create({

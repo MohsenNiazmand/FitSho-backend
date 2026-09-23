@@ -7,6 +7,29 @@ const MAX_EXERCISE_SWAPS = 5;
 
 export class WorkoutRateLimitService {
   /**
+   * Throws when no generation is left, without consuming quota. Call before
+   * the AI request so a failed generation never costs the user a slot.
+   */
+  assertFullGenerationAllowed(profile) {
+    const { count, isExpired } = this._getFullGenerationState(profile);
+    if (!isExpired && count >= MAX_FULL_GENERATIONS) {
+      throw new RateLimitExceededError(
+        'شما به حداکثر سقف مجاز دریافت برنامه تمرینی هفتگی (۳ بار در هفته) رسیده‌اید.'
+      );
+    }
+  }
+
+  /** Same as {@link assertFullGenerationAllowed} for exercise swaps. */
+  assertExerciseSwapAllowed(profile) {
+    const { count, isExpired } = this._getExerciseSwapState(profile);
+    if (!isExpired && count >= MAX_EXERCISE_SWAPS) {
+      throw new RateLimitExceededError(
+        'شما به حداکثر سقف مجاز تعویض حرکت روزانه (۵ بار در روز) رسیده‌اید. فردا دوباره امتحان کنید.'
+      );
+    }
+  }
+
+  /**
    * Checks and enforces the 7-day full workout plan generation limit.
    * Returns remaining count after current generation.
    */

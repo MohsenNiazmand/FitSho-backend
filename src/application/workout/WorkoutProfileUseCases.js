@@ -91,8 +91,9 @@ export class UpdateWorkoutProfileUseCase {
       }
     }
 
+    // Flat shape, same as PUT /diet-profile, so clients parse one model.
     return {
-      profile: formatWorkoutProfileForApi(saved),
+      ...formatWorkoutProfileForApi(saved),
       shouldRegeneratePlan,
     };
   }

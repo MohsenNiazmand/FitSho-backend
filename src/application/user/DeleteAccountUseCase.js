@@ -42,15 +42,21 @@ export class DeleteAccountUseCase {
       if (hasQuotaUsage && this.usageQuotaRepository) {
         await this.usageQuotaRepository.upsertQuota(
           user.mobile,
+          // A missing profile leaves its fields undefined so Prisma keeps the
+          // quota saved by an earlier deletion instead of resetting it to 0.
           {
-            fullDietGenerationsCount: dietProfile?.fullDietGenerationsCount ?? 0,
-            lastFullDietGenerationAt: dietProfile?.lastFullDietGenerationAt ?? null,
-            dailyMealSwapsCount: dietProfile?.dailyMealSwapsCount ?? 0,
-            lastMealSwapAt: dietProfile?.lastMealSwapAt ?? null,
-            fullWorkoutGenerationsCount: workoutProfile?.fullWorkoutGenerationsCount ?? 0,
-            lastFullWorkoutGenerationAt: workoutProfile?.lastFullWorkoutGenerationAt ?? null,
-            dailyExerciseSwapsCount: workoutProfile?.dailyExerciseSwapsCount ?? 0,
-            lastExerciseSwapAt: workoutProfile?.lastExerciseSwapAt ?? null,
+            ...(dietProfile && {
+              fullDietGenerationsCount: dietProfile.fullDietGenerationsCount ?? 0,
+              lastFullDietGenerationAt: dietProfile.lastFullDietGenerationAt ?? null,
+              dailyMealSwapsCount: dietProfile.dailyMealSwapsCount ?? 0,
+              lastMealSwapAt: dietProfile.lastMealSwapAt ?? null,
+            }),
+            ...(workoutProfile && {
+              fullWorkoutGenerationsCount: workoutProfile.fullWorkoutGenerationsCount ?? 0,
+              lastFullWorkoutGenerationAt: workoutProfile.lastFullWorkoutGenerationAt ?? null,
+              dailyExerciseSwapsCount: workoutProfile.dailyExerciseSwapsCount ?? 0,
+              lastExerciseSwapAt: workoutProfile.lastExerciseSwapAt ?? null,
+            }),
           },
           tx
         );

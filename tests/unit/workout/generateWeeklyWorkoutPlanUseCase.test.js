@@ -98,6 +98,7 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
     };
 
     mockRateLimitService = {
+      assertFullGenerationAllowed: jest.fn(),
       checkAndTrackFullGeneration: jest.fn().mockResolvedValue(2),
       calculateCurrentLimits: jest.fn().mockReturnValue({ remaining_full_generations: 2 }),
     };
@@ -151,5 +152,22 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
     expect(result).toHaveProperty('id', 'plan_new');
     expect(result.days.length).toBe(7);
     expect(result.remaining_full_generations).toBe(2);
+  });
+
+  test('should not consume quota or archive the active plan when the AI fails', async () => {
+    mockAiClient.generate.mockRejectedValue(new Error('AI down'));
+
+    await expect(useCase.execute('user_1')).rejects.toThrow('AI down');
+    expect(mockRateLimitService.checkAndTrackFullGeneration).not.toHaveBeenCalled();
+    expect(mockWorkoutPlanRepo.archiveActiveByUserId).not.toHaveBeenCalled();
+  });
+
+  test('should not call the AI when the generation quota is exhausted', async () => {
+    mockRateLimitService.assertFullGenerationAllowed.mockImplementation(() => {
+      throw new Error('quota');
+    });
+
+    await expect(useCase.execute('user_1')).rejects.toThrow('quota');
+    expect(mockAiClient.generate).not.toHaveBeenCalled();
   });
 });

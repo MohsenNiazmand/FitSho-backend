@@ -39,11 +39,8 @@ export class SwapExerciseUseCase {
       throw new ValidationError('Complete your workout profile first');
     }
 
-    // 3. Rate limit check for daily exercise swap
-    await this.workoutRateLimitService.checkAndTrackExerciseSwap(
-      workoutProfile,
-      this.workoutProfileRepository
-    );
+    // 3. Rate limit check only — quota is consumed once a swap actually happens
+    this.workoutRateLimitService.assertExerciseSwapAllowed(workoutProfile);
 
     // 4. Find day and old exercise item
     const daysList = Array.isArray(plan.days) ? JSON.parse(JSON.stringify(plan.days)) : [];
@@ -96,7 +93,12 @@ export class SwapExerciseUseCase {
       notes: newCatalogItem.cue || oldItem.notes,
     };
 
-    // 7. Update plan JSON and persist
+    // 7. Consume quota, update plan JSON and persist
+    await this.workoutRateLimitService.checkAndTrackExerciseSwap(
+      workoutProfile,
+      this.workoutProfileRepository
+    );
+
     dayEntry[targetSection][targetIndex] = newItem;
     await this.workoutPlanRepository.updateDays(plan.id, daysList);
 

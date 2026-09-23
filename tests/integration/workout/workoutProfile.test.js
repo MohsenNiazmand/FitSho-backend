@@ -122,8 +122,8 @@ describe('WorkoutProfile API Integration Tests', () => {
 
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
-      expect(response.body.data.profile.disciplines).toEqual(['bodybuilding']);
-      expect(response.body.data.profile.goal).toBe('muscle_gain');
+      expect(response.body.data.disciplines).toEqual(['bodybuilding']);
+      expect(response.body.data.goal).toBe('muscle_gain');
       expect(response.body.data.shouldRegeneratePlan).toBe(false);
     });
 

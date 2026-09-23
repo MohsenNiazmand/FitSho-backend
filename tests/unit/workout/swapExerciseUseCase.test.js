@@ -63,6 +63,7 @@ describe('SwapExerciseUseCase Unit Tests', () => {
     };
 
     mockRateLimitService = {
+      assertExerciseSwapAllowed: jest.fn(),
       checkAndTrackExerciseSwap: jest.fn().mockResolvedValue(4),
       calculateCurrentLimits: jest.fn().mockReturnValue({ remaining_exercise_swaps: 4 }),
     };
@@ -102,12 +103,20 @@ describe('SwapExerciseUseCase Unit Tests', () => {
   });
 
   test('should throw RateLimitExceededError when swap quota is exceeded', async () => {
-    mockRateLimitService.checkAndTrackExerciseSwap.mockRejectedValue(
-      new RateLimitExceededError('Swap limit reached')
-    );
+    mockRateLimitService.assertExerciseSwapAllowed.mockImplementation(() => {
+      throw new RateLimitExceededError('Swap limit reached');
+    });
 
     await expect(
       useCase.execute('user_1', 'plan_1', { day: 'saturday', itemId: 'item_1' })
     ).rejects.toThrow(RateLimitExceededError);
+    expect(mockPlanRepo.updateDays).not.toHaveBeenCalled();
+  });
+
+  test('should not consume swap quota when an item is not found', async () => {
+    await expect(
+      useCase.execute('user_1', 'plan_1', { day: 'saturday', itemId: 'missing' })
+    ).rejects.toThrow(NotFoundError);
+    expect(mockRateLimitService.checkAndTrackExerciseSwap).not.toHaveBeenCalled();
   });
 });
