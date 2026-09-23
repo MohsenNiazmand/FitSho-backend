@@ -1,4 +1,5 @@
 import { RateLimitExceededError } from '../../domain/errors/AppError.js';
+import { getTehranDateParts } from '../shared/tehranTime.js';
 
 const MAX_FULL_GENERATIONS = 3;
 const FULL_GENERATION_WINDOW_DAYS = 7;
@@ -69,11 +70,12 @@ export class GenerationRateLimitService {
       return { count: 0, isExpired: true };
     }
 
-    const lastDate = new Date(last).toDateString();
-    const todayDate = new Date().toDateString();
+    // The daily quota resets at Tehran midnight, not the server's.
+    const lastDateKey = getTehranDateParts(new Date(last)).dateKey;
+    const todayDateKey = getTehranDateParts().dateKey;
     return {
       count: profile.dailyMealSwapsCount ?? 0,
-      isExpired: lastDate !== todayDate,
+      isExpired: lastDateKey !== todayDateKey,
     };
   }
 

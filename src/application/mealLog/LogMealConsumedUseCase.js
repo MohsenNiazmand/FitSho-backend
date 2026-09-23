@@ -1,7 +1,7 @@
 import { ValidationError, NotFoundError } from '../../domain/errors/AppError.js';
 import { MEAL_SLOT_KEYS } from '../dietProfile/dietProfileOptionsConfig.js';
 import { WEEK_DAYS } from '../dietPlan/dietPlanConfig.js';
-import { getTehranDateParts } from '../shared/tehranTime.js';
+import { addDays, getTehranDateParts, getTehranStartOfDay } from '../shared/tehranTime.js';
 
 function toMealLogResponse(log) {
   return {
@@ -98,10 +98,8 @@ export class GetTodayMealLogsUseCase {
   }
 
   async execute(userId) {
-    const startOfDay = new Date();
-    startOfDay.setHours(0, 0, 0, 0);
-    const endOfDay = new Date(startOfDay);
-    endOfDay.setDate(endOfDay.getDate() + 1);
+    const startOfDay = getTehranStartOfDay();
+    const endOfDay = addDays(startOfDay, 1);
 
     const logs = await this.mealLogRepository.findForRange(userId, startOfDay, endOfDay);
 
@@ -221,14 +219,9 @@ export class GetMealLogStatsUseCase {
 
   _currentWeekRange() {
     const now = new Date();
-    const startOfWeek = new Date(now);
-    startOfWeek.setHours(0, 0, 0, 0);
-    const day = startOfWeek.getDay();
-    const diff = (day + 1) % 7;
-    startOfWeek.setDate(startOfWeek.getDate() - diff);
-
-    const endOfWeek = new Date(startOfWeek);
-    endOfWeek.setDate(endOfWeek.getDate() + 7);
+    const daysSinceSaturday = Math.max(0, WEEK_DAYS.indexOf(getTehranDateParts(now).weekday));
+    const startOfWeek = addDays(getTehranStartOfDay(now), -daysSinceSaturday);
+    const endOfWeek = addDays(startOfWeek, 7);
 
     return { startOfWeek, endOfWeek };
   }
