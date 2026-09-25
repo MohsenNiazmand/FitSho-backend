@@ -54,6 +54,17 @@ export class WorkoutPlanAiClient {
         throw error;
       }
 
+      const providerMessage = error?.response?.data?.error?.message ?? error?.response?.data?.message;
+      console.error('[WorkoutPlanAiClient] AI request failed', {
+        status: error?.response?.status ?? null,
+        code: error?.code ?? null,
+        model: this.model,
+        providerMessage:
+          typeof providerMessage === 'string'
+            ? providerMessage.replace(/[\r\n\t]/g, ' ').slice(0, 300)
+            : null,
+      });
+
       throw new ExternalServiceError('Failed to reach AI API for workout plan');
     }
   }

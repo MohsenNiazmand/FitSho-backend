@@ -47,6 +47,7 @@ async function createProfilesAndPlan(userId) {
       sessionMinutes: 60,
       location: 'gym',
       equipment: ['dumbbell', 'bench'],
+      injuries: [],
     },
   });
 
