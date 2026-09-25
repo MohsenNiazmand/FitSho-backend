@@ -104,20 +104,9 @@ describe('Exercise Catalog Integrity Tests', () => {
   });
 
   test('coverage: every primary muscle x location has at least 3 options', () => {
-    const keyMuscles = [
-      'chest',
-      'back',
-      'shoulders',
-      'biceps',
-      'triceps',
-      'quads',
-      'hamstrings',
-      'glutes',
-      'core',
-      'cardio',
-    ];
+    const primaryMuscles = [...new Set(EXERCISE_CATALOG.map((ex) => ex.primaryMuscle))];
 
-    keyMuscles.forEach((muscle) => {
+    primaryMuscles.forEach((muscle) => {
       ['gym', 'home'].forEach((loc) => {
         const matches = EXERCISE_CATALOG.filter(
           (ex) => ex.primaryMuscle === muscle && ex.locations.includes(loc)

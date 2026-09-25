@@ -132,30 +132,14 @@ export class SwapExerciseUseCase {
       (ex) => ex.id !== oldItem.exerciseId && !usedIdsOnDay.has(ex.id)
     );
 
-    if (available.length === 0) {
+    if (!oldCatalogItem) {
       return null;
     }
 
-    if (!oldCatalogItem) {
-      // Fallback: pick any available exercise
-      return available[Math.floor(Math.random() * available.length)];
-    }
-
-    // 1. Strict match: same primaryMuscle AND same category
-    let candidates = available.filter(
+    const candidates = available.filter(
       (ex) =>
         ex.primaryMuscle === oldCatalogItem.primaryMuscle && ex.category === oldCatalogItem.category
     );
-
-    // 2. Fallback: same primaryMuscle
-    if (candidates.length === 0) {
-      candidates = available.filter((ex) => ex.primaryMuscle === oldCatalogItem.primaryMuscle);
-    }
-
-    // 3. Fallback: same category
-    if (candidates.length === 0) {
-      candidates = available.filter((ex) => ex.category === oldCatalogItem.category);
-    }
 
     if (candidates.length === 0) {
       return null;

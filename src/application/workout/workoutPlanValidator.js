@@ -58,12 +58,17 @@ export function validateAndNormalizeWorkoutPlan({ rawPlan, workoutProfile, allow
         throw new ExternalServiceError('AI response does not match the expected workout schema');
       }
 
+      const durationMin = _toNumber(rawDay.durationMin, workoutProfile.sessionMinutes);
+      if (durationMin < 1 || durationMin > workoutProfile.sessionMinutes) {
+        throw new ExternalServiceError('AI response does not match the expected workout schema');
+      }
+
       normalizedDays.push({
         day: weekDay,
         isRest: false,
         title: rawDay.title || 'جلسه تمرینی',
         focus: Array.isArray(rawDay.focus) ? rawDay.focus : [],
-        durationMin: _toNumber(rawDay.durationMin) || workoutProfile.sessionMinutes || 60,
+        durationMin,
         warmup,
         main,
         cooldown,
@@ -107,9 +112,9 @@ function _normalizeExerciseList(list, allowedMap, usedIds) {
     }
     usedIds.add(exerciseId);
 
-    const sets = Math.min(10, Math.max(1, _toNumber(item.sets) || 3));
-    const restSec = Math.min(300, Math.max(0, _toNumber(item.restSec) || 60));
-    const rpe = item.rpe !== undefined && item.rpe !== null ? Math.min(10, Math.max(1, _toNumber(item.rpe) || 7)) : null;
+    const sets = Math.min(10, Math.max(1, _toNumber(item.sets, 3)));
+    const restSec = Math.min(300, Math.max(0, _toNumber(item.restSec, 60)));
+    const rpe = item.rpe !== undefined && item.rpe !== null ? Math.min(10, Math.max(1, _toNumber(item.rpe, 7))) : null;
     const parsedDuration = _toNumber(item.durationSec);
     const durationSec = parsedDuration > 0 ? Math.min(3600, parsedDuration) : null;
 
@@ -129,19 +134,23 @@ function _normalizeExerciseList(list, allowedMap, usedIds) {
   return result;
 }
 
-function _toNumber(value) {
+function _toNumber(value, fallback = 0) {
   if (typeof value === 'number' && Number.isFinite(value)) {
     return value;
   }
   if (typeof value !== 'string') {
-    return 0;
+    return fallback;
   }
 
   const normalized = value
     .trim()
     .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
     .replace(/[^\d.-]/g, '');
+  if (!normalized) {
+    return fallback;
+  }
+
   const parsed = Number(normalized);
 
-  return Number.isFinite(parsed) ? parsed : 0;
+  return Number.isFinite(parsed) ? parsed : fallback;
 }

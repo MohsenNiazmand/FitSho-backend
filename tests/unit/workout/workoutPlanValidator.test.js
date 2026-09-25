@@ -84,6 +84,42 @@ describe('WorkoutPlanValidator Unit Tests', () => {
     expect(sat.main[0].name).toBe('پرس سینه دمبل');
   });
 
+  test('should preserve zero values before clamping numeric fields', () => {
+    const planWithZeroValues = JSON.parse(JSON.stringify(validRawPlan));
+    planWithZeroValues.days[0].main[0] = {
+      exerciseId: 'db_bench',
+      sets: 0,
+      reps: '8',
+      restSec: 0,
+      rpe: 0,
+    };
+
+    const result = validateAndNormalizeWorkoutPlan({
+      rawPlan: planWithZeroValues,
+      workoutProfile: mockWorkoutProfile,
+      allowedExercises: mockAllowedExercises,
+    });
+
+    expect(result.days[0].main[0]).toMatchObject({
+      sets: 1,
+      restSec: 0,
+      rpe: 1,
+    });
+  });
+
+  test('should reject training sessions longer than the profile limit', () => {
+    const planWithLongSession = JSON.parse(JSON.stringify(validRawPlan));
+    planWithLongSession.days[0].durationMin = 75;
+
+    expect(() =>
+      validateAndNormalizeWorkoutPlan({
+        rawPlan: planWithLongSession,
+        workoutProfile: mockWorkoutProfile,
+        allowedExercises: mockAllowedExercises,
+      })
+    ).toThrow(ExternalServiceError);
+  });
+
   test('should throw ExternalServiceError when days count is not 7', () => {
     const badPlan = {
       ...validRawPlan,

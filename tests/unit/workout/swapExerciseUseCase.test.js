@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals';
 import { SwapExerciseUseCase } from '../../../src/application/workout/SwapExerciseUseCase.js';
+import { EXERCISE_CATALOG } from '../../../src/application/workout/exerciseCatalog.js';
 import {
   NoAlternativeExerciseError,
   NotFoundError,
@@ -81,6 +82,10 @@ describe('SwapExerciseUseCase Unit Tests', () => {
     expect(result.item.exerciseId).not.toBe('db_bench_press');
     expect(result.item.sets).toBe(3);
     expect(result.remaining_exercise_swaps).toBe(4);
+    const oldExercise = EXERCISE_CATALOG.find((exercise) => exercise.id === 'db_bench_press');
+    const replacement = EXERCISE_CATALOG.find((exercise) => exercise.id === result.item.exerciseId);
+    expect(replacement.primaryMuscle).toBe(oldExercise.primaryMuscle);
+    expect(replacement.category).toBe(oldExercise.category);
     expect(mockPlanRepo.updateDays).toHaveBeenCalled();
   });
 

@@ -22,6 +22,7 @@ yarn-error.log*
 prisma/*.db
 prisma/*.sqlite
 prisma/migrations/*/migration.sql
+!prisma/migrations/20260910100000_add_workout_feature/migration.sql
 
 # Coverage
 coverage/

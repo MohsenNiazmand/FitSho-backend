@@ -55,6 +55,16 @@ describe('UpdateWorkoutProfileUseCase Unit Tests', () => {
     );
   });
 
+  test('should reject non-array equipment and injuries values', async () => {
+    await expect(
+      useCase.execute('user_1', { ...validPayload, equipment: 'dumbbell' })
+    ).rejects.toThrow(/Equipment must be an array/);
+
+    await expect(
+      useCase.execute('user_1', { ...validPayload, injuries: 'shoulder' })
+    ).rejects.toThrow(/Injuries must be an array/);
+  });
+
   test('should upsert valid profile and return formatted result', async () => {
     const result = await useCase.execute('user_1', validPayload);
 

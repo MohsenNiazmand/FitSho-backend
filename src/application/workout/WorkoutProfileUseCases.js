@@ -128,7 +128,7 @@ export class UpdateWorkoutProfileUseCase {
 
     // Styles validation (exactly 1 style per chosen discipline, level allowed)
     const { styles } = input;
-    if (!styles || typeof styles !== 'object') {
+    if (!styles || typeof styles !== 'object' || Array.isArray(styles)) {
       throw new ValidationError('Styles object is required');
     }
 
@@ -200,7 +200,10 @@ export class UpdateWorkoutProfileUseCase {
     }
 
     // Equipment validation
-    const equipment = Array.isArray(input.equipment) ? input.equipment : [];
+    if (!Array.isArray(input.equipment)) {
+      throw new ValidationError('Equipment must be an array');
+    }
+    const equipment = input.equipment;
     const uniqueEquipment = [...new Set(equipment)];
 
     const allOptions = this.workoutOptionsService.getOptions();
@@ -213,7 +216,10 @@ export class UpdateWorkoutProfileUseCase {
     }
 
     // Injuries validation
-    const injuries = Array.isArray(input.injuries) ? input.injuries : [];
+    if (!Array.isArray(input.injuries)) {
+      throw new ValidationError('Injuries must be an array');
+    }
+    const injuries = input.injuries;
     const uniqueInjuries = [...new Set(injuries)];
 
     for (const injId of uniqueInjuries) {
