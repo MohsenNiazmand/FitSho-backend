@@ -96,6 +96,38 @@ describe('Auth middleware and session management', () => {
     expect(response.status).toBe(200);
     expect(response.body).toHaveProperty('accessToken');
     expect(response.body.accessToken).not.toBe(verifyResponse.body.accessToken);
+    expect(response.body).toHaveProperty('refreshToken');
+    expect(response.body.refreshToken).not.toBe(verifyResponse.body.refreshToken);
+  });
+
+  it('should reject the previous refresh token after rotation', async () => {
+    await request(app)
+      .post('/api/v1/auth/otp/request')
+      .send({ mobileNumber: TEST_MOBILE, deviceId: TEST_DEVICE_ID });
+
+    const verifyResponse = await request(app)
+      .post('/api/v1/auth/otp/verify')
+      .send({
+        mobileNumber: TEST_MOBILE,
+        otpCode: '123456',
+        deviceId: TEST_DEVICE_ID,
+      });
+
+    const firstRefresh = await request(app)
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: verifyResponse.body.refreshToken, deviceId: TEST_DEVICE_ID });
+
+    const reusedRefresh = await request(app)
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: verifyResponse.body.refreshToken, deviceId: TEST_DEVICE_ID });
+
+    const rotatedRefresh = await request(app)
+      .post('/api/v1/auth/refresh')
+      .send({ refreshToken: firstRefresh.body.refreshToken, deviceId: TEST_DEVICE_ID });
+
+    expect(firstRefresh.status).toBe(200);
+    expect(reusedRefresh.status).toBe(401);
+    expect(rotatedRefresh.status).toBe(200);
   });
 
   it('should revoke the current session on logout', async () => {

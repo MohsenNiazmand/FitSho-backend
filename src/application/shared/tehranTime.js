@@ -10,6 +10,20 @@ const WEEKDAYS = new Set([
   'friday',
 ]);
 
+// Iran abolished DST in 2022, so Tehran is a fixed UTC+03:30.
+const TEHRAN_UTC_OFFSET = '+03:30';
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** The instant Tehran's calendar day containing [date] began. */
+export function getTehranStartOfDay(date = new Date()) {
+  const { dateKey } = getTehranDateParts(date);
+  return new Date(`${dateKey}T00:00:00${TEHRAN_UTC_OFFSET}`);
+}
+
+export function addDays(date, days) {
+  return new Date(date.getTime() + days * DAY_MS);
+}
+
 export function getTehranDateParts(date = new Date()) {
   const formatter = new Intl.DateTimeFormat('en-US', {
     timeZone: TEHRAN_TIMEZONE,

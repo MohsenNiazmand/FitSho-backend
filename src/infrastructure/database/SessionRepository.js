@@ -39,6 +39,13 @@ export class SessionRepository {
     });
   }
 
+  async rotateToken(sessionId, token, expiresAt) {
+    return prisma.session.update({
+      where: { id: sessionId },
+      data: { token, expiresAt },
+    });
+  }
+
   async deleteByToken(token) {
     return prisma.session.deleteMany({ where: { token } });
   }

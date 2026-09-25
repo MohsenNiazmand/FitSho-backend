@@ -132,8 +132,15 @@ export class AuthService {
       throw new UnauthorizedError('Invalid or expired refresh token');
     }
 
+    // Rotate the refresh token so an active user's session slides forward
+    // instead of hard-expiring a fixed time after the original login.
     const accessToken = this.tokenService.generateAccessToken(payload.userId, deviceId);
-    return { accessToken };
+    const newRefreshToken = this.tokenService.generateRefreshToken(payload.userId, deviceId);
+    const expiresAt = this.tokenService.getRefreshTokenExpiry();
+
+    await this.sessionRepository.rotateToken(session.id, newRefreshToken, expiresAt);
+
+    return { accessToken, refreshToken: newRefreshToken };
   }
 
   async logout(userId, deviceId) {
