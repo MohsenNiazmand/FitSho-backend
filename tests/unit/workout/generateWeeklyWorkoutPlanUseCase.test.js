@@ -100,7 +100,10 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
     mockRateLimitService = {
       assertFullGenerationAllowed: jest.fn(),
       checkAndTrackFullGeneration: jest.fn().mockResolvedValue(2),
-      calculateCurrentLimits: jest.fn().mockReturnValue({ remaining_full_generations: 2 }),
+      calculateCurrentLimits: jest.fn().mockReturnValue({
+        remaining_full_generations: 2,
+        remaining_exercise_swaps: 3,
+      }),
     };
 
     useCase = new GenerateWeeklyWorkoutPlanUseCase(
@@ -152,6 +155,7 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
     expect(result).toHaveProperty('id', 'plan_new');
     expect(result.days.length).toBe(7);
     expect(result.remaining_full_generations).toBe(2);
+    expect(result.remaining_exercise_swaps).toBe(3);
   });
 
   test('should not consume quota or archive the active plan when the AI fails', async () => {

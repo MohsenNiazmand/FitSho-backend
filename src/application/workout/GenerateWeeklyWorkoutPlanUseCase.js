@@ -106,6 +106,7 @@ export class GenerateWeeklyWorkoutPlanUseCase {
     return {
       ...formatWorkoutPlanForApi(savedPlan),
       remaining_full_generations: limits.remaining_full_generations,
+      remaining_exercise_swaps: limits.remaining_exercise_swaps,
     };
   }
 

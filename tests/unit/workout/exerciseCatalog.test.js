@@ -116,14 +116,51 @@ describe('Exercise Catalog Integrity Tests', () => {
     });
   });
 
-  test('corrective style coverage: each corrective style is resolvable by exercise category/discipline', () => {
-    const correctiveStyles = STYLES.filter((s) => s.disciplineId === 'corrective');
+  test('every corrective style has eight targeted exercises and dedicated anchors', () => {
+    const correctiveStyleCoverage = {
+      low_back_disc: {
+        muscles: ['back', 'core', 'glutes', 'hips'],
+        anchors: ['mcgill_curl_up', 'bird_dog'],
+      },
+      knee_care: {
+        muscles: ['quads', 'hamstrings', 'calves', 'glutes'],
+        anchors: ['terminal_knee_extension', 'straight_leg_raise'],
+      },
+      shoulder_care: {
+        muscles: ['shoulders', 'back', 'chest'],
+        anchors: ['band_external_rotation', 'wall_angel'],
+      },
+      neck_posture: {
+        muscles: ['neck', 'shoulders', 'back'],
+        anchors: ['chin_tuck'],
+      },
+      kyphosis_lordosis: {
+        muscles: ['back', 'core', 'hips'],
+        anchors: ['thoracic_rotation', 'prone_cobra'],
+      },
+      flat_feet: {
+        muscles: ['calves', 'hips'],
+        anchors: ['short_foot', 'toe_yoga'],
+      },
+    };
+    const correctiveStyles = STYLES.filter((style) => style.disciplineId === 'corrective');
 
     correctiveStyles.forEach((style) => {
-      const correctiveExercises = EXERCISE_CATALOG.filter(
-        (ex) => ex.disciplines.includes('corrective') || ex.category === 'corrective'
+      const coverage = correctiveStyleCoverage[style.id];
+      expect(coverage).toBeDefined();
+
+      const targetedExercises = EXERCISE_CATALOG.filter(
+        (exercise) =>
+          ['corrective', 'mobility', 'stretch', 'warmup'].includes(exercise.category) &&
+          coverage.muscles.includes(exercise.primaryMuscle)
       );
-      expect(correctiveExercises.length).toBeGreaterThanOrEqual(8);
+      expect(targetedExercises.length).toBeGreaterThanOrEqual(8);
+
+      coverage.anchors.forEach((exerciseId) => {
+        const exercise = EXERCISE_CATALOG.find((item) => item.id === exerciseId);
+        expect(exercise).toBeDefined();
+        expect(exercise.category).toBe('corrective');
+      });
     });
   });
 });
