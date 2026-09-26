@@ -85,8 +85,7 @@ export async function deleteWorkoutPlan(req, res, next) {
 
 export async function swapExercise(req, res, next) {
   try {
-    const { day, itemId } = req.body;
-    const result = await swapExerciseUseCase.execute(req.user.id, req.params.id, { day, itemId });
+    const result = await swapExerciseUseCase.execute(req.user.id, req.params.id, req.body);
     return res.status(200).json({
       success: true,
       data: result,

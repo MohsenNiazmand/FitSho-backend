@@ -73,13 +73,15 @@ export class GenerateWeeklyWorkoutPlanUseCase {
     const profileSnapshot = {
       disciplines: workoutProfile.disciplines,
       styles: workoutProfile.styles,
-      goal: workoutProfile.goal,
+      primaryGoal: workoutProfile.primaryGoal,
+      secondaryGoal: workoutProfile.secondaryGoal,
       level: workoutProfile.level,
       daysPerWeek: workoutProfile.daysPerWeek,
       sessionMinutes: workoutProfile.sessionMinutes,
       location: workoutProfile.location,
       equipment: workoutProfile.equipment,
-      injuries: workoutProfile.injuries,
+      injuryAreas: workoutProfile.injuryAreas,
+      medicalConditions: workoutProfile.medicalConditions,
       painLevel: workoutProfile.painLevel,
     };
 
@@ -97,7 +99,7 @@ export class GenerateWeeklyWorkoutPlanUseCase {
       profileSnapshot,
       summary: normalizedPlan.summary,
       notes: normalizedPlan.notes,
-      days: normalizedPlan.days,
+      sessions: normalizedPlan.sessions,
     });
 
     const updatedProfile = await this.workoutProfileRepository.findByUserId(userId);
@@ -115,10 +117,10 @@ export class GenerateWeeklyWorkoutPlanUseCase {
       throw new MedicalReferralRequiredError();
     }
 
-    const injuries = Array.isArray(profile.injuries) ? profile.injuries : [];
-    for (const injId of injuries) {
-      const injObj = this.workoutOptionsService.getInjuryById(injId);
-      if (injObj && injObj.requiresReferral) {
+    const medicalConditions = Array.isArray(profile.medicalConditions) ? profile.medicalConditions : [];
+    for (const medId of medicalConditions) {
+      const medObj = this.workoutOptionsService.getMedicalConditionById(medId);
+      if (medObj && medObj.requiresReferral) {
         throw new MedicalReferralRequiredError();
       }
     }

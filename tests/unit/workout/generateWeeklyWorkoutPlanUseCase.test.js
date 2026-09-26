@@ -19,13 +19,14 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
     userId: 'user_1',
     disciplines: ['bodybuilding'],
     styles: { bodybuilding: 'full_body' },
-    goal: 'muscle_gain',
+    primaryGoal: 'muscle_gain',
     level: 'beginner',
     daysPerWeek: 3,
     sessionMinutes: 60,
     location: 'gym',
     equipment: ['dumbbell', 'bench'],
-    injuries: [],
+    injuryAreas: [],
+    medicalConditions: [],
     painLevel: 0,
     fullWorkoutGenerationsCount: 0,
   };
@@ -33,10 +34,10 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
   const validRawAiPlan = {
     summary: 'برنامه تمرینی هوشمند',
     notes: { progression: 'افزایش تدریجی وزنه', safety: ['گرم کردن قبل از شروع'] },
-    days: [
+    sessions: [
       {
-        day: 'saturday',
-        isRest: false,
+        sessionId: 'session_1',
+        sessionNumber: 1,
         title: 'جلسه ۱',
         durationMin: 60,
         warmup: [{ exerciseId: 'arm_circles', sets: 2, reps: '10', restSec: 30, rpe: 5 }],
@@ -46,10 +47,9 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
         ],
         cooldown: [],
       },
-      { day: 'sunday', isRest: true },
       {
-        day: 'monday',
-        isRest: false,
+        sessionId: 'session_2',
+        sessionNumber: 2,
         title: 'جلسه ۲',
         durationMin: 60,
         warmup: [{ exerciseId: 'arm_circles', sets: 2, reps: '10', restSec: 30, rpe: 5 }],
@@ -59,10 +59,9 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
         ],
         cooldown: [],
       },
-      { day: 'tuesday', isRest: true },
       {
-        day: 'wednesday',
-        isRest: false,
+        sessionId: 'session_3',
+        sessionNumber: 3,
         title: 'جلسه ۳',
         durationMin: 60,
         warmup: [{ exerciseId: 'arm_circles', sets: 2, reps: '10', restSec: 30, rpe: 5 }],
@@ -72,8 +71,6 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
         ],
         cooldown: [],
       },
-      { day: 'thursday', isRest: true },
-      { day: 'friday', isRest: true },
     ],
   };
 
@@ -131,17 +128,17 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
     mockWorkoutProfileRepo.findByUserId.mockResolvedValue({
       ...mockWorkoutProfile,
       painLevel: 8,
-      injuries: ['low_back_disc'],
+      injuryAreas: ['low_back_disc'],
     });
 
     await expect(useCase.execute('user_1')).rejects.toThrow(MedicalReferralRequiredError);
   });
 
-  test('should throw MedicalReferralRequiredError when referral injury is present', async () => {
+  test('should throw MedicalReferralRequiredError when referral medical condition is present', async () => {
     mockWorkoutProfileRepo.findByUserId.mockResolvedValue({
       ...mockWorkoutProfile,
       painLevel: 2,
-      injuries: ['heart_condition'], // requiresReferral: true
+      medicalConditions: ['heart_condition'], // requiresReferral: true
     });
 
     await expect(useCase.execute('user_1')).rejects.toThrow(MedicalReferralRequiredError);
@@ -153,7 +150,7 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
     expect(mockWorkoutPlanRepo.archiveActiveByUserId).toHaveBeenCalledWith('user_1');
     expect(mockWorkoutPlanRepo.create).toHaveBeenCalled();
     expect(result).toHaveProperty('id', 'plan_new');
-    expect(result.days.length).toBe(7);
+    expect(result.sessions.length).toBe(3);
     expect(result.remaining_full_generations).toBe(2);
     expect(result.remaining_exercise_swaps).toBe(3);
   });

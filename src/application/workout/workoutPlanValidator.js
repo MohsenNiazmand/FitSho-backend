@@ -1,15 +1,16 @@
 import { randomUUID } from 'node:crypto';
 import { ExternalServiceError } from '../../domain/errors/AppError.js';
 
-const WEEK_DAYS = ['saturday', 'sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
-
 export function validateAndNormalizeWorkoutPlan({ rawPlan, workoutProfile, allowedExercises }) {
   if (!rawPlan || typeof rawPlan !== 'object') {
     throw new ExternalServiceError('AI response is empty or invalid');
   }
 
-  if (!Array.isArray(rawPlan.days) || rawPlan.days.length !== 7) {
-    throw new ExternalServiceError('AI response must contain exactly 7 days');
+  const rawSessions = rawPlan.sessions ?? rawPlan.days;
+  if (!Array.isArray(rawSessions) || rawSessions.length !== workoutProfile.daysPerWeek) {
+    throw new ExternalServiceError(
+      `AI response sessions count (${rawSessions?.length}) does not match expected days per week (${workoutProfile.daysPerWeek})`
+    );
   }
 
   const allowedMap = new Map();
@@ -17,69 +18,46 @@ export function validateAndNormalizeWorkoutPlan({ rawPlan, workoutProfile, allow
     allowedMap.set(ex.id, ex);
   });
 
-  const daySet = new Set(rawPlan.days.map((d) => d.day));
-  if (!WEEK_DAYS.every((d) => daySet.has(d))) {
-    throw new ExternalServiceError('AI response days must cover all 7 week days');
-  }
+  const normalizedSessions = [];
 
-  let nonRestCount = 0;
-  const normalizedDays = [];
-
-  for (const weekDay of WEEK_DAYS) {
-    const rawDay = rawPlan.days.find((d) => d.day === weekDay);
-    if (!rawDay) {
-      throw new ExternalServiceError(`Missing day entry for ${weekDay}`);
+  for (let i = 0; i < rawSessions.length; i++) {
+    const rawSession = rawSessions[i];
+    if (!rawSession || typeof rawSession !== 'object') {
+      throw new ExternalServiceError(`Invalid session object at index ${i}`);
     }
 
-    const isRest = Boolean(rawDay.isRest);
-    if (!isRest) {
-      nonRestCount++;
+    const sessionNumber = i + 1;
+    const expectedSessionId = `session_${sessionNumber}`;
+    const sessionId = rawSession.sessionId || expectedSessionId;
+
+    if (sessionId !== expectedSessionId || Number(rawSession.sessionNumber) !== sessionNumber) {
+      throw new ExternalServiceError(`Invalid session ID or number for index ${i}`);
     }
 
-    if (isRest) {
-      normalizedDays.push({
-        day: weekDay,
-        isRest: true,
-        title: rawDay.title || 'استراحت و ریکاوری',
-        focus: [],
-        durationMin: 0,
-        warmup: [],
-        main: [],
-        cooldown: [],
-      });
-    } else {
-      // Main is normalized first so a duplicate prefers staying in the main block.
-      const usedIds = new Set();
-      const main = _normalizeExerciseList(rawDay.main, allowedMap, usedIds);
-      const warmup = _normalizeExerciseList(rawDay.warmup, allowedMap, usedIds);
-      const cooldown = _normalizeExerciseList(rawDay.cooldown, allowedMap, usedIds);
+    const usedIds = new Set();
+    const main = _normalizeExerciseList(rawSession.main, allowedMap, usedIds);
+    const warmup = _normalizeExerciseList(rawSession.warmup, allowedMap, usedIds);
+    const cooldown = _normalizeExerciseList(rawSession.cooldown, allowedMap, usedIds);
 
-      if (main.length < 2) {
-        throw new ExternalServiceError('AI response does not match the expected workout schema');
-      }
-
-      const durationMin = _toNumber(rawDay.durationMin, workoutProfile.sessionMinutes);
-      if (durationMin < 1 || durationMin > workoutProfile.sessionMinutes) {
-        throw new ExternalServiceError('AI response does not match the expected workout schema');
-      }
-
-      normalizedDays.push({
-        day: weekDay,
-        isRest: false,
-        title: rawDay.title || 'جلسه تمرینی',
-        focus: Array.isArray(rawDay.focus) ? rawDay.focus : [],
-        durationMin,
-        warmup,
-        main,
-        cooldown,
-      });
+    if (main.length < 2) {
+      throw new ExternalServiceError('AI response does not match the expected workout schema');
     }
-  }
 
-  if (nonRestCount !== workoutProfile.daysPerWeek) {
-    throw new ExternalServiceError(
-      `AI response training day count (${nonRestCount}) does not match expected days per week (${workoutProfile.daysPerWeek})`
-    );
+    const durationMin = _toNumber(rawSession.durationMin, workoutProfile.sessionMinutes);
+    if (durationMin < 1 || durationMin > workoutProfile.sessionMinutes) {
+      throw new ExternalServiceError('AI response does not match the expected workout schema');
+    }
+
+    normalizedSessions.push({
+      sessionId,
+      sessionNumber,
+      title: rawSession.title || `جلسه ${sessionNumber}`,
+      focus: Array.isArray(rawSession.focus) ? rawSession.focus : [],
+      durationMin,
+      warmup,
+      main,
+      cooldown,
+    });
   }
 
   const normalizedNotes = {
@@ -93,7 +71,7 @@ export function validateAndNormalizeWorkoutPlan({ rawPlan, workoutProfile, allow
   return {
     summary: typeof rawPlan.summary === 'string' ? rawPlan.summary : null,
     notes: normalizedNotes,
-    days: normalizedDays,
+    sessions: normalizedSessions,
   };
 }
 
@@ -107,7 +85,6 @@ function _normalizeExerciseList(list, allowedMap, usedIds) {
     const exerciseId = item.exerciseId;
     const catalogItem = allowedMap.get(exerciseId);
     if (!catalogItem || usedIds.has(exerciseId)) {
-      // Invalid, forbidden or same-day duplicate exerciseId from the AI -> drop
       continue;
     }
     usedIds.add(exerciseId);

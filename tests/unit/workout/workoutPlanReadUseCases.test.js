@@ -17,7 +17,7 @@ describe('Workout Plan Read & Delete UseCases Unit Tests', () => {
     status: 'active',
     summary: 'برنامه فعال',
     notes: { progression: 'پویا', safety: [] },
-    days: [],
+    sessions: [],
     createdAt: new Date(),
   };
 

@@ -10,7 +10,7 @@ export class WorkoutPlanRepository extends IWorkoutPlanRepository {
         profileSnapshot: plan.profileSnapshot,
         summary: plan.summary,
         notes: plan.notes,
-        days: plan.days,
+        sessions: plan.sessions,
       },
     });
   }
@@ -64,10 +64,15 @@ export class WorkoutPlanRepository extends IWorkoutPlanRepository {
     return true;
   }
 
-  async updateDays(id, days) {
+  async updateSessions(id, sessions) {
     return prisma.workoutPlan.update({
       where: { id },
-      data: { days },
+      data: { sessions },
     });
+  }
+
+  // Backward compatibility alias if needed
+  async updateDays(id, days) {
+    return this.updateSessions(id, days);
   }
 }

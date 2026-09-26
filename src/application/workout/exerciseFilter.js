@@ -5,12 +5,15 @@ export function filterCatalog({
   level = 'beginner',
   location = 'home',
   equipment = [],
+  injuryAreas = [],
   injuries = [],
   catalog = EXERCISE_CATALOG,
 } = {}) {
   const userDisciplines = Array.isArray(disciplines) ? disciplines : [];
   const userEquipment = Array.isArray(equipment) ? equipment : [];
-  const userInjuries = Array.isArray(injuries) ? injuries : [];
+  const activeInjuryAreas = Array.isArray(injuryAreas) && injuryAreas.length > 0
+    ? injuryAreas
+    : (Array.isArray(injuries) ? injuries : []);
 
   return catalog.filter((exercise) => {
     // 1. Discipline check: Warmup, stretch, mobility and corrective categories are universal.
@@ -51,7 +54,7 @@ export function filterCatalog({
     // 5. Injuries / Contraindications check
     if (
       exercise.contraindications &&
-      exercise.contraindications.some((inj) => userInjuries.includes(inj))
+      exercise.contraindications.some((inj) => activeInjuryAreas.includes(inj))
     ) {
       return false;
     }

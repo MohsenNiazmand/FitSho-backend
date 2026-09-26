@@ -8,7 +8,7 @@ export function formatWorkoutPlanForApi(plan) {
     profileSnapshot: plan.profileSnapshot ?? null,
     summary: plan.summary ?? null,
     notes: plan.notes ?? { progression: '', safety: [] },
-    days: plan.days ?? [],
+    sessions: plan.sessions ?? [],
     createdAt: plan.createdAt,
   };
 }

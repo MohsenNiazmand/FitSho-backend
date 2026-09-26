@@ -19,21 +19,22 @@ describe('SwapExerciseUseCase Unit Tests', () => {
     userId: 'user_1',
     disciplines: ['bodybuilding'],
     styles: { bodybuilding: 'full_body' },
-    goal: 'muscle_gain',
+    primaryGoal: 'muscle_gain',
     level: 'beginner',
     location: 'gym',
     equipment: ['dumbbell', 'bench'],
-    injuries: [],
+    injuryAreas: [],
+    medicalConditions: [],
   };
 
   const mockPlan = {
     id: 'plan_1',
     userId: 'user_1',
     status: 'active',
-    days: [
+    sessions: [
       {
-        day: 'saturday',
-        isRest: false,
+        sessionId: 'session_1',
+        sessionNumber: 1,
         warmup: [],
         main: [
           {
@@ -56,6 +57,7 @@ describe('SwapExerciseUseCase Unit Tests', () => {
   beforeEach(() => {
     mockPlanRepo = {
       findActiveByUserId: jest.fn().mockResolvedValue(mockPlan),
+      updateSessions: jest.fn().mockResolvedValue(mockPlan),
       updateDays: jest.fn().mockResolvedValue(mockPlan),
     };
 
@@ -74,7 +76,7 @@ describe('SwapExerciseUseCase Unit Tests', () => {
 
   test('should swap exercise successfully and return new item with remaining swaps', async () => {
     const result = await useCase.execute('user_1', 'plan_1', {
-      day: 'saturday',
+      sessionId: 'session_1',
       itemId: 'item_1',
     });
 
@@ -86,16 +88,16 @@ describe('SwapExerciseUseCase Unit Tests', () => {
     const replacement = EXERCISE_CATALOG.find((exercise) => exercise.id === result.item.exerciseId);
     expect(replacement.primaryMuscle).toBe(oldExercise.primaryMuscle);
     expect(replacement.category).toBe(oldExercise.category);
-    expect(mockPlanRepo.updateDays).toHaveBeenCalled();
+    expect(mockPlanRepo.updateSessions).toHaveBeenCalled();
   });
 
-  test('should throw ValidationError if day or itemId is missing', async () => {
+  test('should throw ValidationError if sessionId or itemId is missing', async () => {
     await expect(
-      useCase.execute('user_1', 'plan_1', { day: '', itemId: 'item_1' })
+      useCase.execute('user_1', 'plan_1', { sessionId: '', itemId: 'item_1' })
     ).rejects.toThrow(ValidationError);
 
     await expect(
-      useCase.execute('user_1', 'plan_1', { day: 'saturday', itemId: '' })
+      useCase.execute('user_1', 'plan_1', { sessionId: 'session_1', itemId: '' })
     ).rejects.toThrow(ValidationError);
   });
 
@@ -103,7 +105,7 @@ describe('SwapExerciseUseCase Unit Tests', () => {
     mockPlanRepo.findActiveByUserId.mockResolvedValue(null);
 
     await expect(
-      useCase.execute('user_1', 'plan_1', { day: 'saturday', itemId: 'item_1' })
+      useCase.execute('user_1', 'plan_1', { sessionId: 'session_1', itemId: 'item_1' })
     ).rejects.toThrow(NotFoundError);
   });
 
@@ -113,14 +115,14 @@ describe('SwapExerciseUseCase Unit Tests', () => {
     });
 
     await expect(
-      useCase.execute('user_1', 'plan_1', { day: 'saturday', itemId: 'item_1' })
+      useCase.execute('user_1', 'plan_1', { sessionId: 'session_1', itemId: 'item_1' })
     ).rejects.toThrow(RateLimitExceededError);
-    expect(mockPlanRepo.updateDays).not.toHaveBeenCalled();
+    expect(mockPlanRepo.updateSessions).not.toHaveBeenCalled();
   });
 
   test('should not consume swap quota when an item is not found', async () => {
     await expect(
-      useCase.execute('user_1', 'plan_1', { day: 'saturday', itemId: 'missing' })
+      useCase.execute('user_1', 'plan_1', { sessionId: 'session_1', itemId: 'missing' })
     ).rejects.toThrow(NotFoundError);
     expect(mockRateLimitService.checkAndTrackExerciseSwap).not.toHaveBeenCalled();
   });

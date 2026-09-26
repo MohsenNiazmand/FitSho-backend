@@ -86,13 +86,14 @@ describe('WorkoutProfile API Integration Tests', () => {
     const validWorkoutProfilePayload = {
       disciplines: ['bodybuilding'],
       styles: { bodybuilding: 'full_body' },
-      goal: 'muscle_gain',
+      primaryGoal: 'muscle_gain',
       level: 'beginner',
       daysPerWeek: 3,
       sessionMinutes: 60,
       location: 'gym',
       equipment: ['dumbbell', 'bench'],
-      injuries: [],
+      injuryAreas: [],
+      medicalConditions: [],
       injuryNotes: null,
       painLevel: 0,
     };
@@ -123,7 +124,7 @@ describe('WorkoutProfile API Integration Tests', () => {
       expect(response.status).toBe(200);
       expect(response.body.success).toBe(true);
       expect(response.body.data.disciplines).toEqual(['bodybuilding']);
-      expect(response.body.data.goal).toBe('muscle_gain');
+      expect(response.body.data.primaryGoal).toBe('muscle_gain');
       expect(response.body.data.shouldRegeneratePlan).toBe(false);
     });
 

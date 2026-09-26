@@ -1,6 +1,6 @@
 # Workout Plan Feature — Backend Development Guide
 
-> **For AI agents:** Read this whole file before touching code. Implement **only the next phase** marked ⬜ in the Progress table. When a phase is done: tick its deliverables, update the Progress table, run `npm test`, give the user an **English commit message**, then **stop and wait** for the user to commit and approve the next phase. Never run git commit/push yourself.
+> **For AI agents:** Read this whole file before touching code. B1–B6 are the completed baseline. Implement **all pending B7–B11 revision phases in ascending order in one task**, testing each phase before moving to the next and ticking its deliverables. This backend work publishes the contract that the Flutter agent depends on; finish B7–B10 before Flutter implementation starts. After all phases, run the workout unit/integration tests and `npm test`, report results and an **English commit message**, then stop for review. Never run git commit/push yourself. Keep the Flutter contract identical to `../FitSho/WORKOUT_FEATURE.md`.
 
 ## Progress
 
@@ -13,9 +13,133 @@
 | B5 | Exercise swap (catalog-based, no AI) | ☑ |
 | B6 | Account-deletion quota persistence, docs, Postman | ☑ |
 
-Last completed phase: **B6** · Next phase: **—**
+Original implementation baseline complete: **B1–B6** · Next revision phase: **B7**.
+
+## Revision 2 — Flexible workout plan (authoritative next work)
+
+The workout feature has not been released. Change the contract directly; do not add compatibility layers for clients that have never shipped. Preserve useful local/dev history through a data migration as specified below. These requirements supersede conflicting original sections.
+
+### Shared API/data contract (must match Flutter exactly)
+
+**Workout profile request and response**
+
+```json
+{
+  "disciplines": ["bodybuilding", "fitness"],
+  "styles": {"bodybuilding": "full_body", "fitness": "circuit"},
+  "primaryGoal": "muscle_gain",
+  "secondaryGoal": "endurance",
+  "level": "beginner",
+  "daysPerWeek": 3,
+  "sessionMinutes": 47,
+  "location": "home",
+  "equipment": ["dumbbell", "bench"],
+  "injuryAreas": ["knee", "low_back_disc"],
+  "medicalConditions": [],
+  "injuryNotes": null,
+  "painLevel": 2
+}
+```
+
+- `primaryGoal` is required. `secondaryGoal` is optional/null, must differ from the primary, and is lower priority. Each selected goal must be compatible with at least one chosen discipline. Maximum two goals total.
+- Maximum two unique `injuryAreas`; values are body-region injury ids only. `medicalConditions` is a separate list and is not subject to the two-area limit. `painLevel` is the user's overall pain rating for the selected areas. A `requiresReferral` medical condition or pain level >= 7 blocks generation with 422 `MEDICAL_REFERRAL_REQUIRED`.
+- Keep max two disciplines and exactly one style per selected discipline. `bodybuilding` + `fitness` is an explicitly valid pair, not mutually exclusive. When selected together, generation must reflect both selected styles as distinct modalities.
+- `GET /workout-profile/options` includes separate `injuryAreas` and `medicalConditions` option arrays; each item includes `id`, Persian `label`, `description`, `isAvailable`, and `requiresReferral` where relevant. `levels` items include short `label` and a separate Persian `description`. Options include suggested `sessionMinutes` plus `minSessionMinutes: 10` and `maxSessionMinutes: 180`.
+- `sessionMinutes` is any integer from 10 through 180 inclusive, not only a member of the suggestion list. The suggestions remain convenient UI chips.
+
+**Workout plan and swap contract**
+
+`WorkoutPlan` exposes `sessions`, not weekday-bound `days`. A generated plan contains exactly `daysPerWeek` sessions and no rest-day records. Stable session identifiers and schema:
+
+```json
+{
+  "sessionId": "session_1",
+  "sessionNumber": 1,
+  "title": "تمرین فول بادی",
+  "focus": ["chest", "back"],
+  "durationMin": 47,
+  "warmup": [],
+  "main": [],
+  "cooldown": []
+}
+```
+
+`sessionId` is exactly `session_${sessionNumber}`; numbering is one-based, contiguous, and follows the generated session order. No weekday names, today assignment, or rest-day entries are generated. Rest/recovery guidance may appear in plan notes, but the user chooses their own calendar schedule.
+
+Swap remains `POST /api/v1/workout-plans/:id/swap-exercise`, with body `{ "sessionId": "session_1", "itemId": "..." }`. Response stays `{ item, remaining_exercise_swaps }`. Find and persist the item in `sessions[sessionId]`; maintain existing active-plan ownership, catalog filtering, duplicate exclusion and quota behavior.
+
+The plan `profileSnapshot` stores `disciplines`, `styles`, `primaryGoal`, `secondaryGoal`, `level`, `daysPerWeek`, `sessionMinutes`, `injuryAreas`, `medicalConditions`, and `painLevel`. History returns that snapshot unchanged so Flutter can show disciplines, days/week and status.
+
+### Revision phases
+
+| Phase | Title | Flutter dependency | Status |
+|---|---|---|---|
+| B7 | Session-based plan schema, generation, history and swap | none; publish this contract first | ⬜ |
+| B8 | Prioritized goals and discipline-pair rules | B7 contract | ⬜ |
+| B9 | Injury-area and medical-condition split | B8 contract | ⬜ |
+| B10 | Level descriptions and arbitrary session duration | B9 contract | ⬜ |
+| B11 | Contract docs, Postman and final integration coverage | B7–B10 | ⬜ |
+
+## Revision phase B7 — Session-based plan contract ⬜
+
+**Files/surfaces:** `schema.prisma` and migration; `WorkoutPlanUseCases.js`; `GenerateWeeklyWorkoutPlanUseCase.js`; `WorkoutPlanPromptBuilder.js`; `workoutPlanValidator.js`; `formatWorkoutPlanForApi.js`; `WorkoutPlanRepository.js`; `SwapExerciseUseCase.js`; workout controllers/routes only if request parsing needs change; unit/integration fixtures.
+
+**Storage/data migration**
+- Rename/replace `WorkoutPlan.days Json` with `sessions Json` in Prisma and create a migration. Convert existing local plans by dropping `isRest: true` records and mapping training records in their existing Saturday-first order to `session_1` … `session_N`; preserve each session's title/focus/duration/exercise sections and all plan metadata. Do not discard history.
+- Update plan formatters and repositories to read/write `sessions` consistently. No API/client backward compatibility shim is needed because no version has shipped.
+
+**Prompt and validator**
+- Prompt requires exactly `workoutProfile.daysPerWeek` ordered sessions, IDs contiguous from `session_1`, no weekday names and no rest records. The user's days/week is a weekly frequency only; never assign actual weekdays.
+- Continue rules for allowed catalog ids, exercise normalization, safety, duration limit, warm-up/main/cool-down, style templates, notes and unique exercise ids within a session. Muscle-recovery rules apply between consecutive generated sessions; explain that calendar rest days are scheduled by the user.
+- Validator rejects wrong session count, duplicate/missing/non-contiguous session IDs/numbers, day/rest fields, wrong order, duration outside 1..`sessionMinutes`, and training sessions with fewer than two valid main items. Unknown/disallowed exercise IDs are dropped; preserve existing normalization and 502 mapping.
+- Generation response continues returning both `remaining_full_generations` and `remaining_exercise_swaps`.
+
+**Swap**
+- Validate `sessionId` against the plan's session ids and return 404/validation error for unknown session/item as appropriate. Candidate selection remains same primary muscle/category, prefers same pattern, excludes all exercises already used in that session, and uses current-profile safety filters. Persist only after a candidate exists and quota can be consumed.
+
+**Tests**
+- Unit: session prompt/schema; exact N; no weekday/rest output; duplicate/invalid/missing session IDs; duration and existing catalog validation; swap targets correct session and prevents duplicate exercise ids.
+- Integration: generate persists exactly N sessions and archives old active plan only after valid AI output; GET active and history return sessions; swap persists by sessionId and enforces quota; delete unchanged.
+- Migration test or an explicit migration fixture verifies historical seven-day JSON is converted without losing exercises/history.
+
+## Revision phase B8 — Goals and disciplines ⬜
+
+- Prisma `WorkoutProfile`: replace `goal String` with `primaryGoal String` and nullable `secondaryGoal String?`. Update API formatter, use case, repository, profile snapshot, AI prompt and all tests/fixtures.
+- Migration copies existing `goal` into `primaryGoal`, leaves `secondaryGoal` null, then removes/renames the old column without losing profiles.
+- Validation: primary required and known; secondary optional, known, distinct; each compatible with at least one selected discipline. Maximum one secondary. Primary determines the dominant training outcome; the secondary informs supporting choices and must not override primary volume/intensity decisions.
+- Keep max two disciplines and one style per discipline. Add explicit validation/test proving `bodybuilding` + `fitness` with valid styles is allowed. Prompt must mention both style labels and require meaningful coverage of each; do not treat them as synonyms or silently ignore one.
+- `_hasPlanAffectingChanges` compares both goals and discipline/style fields. Add validation matrix and generation prompt tests for goal priority and the paired disciplines.
+
+## Revision phase B9 — Injury areas and medical conditions ⬜
+
+- Replace the mixed `WorkoutProfile.injuries String[]` contract with `injuryAreas String[]` and `medicalConditions String[]`. Keep existing injury ids as appropriate, but classify each option explicitly. Body-region ids: `low_back_disc`, `low_back_pain`, `neck_disc`, `knee`, `shoulder`, `elbow`, `wrist`, `ankle`, `hip`. Medical-condition ids: `heart_condition`, `hypertension`, `pregnancy`, `recent_surgery`.
+- Options response has `injuryAreas` and `medicalConditions` arrays; referral metadata belongs to medical-condition options. Add a clear description for each.
+- Migration splits current `injuries` by the defined id sets; fail loudly or report any unknown legacy id rather than silently dropping it. Existing `painLevel` and `injuryNotes` remain.
+- Validate each array as unique/known; `injuryAreas.length <= 2`; medical conditions have no two-area cap. Pain must be integer 0–10 and remain 0 when no injury areas are selected (unless product decision is documented and tests changed). Referral check tests only medical conditions marked `requiresReferral`; high pain still blocks independently.
+- Update `exerciseFilter` input to exclude exercises contraindicated for any selected injury area. Prompt receives region labels and medical condition labels separately; do not put them together as one undifferentiated injury list. Profile change detection and snapshots include both lists.
+- Tests: 0/1/2 areas accepted, 3 rejected; any number of known medical conditions accepted; unknown ids rejected; referral conditions and high pain block generation; contraindicated exercises remain excluded.
+
+## Revision phase B10 — Levels and custom session duration ⬜
+
+- In `workoutOptionsConfig.js`, make each level `{ id, label, description }`: short Persian title only in `label` (`مبتدی`, `متوسط`, `پیشرفته`) and experience-duration text in `description` (`کمتر از ۶ ماه سابقه`, etc.). Return both from options. Update Flutter depends on this exact contract.
+- Keep `SESSION_MINUTES` as suggested values. Add `MIN_SESSION_MINUTES = 10` and `MAX_SESSION_MINUTES = 180`; options returns both bounds. Profile validation accepts any integer in the inclusive range, including non-chip values, and rejects decimals, strings that do not parse to a single integer, and out-of-range values.
+- Prompt uses the exact requested duration; validator continues requiring every session duration to be positive and <= requested session minutes. Include tests for boundaries, arbitrary valid minutes, invalid values, level description payload and duration enforcement.
+
+## Revision phase B11 — Integration/docs/Postman ⬜
+
+- Update `docs/flutter-client-integration.md`, README feature/endpoint/error documentation, and Postman workout requests/examples for `sessions`, `sessionId`, `primaryGoal`, `secondaryGoal`, `injuryAreas`, `medicalConditions`, level `description`, and custom duration bounds.
+- Add integration coverage for options shape, profile save/read with revised fields, active plan/history session shape, session-based swap, and generation refusal for medical referral. Ensure old fixtures are migrated or updated.
+- Run workout unit tests, workout integration tests (Redis/Postgres available as needed), then full `npm test`; report environment blockers rather than marking tests passed without execution.
+
+### Backend completion guardrails
+
+- This revision changes JSON shape and Prisma columns because the feature is not released. Still write a forward migration that preserves local/test data; do not use destructive database reset commands.
+- Keep quotas, auth, DietProfile precondition, Persian text guard, ownership checks, catalog-only AI selection, no-AI swap, history pagination and API envelope behavior unchanged unless a revision phase above explicitly changes them.
+- Before changing request or response names, check the shared contract at the top of this revision and the Flutter document. Do not add undocumented aliases.
 
 ---
+
+> **Historical baseline only:** The original B1–B6 requirements below describe the already implemented version. If any weekday, rest-day, one-goal, combined-injury or fixed-duration requirement conflicts with Revision 2 above, follow Revision 2. Do not restart or re-implement B1–B6.
 
 ## 1. Scenario
 

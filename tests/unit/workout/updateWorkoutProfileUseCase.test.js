@@ -11,13 +11,14 @@ describe('UpdateWorkoutProfileUseCase Unit Tests', () => {
   const validPayload = {
     disciplines: ['bodybuilding'],
     styles: { bodybuilding: 'full_body' },
-    goal: 'muscle_gain',
+    primaryGoal: 'muscle_gain',
     level: 'beginner',
     daysPerWeek: 3,
     sessionMinutes: 60,
     location: 'gym',
     equipment: ['dumbbell', 'bench'],
-    injuries: [],
+    injuryAreas: [],
+    medicalConditions: [],
     injuryNotes: null,
     painLevel: 0,
   };
@@ -55,14 +56,14 @@ describe('UpdateWorkoutProfileUseCase Unit Tests', () => {
     );
   });
 
-  test('should reject non-array equipment and injuries values', async () => {
+  test('should reject non-array equipment and injuryAreas values', async () => {
     await expect(
       useCase.execute('user_1', { ...validPayload, equipment: 'dumbbell' })
     ).rejects.toThrow(/Equipment must be an array/);
 
     await expect(
-      useCase.execute('user_1', { ...validPayload, injuries: 'shoulder' })
-    ).rejects.toThrow(/Injuries must be an array/);
+      useCase.execute('user_1', { ...validPayload, injuryAreas: 'shoulder' })
+    ).rejects.toThrow(/Injury areas must be an array/);
   });
 
   test('should upsert valid profile and return formatted result', async () => {
@@ -70,7 +71,7 @@ describe('UpdateWorkoutProfileUseCase Unit Tests', () => {
 
     expect(result).toHaveProperty('id', 'prof_1');
     expect(result.disciplines).toEqual(['bodybuilding']);
-    expect(result.goal).toBe('muscle_gain');
+    expect(result.primaryGoal).toBe('muscle_gain');
     expect(result.shouldRegeneratePlan).toBe(false);
   });
 
@@ -127,15 +128,15 @@ describe('UpdateWorkoutProfileUseCase Unit Tests', () => {
     ).rejects.toThrow(ValidationError);
   });
 
-  test('should throw ValidationError if goal is not compatible with selected disciplines', async () => {
+  test('should throw ValidationError if primaryGoal is not compatible with selected disciplines', async () => {
     await expect(
       useCase.execute('user_1', {
         ...validPayload,
         disciplines: ['cardio'],
         styles: { cardio: 'liss' },
-        goal: 'muscle_gain', // muscle_gain requires bodybuilding or fitness
+        primaryGoal: 'muscle_gain', // muscle_gain requires bodybuilding or fitness
       })
-    ).rejects.toThrow(/Goal is not compatible/);
+    ).rejects.toThrow(/Primary goal is not compatible/);
   });
 
   test('should throw ValidationError if daysPerWeek is outside style allowed range for 1 discipline', async () => {
@@ -149,21 +150,21 @@ describe('UpdateWorkoutProfileUseCase Unit Tests', () => {
     ).rejects.toThrow(/requires between 2 and 3 days/);
   });
 
-  test('should throw ValidationError if painLevel > 0 when no injuries specified', async () => {
+  test('should throw ValidationError if painLevel > 0 when no injuryAreas specified', async () => {
     await expect(
       useCase.execute('user_1', {
         ...validPayload,
-        injuries: [],
+        injuryAreas: [],
         painLevel: 5,
       })
-    ).rejects.toThrow(/Pain level must be 0 when no injuries/);
+    ).rejects.toThrow(/Pain level must be 0 when no injury areas/);
   });
 
   test('should throw ValidationError if injuryNotes contains non-Persian characters', async () => {
     await expect(
       useCase.execute('user_1', {
         ...validPayload,
-        injuries: ['low_back_disc'],
+        injuryAreas: ['low_back_disc'],
         painLevel: 3,
         injuryNotes: 'back pain in English',
       })

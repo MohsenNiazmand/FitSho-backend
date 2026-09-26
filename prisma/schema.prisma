@@ -139,13 +139,15 @@ model WorkoutProfile {
   user                         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   disciplines                  String[]
   styles                       Json
-  goal                         String
+  primaryGoal                  String
+  secondaryGoal                String?
   level                        String
   daysPerWeek                  Int
   sessionMinutes               Int
   location                     String
   equipment                    String[]
-  injuries                     String[]
+  injuryAreas                  String[]
+  medicalConditions            String[]
   injuryNotes                  String?
   painLevel                    Int       @default(0)
   fullWorkoutGenerationsCount  Int       @default(0)
@@ -164,7 +166,7 @@ model WorkoutPlan {
   profileSnapshot Json
   summary         String?
   notes           Json
-  days            Json
+  sessions        Json
   createdAt       DateTime @default(now())
 
   @@index([userId, status])

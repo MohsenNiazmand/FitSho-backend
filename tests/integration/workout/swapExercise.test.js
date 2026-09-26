@@ -41,13 +41,14 @@ async function createProfilesAndPlan(userId) {
       userId,
       disciplines: ['bodybuilding'],
       styles: { bodybuilding: 'full_body' },
-      goal: 'muscle_gain',
+      primaryGoal: 'muscle_gain',
       level: 'beginner',
       daysPerWeek: 3,
       sessionMinutes: 60,
       location: 'gym',
       equipment: ['dumbbell', 'bench'],
-      injuries: [],
+      injuryAreas: [],
+      medicalConditions: [],
     },
   });
 
@@ -58,10 +59,10 @@ async function createProfilesAndPlan(userId) {
       profileSnapshot: {},
       summary: 'برنامه برای تعویض',
       notes: { progression: 'پویا', safety: [] },
-      days: [
+      sessions: [
         {
-          day: 'saturday',
-          isRest: false,
+          sessionId: 'session_1',
+          sessionNumber: 1,
           warmup: [],
           main: [
             {
@@ -128,7 +129,7 @@ describe('POST /api/v1/workout-plans/:id/swap-exercise Integration Tests', () =>
       .post(`/api/v1/workout-plans/${plan.id}/swap-exercise`)
       .set('Authorization', `Bearer ${token}`)
       .send({
-        day: 'saturday',
+        sessionId: 'session_1',
         itemId: 'item_101',
       });
 

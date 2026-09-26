@@ -19,9 +19,12 @@ export class SwapExerciseUseCase {
     this.workoutRateLimitService = workoutRateLimitService;
   }
 
-  async execute(userId, planId, { day, itemId }) {
-    if (!day || typeof day !== 'string') {
-      throw new ValidationError('Day is required');
+  async execute(userId, planId, input) {
+    const sessionId = input?.sessionId ?? input?.day;
+    const itemId = input?.itemId;
+
+    if (!sessionId || typeof sessionId !== 'string') {
+      throw new ValidationError('SessionId is required');
     }
     if (!itemId || typeof itemId !== 'string') {
       throw new ValidationError('ItemId is required');
@@ -42,11 +45,14 @@ export class SwapExerciseUseCase {
     // 3. Rate limit check only — quota is consumed once a swap actually happens
     this.workoutRateLimitService.assertExerciseSwapAllowed(workoutProfile);
 
-    // 4. Find day and old exercise item
-    const daysList = Array.isArray(plan.days) ? JSON.parse(JSON.stringify(plan.days)) : [];
-    const dayEntry = daysList.find((d) => d.day === day);
-    if (!dayEntry) {
-      throw new NotFoundError(`Day ${day} not found in workout plan`);
+    // 4. Find session and old exercise item
+    const sessionsList = Array.isArray(plan.sessions)
+      ? JSON.parse(JSON.stringify(plan.sessions))
+      : (Array.isArray(plan.days) ? JSON.parse(JSON.stringify(plan.days)) : []);
+
+    const sessionEntry = sessionsList.find((s) => s.sessionId === sessionId || s.day === sessionId);
+    if (!sessionEntry) {
+      throw new NotFoundError(`Session ${sessionId} not found in workout plan`);
     }
 
     let targetSection = null;
@@ -54,25 +60,25 @@ export class SwapExerciseUseCase {
     let oldItem = null;
 
     for (const section of ['warmup', 'main', 'cooldown']) {
-      if (Array.isArray(dayEntry[section])) {
-        const idx = dayEntry[section].findIndex((it) => it.itemId === itemId);
+      if (Array.isArray(sessionEntry[section])) {
+        const idx = sessionEntry[section].findIndex((it) => it.itemId === itemId);
         if (idx !== -1) {
           targetSection = section;
           targetIndex = idx;
-          oldItem = dayEntry[section][idx];
+          oldItem = sessionEntry[section][idx];
           break;
         }
       }
     }
 
     if (!oldItem || !targetSection || targetIndex === -1) {
-      throw new NotFoundError('Exercise item not found in specified day');
+      throw new NotFoundError('Exercise item not found in specified session');
     }
 
     // 5. Select alternative exercise candidate
     const newCatalogItem = this._selectCandidate({
       oldItem,
-      dayEntry,
+      sessionEntry,
       workoutProfile,
     });
 
@@ -99,8 +105,8 @@ export class SwapExerciseUseCase {
       this.workoutProfileRepository
     );
 
-    dayEntry[targetSection][targetIndex] = newItem;
-    await this.workoutPlanRepository.updateDays(plan.id, daysList);
+    sessionEntry[targetSection][targetIndex] = newItem;
+    await this.workoutPlanRepository.updateSessions(plan.id, sessionsList);
 
     // 8. Return result and updated quota
     const updatedProfile = await this.workoutProfileRepository.findByUserId(userId);
@@ -112,24 +118,24 @@ export class SwapExerciseUseCase {
     };
   }
 
-  _selectCandidate({ oldItem, dayEntry, workoutProfile }) {
+  _selectCandidate({ oldItem, sessionEntry, workoutProfile }) {
     const oldCatalogItem = EXERCISE_CATALOG.find((ex) => ex.id === oldItem.exerciseId);
 
     const allowedExercises = filterCatalog(workoutProfile);
 
-    // Collect used exerciseIds on this day to avoid duplicate exercises on the same day
-    const usedIdsOnDay = new Set();
+    // Collect used exerciseIds on this session to avoid duplicate exercises on the same session
+    const usedIdsOnSession = new Set();
     for (const section of ['warmup', 'main', 'cooldown']) {
-      if (Array.isArray(dayEntry[section])) {
-        dayEntry[section].forEach((it) => {
-          if (it.exerciseId) usedIdsOnDay.add(it.exerciseId);
+      if (Array.isArray(sessionEntry[section])) {
+        sessionEntry[section].forEach((it) => {
+          if (it.exerciseId) usedIdsOnSession.add(it.exerciseId);
         });
       }
     }
 
     // Available candidate pool (excluding old exerciseId and already used exerciseIds)
     const available = allowedExercises.filter(
-      (ex) => ex.id !== oldItem.exerciseId && !usedIdsOnDay.has(ex.id)
+      (ex) => ex.id !== oldItem.exerciseId && !usedIdsOnSession.has(ex.id)
     );
 
     if (!oldCatalogItem) {

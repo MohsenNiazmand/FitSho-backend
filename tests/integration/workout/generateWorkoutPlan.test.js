@@ -24,7 +24,7 @@ async function getAccessToken() {
   return verifyResponse.body.accessToken;
 }
 
-async function createProfiles(userId, { painLevel = 0, injuries = [] } = {}) {
+async function createProfiles(userId, { painLevel = 0, injuryAreas = [], medicalConditions = [] } = {}) {
   await prisma.dietProfile.create({
     data: {
       userId,
@@ -42,13 +42,14 @@ async function createProfiles(userId, { painLevel = 0, injuries = [] } = {}) {
       userId,
       disciplines: ['bodybuilding'],
       styles: { bodybuilding: 'full_body' },
-      goal: 'muscle_gain',
+      primaryGoal: 'muscle_gain',
       level: 'beginner',
       daysPerWeek: 3,
       sessionMinutes: 60,
       location: 'gym',
       equipment: ['dumbbell', 'bench'],
-      injuries,
+      injuryAreas,
+      medicalConditions,
       painLevel,
     },
   });
@@ -102,7 +103,7 @@ describe('POST /api/v1/workout-plans/generate Integration Tests', () => {
     const token = await getAccessToken();
     const user = await prisma.user.findUnique({ where: { mobile: TEST_MOBILE } });
 
-    await createProfiles(user.id, { painLevel: 8, injuries: ['low_back_disc'] });
+    await createProfiles(user.id, { painLevel: 8, injuryAreas: ['low_back_disc'] });
 
     const response = await request(app)
       .post('/api/v1/workout-plans/generate')

@@ -41,13 +41,14 @@ async function createProfilesAndPlan(userId) {
       userId,
       disciplines: ['bodybuilding'],
       styles: { bodybuilding: 'full_body' },
-      goal: 'muscle_gain',
+      primaryGoal: 'muscle_gain',
       level: 'beginner',
       daysPerWeek: 3,
       sessionMinutes: 60,
       location: 'gym',
       equipment: ['dumbbell', 'bench'],
-      injuries: [],
+      injuryAreas: [],
+      medicalConditions: [],
     },
   });
 
@@ -58,7 +59,7 @@ async function createProfilesAndPlan(userId) {
       profileSnapshot: {},
       summary: 'تست برنامه هفنگی',
       notes: { progression: 'پویا', safety: [] },
-      days: [],
+      sessions: [],
     },
   });
 }

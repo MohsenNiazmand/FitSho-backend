@@ -19,13 +19,14 @@ describe('WorkoutPlanPromptBuilder Unit Tests', () => {
     const mockWorkoutProfile = {
       disciplines: ['bodybuilding'],
       styles: { bodybuilding: 'full_body' },
-      goal: 'muscle_gain',
+      primaryGoal: 'muscle_gain',
       level: 'beginner',
       daysPerWeek: 3,
       sessionMinutes: 60,
       location: 'gym',
       equipment: ['dumbbell', 'bench'],
-      injuries: ['low_back_disc'],
+      injuryAreas: ['low_back_disc'],
+      medicalConditions: [],
       painLevel: 3,
       injuryNotes: 'درد خفیف فصلی در فیله کمر',
     };

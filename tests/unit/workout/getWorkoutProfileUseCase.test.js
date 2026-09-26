@@ -19,13 +19,15 @@ describe('GetWorkoutProfileUseCase Unit Tests', () => {
       userId: 'user_123',
       disciplines: ['bodybuilding'],
       styles: { bodybuilding: 'full_body' },
-      goal: 'muscle_gain',
+      primaryGoal: 'muscle_gain',
+      secondaryGoal: null,
       level: 'beginner',
       daysPerWeek: 3,
       sessionMinutes: 60,
       location: 'gym',
       equipment: ['dumbbell'],
-      injuries: [],
+      injuryAreas: [],
+      medicalConditions: [],
       injuryNotes: null,
       painLevel: 0,
       createdAt: new Date(),
@@ -38,7 +40,7 @@ describe('GetWorkoutProfileUseCase Unit Tests', () => {
 
     expect(result).toHaveProperty('id', 'prof_123');
     expect(result).toHaveProperty('disciplines', ['bodybuilding']);
-    expect(result).toHaveProperty('goal', 'muscle_gain');
+    expect(result).toHaveProperty('primaryGoal', 'muscle_gain');
   });
 
   test('should throw NotFoundError when profile is missing', async () => {

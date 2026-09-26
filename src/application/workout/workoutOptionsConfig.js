@@ -307,11 +307,25 @@ export const GOALS = [
 ];
 
 export const LEVELS = [
-  { id: 'beginner', label: 'مبتدی (کمتر از ۶ ماه سابقه)' },
-  { id: 'intermediate', label: 'متوسط (۶ ماه تا ۲ سال سابقه)' },
-  { id: 'advanced', label: 'پیشرفته (بیش از ۲ سال سابقه)' },
+  {
+    id: 'beginner',
+    label: 'مبتدی',
+    description: 'کمتر از ۶ ماه سابقه',
+  },
+  {
+    id: 'intermediate',
+    label: 'متوسط',
+    description: '۶ ماه تا ۲ سال سابقه',
+  },
+  {
+    id: 'advanced',
+    label: 'پیشرفته',
+    description: 'بیش از ۲ سال سابقه',
+  },
 ];
 
+export const MIN_SESSION_MINUTES = 10;
+export const MAX_SESSION_MINUTES = 180;
 export const SESSION_MINUTES = [20, 30, 45, 60, 75, 90];
 
 export const LOCATIONS = [
@@ -335,61 +349,55 @@ export const EQUIPMENT = [
   { id: 'jump_rope', label: 'طناب زدن' },
 ];
 
-export const INJURIES = [
+export const INJURY_AREAS = [
   {
     id: 'low_back_disc',
     label: 'دیسک کمر',
     description: 'درد یا سابقه آسیب دیسک در ناحیه فیله و کمر',
-    requiresReferral: false,
   },
   {
     id: 'low_back_pain',
     label: 'کمردرد عمومی',
     description: 'کوفتگی یا گرفتگی عمومی عضلات فیله کمر',
-    requiresReferral: false,
   },
   {
     id: 'neck_disc',
     label: 'آسیب یا دیسک گردن',
     description: 'درد یا محدودیت حرکتی در ناحیه گردن',
-    requiresReferral: false,
   },
   {
     id: 'knee',
     label: 'آسیب مفصل زانو',
     description: 'درد زانو، منیسک یا رباط‌ها',
-    requiresReferral: false,
   },
   {
     id: 'shoulder',
     label: 'آسیب مفصل شانه',
     description: 'درد شانه، روتاتور کاف یا گیرافتادگی',
-    requiresReferral: false,
   },
   {
     id: 'elbow',
     label: 'آسیب آرنج',
     description: 'درد آرنج (تنس‌بازان یا گلف‌بازان)',
-    requiresReferral: false,
   },
   {
     id: 'wrist',
     label: 'آسیب مچ دست',
     description: 'درد مچ دست یا سندروم تونل کارپال',
-    requiresReferral: false,
   },
   {
     id: 'ankle',
     label: 'آسیب مچ پا',
     description: 'پیچ‌خوردگی یا ضعف مچ پا',
-    requiresReferral: false,
   },
   {
     id: 'hip',
     label: 'آسیب مفصل ران و لگن',
     description: 'محدودیت یا درد در مفصل ران و لگن',
-    requiresReferral: false,
   },
+];
+
+export const MEDICAL_CONDITIONS = [
   {
     id: 'heart_condition',
     label: 'عارضه قلبی-عروقی',
@@ -415,6 +423,8 @@ export const INJURIES = [
     requiresReferral: true,
   },
 ];
+
+export const INJURIES = [...INJURY_AREAS, ...MEDICAL_CONDITIONS];
 
 export const MAX_DISCIPLINES = 2;
 export const MIN_DAYS_PER_WEEK = 2;

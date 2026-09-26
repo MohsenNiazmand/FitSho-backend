@@ -2,7 +2,7 @@ import { NotFoundError, ValidationError } from '../../domain/errors/AppError.js'
 import { PersianTextGuard } from '../shared/PersianTextGuard.js';
 import { WorkoutOptionsService } from './WorkoutOptionsService.js';
 import { formatWorkoutProfileForApi } from './formatWorkoutProfileForApi.js';
-import { SESSION_MINUTES } from './workoutOptionsConfig.js';
+import { MIN_SESSION_MINUTES, MAX_SESSION_MINUTES } from './workoutOptionsConfig.js';
 
 export class GetWorkoutProfileUseCase {
   constructor(workoutProfileRepository) {
@@ -91,7 +91,6 @@ export class UpdateWorkoutProfileUseCase {
       }
     }
 
-    // Flat shape, same as PUT /diet-profile, so clients parse one model.
     return {
       ...formatWorkoutProfileForApi(saved),
       shouldRegeneratePlan,
@@ -153,18 +152,38 @@ export class UpdateWorkoutProfileUseCase {
       }
     }
 
-    // Goal validation (compatible with at least 1 chosen discipline)
-    const { goal } = input;
-    const goalConfig = this.workoutOptionsService.getGoalById(goal);
-    if (!goalConfig) {
-      throw new ValidationError('Invalid fitness goal');
+    // Primary Goal validation (compatible with at least 1 chosen discipline)
+    const primaryGoal = input.primaryGoal ?? input.goal;
+    const primaryGoalConfig = this.workoutOptionsService.getGoalById(primaryGoal);
+    if (!primaryGoalConfig) {
+      throw new ValidationError('Primary goal is required and must be valid');
     }
 
-    const isGoalCompatible = goalConfig.compatibleDisciplines.some((dId) =>
+    const isPrimaryCompatible = primaryGoalConfig.compatibleDisciplines.some((dId) =>
       disciplines.includes(dId)
     );
-    if (!isGoalCompatible) {
-      throw new ValidationError('Goal is not compatible with the selected disciplines');
+    if (!isPrimaryCompatible) {
+      throw new ValidationError('Primary goal is not compatible with the selected disciplines');
+    }
+
+    // Secondary Goal validation (optional, must differ from primary, compatible with at least 1 chosen discipline)
+    let secondaryGoal = input.secondaryGoal ?? null;
+    if (secondaryGoal !== undefined && secondaryGoal !== null && secondaryGoal !== '') {
+      if (secondaryGoal === primaryGoal) {
+        throw new ValidationError('Secondary goal must differ from primary goal');
+      }
+      const secondaryGoalConfig = this.workoutOptionsService.getGoalById(secondaryGoal);
+      if (!secondaryGoalConfig) {
+        throw new ValidationError('Invalid secondary goal');
+      }
+      const isSecondaryCompatible = secondaryGoalConfig.compatibleDisciplines.some((dId) =>
+        disciplines.includes(dId)
+      );
+      if (!isSecondaryCompatible) {
+        throw new ValidationError('Secondary goal is not compatible with the selected disciplines');
+      }
+    } else {
+      secondaryGoal = null;
     }
 
     // Location validation
@@ -173,11 +192,15 @@ export class UpdateWorkoutProfileUseCase {
       throw new ValidationError('Invalid location. Must be gym or home');
     }
 
-    // Session minutes validation
+    // Session minutes validation (10 to 180 inclusive)
     const sessionMinutes = Number(input.sessionMinutes);
-    if (!SESSION_MINUTES.includes(sessionMinutes)) {
+    if (
+      !Number.isInteger(sessionMinutes) ||
+      sessionMinutes < MIN_SESSION_MINUTES ||
+      sessionMinutes > MAX_SESSION_MINUTES
+    ) {
       throw new ValidationError(
-        `Invalid session minutes. Allowed values: ${SESSION_MINUTES.join(', ')}`
+        `Session minutes must be an integer between ${MIN_SESSION_MINUTES} and ${MAX_SESSION_MINUTES}`
       );
     }
 
@@ -215,16 +238,32 @@ export class UpdateWorkoutProfileUseCase {
       }
     }
 
-    // Injuries validation
-    if (!Array.isArray(input.injuries)) {
-      throw new ValidationError('Injuries must be an array');
+    // Injury Areas validation (max 2 unique)
+    const rawInjuryAreas = input.injuryAreas ?? input.injuries ?? [];
+    if (!Array.isArray(rawInjuryAreas)) {
+      throw new ValidationError('Injury areas must be an array');
     }
-    const injuries = input.injuries;
-    const uniqueInjuries = [...new Set(injuries)];
+    const uniqueInjuryAreas = [...new Set(rawInjuryAreas)];
+    if (uniqueInjuryAreas.length > 2) {
+      throw new ValidationError('Maximum two unique injury areas are allowed');
+    }
 
-    for (const injId of uniqueInjuries) {
-      if (!this.workoutOptionsService.getInjuryById(injId)) {
-        throw new ValidationError(`Unknown injury: ${injId}`);
+    for (const injId of uniqueInjuryAreas) {
+      if (!this.workoutOptionsService.getInjuryAreaById(injId)) {
+        throw new ValidationError(`Unknown injury area: ${injId}`);
+      }
+    }
+
+    // Medical Conditions validation (array, unique)
+    const rawMedicalConditions = input.medicalConditions ?? [];
+    if (!Array.isArray(rawMedicalConditions)) {
+      throw new ValidationError('Medical conditions must be an array');
+    }
+    const uniqueMedicalConditions = [...new Set(rawMedicalConditions)];
+
+    for (const medId of uniqueMedicalConditions) {
+      if (!this.workoutOptionsService.getMedicalConditionById(medId)) {
+        throw new ValidationError(`Unknown medical condition: ${medId}`);
       }
     }
 
@@ -234,8 +273,8 @@ export class UpdateWorkoutProfileUseCase {
       throw new ValidationError('Pain level must be an integer between 0 and 10');
     }
 
-    if (uniqueInjuries.length === 0 && painLevel > 0) {
-      throw new ValidationError('Pain level must be 0 when no injuries are specified');
+    if (uniqueInjuryAreas.length === 0 && painLevel > 0) {
+      throw new ValidationError('Pain level must be 0 when no injury areas are specified');
     }
 
     // Injury notes validation
@@ -252,13 +291,15 @@ export class UpdateWorkoutProfileUseCase {
     return {
       disciplines: uniqueDisciplines,
       styles,
-      goal,
+      primaryGoal,
+      secondaryGoal,
       level,
       daysPerWeek,
       sessionMinutes,
       location,
       equipment: uniqueEquipment,
-      injuries: uniqueInjuries,
+      injuryAreas: uniqueInjuryAreas,
+      medicalConditions: uniqueMedicalConditions,
       injuryNotes,
       painLevel,
     };
@@ -268,12 +309,15 @@ export class UpdateWorkoutProfileUseCase {
     if (
       JSON.stringify(oldProfile.disciplines) !== JSON.stringify(newProfile.disciplines) ||
       JSON.stringify(oldProfile.styles) !== JSON.stringify(newProfile.styles) ||
-      oldProfile.goal !== newProfile.goal ||
+      oldProfile.primaryGoal !== newProfile.primaryGoal ||
+      oldProfile.secondaryGoal !== newProfile.secondaryGoal ||
       oldProfile.level !== newProfile.level ||
       oldProfile.daysPerWeek !== newProfile.daysPerWeek ||
+      oldProfile.sessionMinutes !== newProfile.sessionMinutes ||
       oldProfile.location !== newProfile.location ||
       JSON.stringify(oldProfile.equipment) !== JSON.stringify(newProfile.equipment) ||
-      JSON.stringify(oldProfile.injuries) !== JSON.stringify(newProfile.injuries)
+      JSON.stringify(oldProfile.injuryAreas) !== JSON.stringify(newProfile.injuryAreas) ||
+      JSON.stringify(oldProfile.medicalConditions) !== JSON.stringify(newProfile.medicalConditions)
     ) {
       return true;
     }
