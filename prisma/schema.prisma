@@ -171,3 +171,24 @@ model WorkoutPlan {
 
   @@index([userId, status])
 }
+
+model Exercise {
+  id                String   @id @default(uuid())
+  key               String   @unique
+  name              String
+  category          String
+  pattern           String
+  primaryMuscle     String
+  secondaryMuscles  String[]
+  equipment         String[]
+  locations         String[]
+  levels            String[]
+  disciplines       String[]
+  contraindications String[]
+  cue               String?
+  gifUrl            String?
+  videoUrl          String?
+  isActive          Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
