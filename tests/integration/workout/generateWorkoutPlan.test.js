@@ -67,12 +67,38 @@ async function cleanupTestData() {
   await redisClient.del(`${OTP_KEY_PREFIX}${TEST_MOBILE}`);
 }
 
+async function seedTestExercises() {
+  const count = await prisma.exercise.count();
+  if (count === 0) {
+    const { EXERCISE_CATALOG } = await import('../../../src/application/workout/exerciseCatalog.js');
+    for (const item of EXERCISE_CATALOG.slice(0, 50)) { // Seed a subset for speed
+      await prisma.exercise.create({
+        data: {
+          key: item.id,
+          name: item.name,
+          category: item.category,
+          pattern: item.pattern,
+          primaryMuscle: item.primaryMuscle,
+          secondaryMuscles: item.secondaryMuscles || [],
+          equipment: item.equipment || [],
+          locations: item.locations || [],
+          levels: item.levels || [],
+          disciplines: item.disciplines || [],
+          contraindications: item.contraindications || [],
+          isActive: true,
+        },
+      });
+    }
+  }
+}
+
 describe('POST /api/v1/workout-plans/generate Integration Tests', () => {
   beforeAll(async () => {
     if (!redisClient.isOpen) {
       await redisClient.connect();
     }
     await cleanupTestData();
+    await seedTestExercises();
   });
 
   afterAll(async () => {

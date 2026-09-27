@@ -27,7 +27,7 @@ This document outlines the development phases for migrating from a static exerci
   - Update `workoutPlanValidator.js` so the final generated JSON embeds `gifUrl` into the session items sent to the frontend.
 - **Commit Message:** `feat(workout): implement db-driven exercise filtering and sub-sampling`
 
-## Phase B4: Update Tests
+## Phase B4: Update Tests (✅ Done)
 **Goal:** Ensure all tests pass with the new async and DB-driven logic.
 - **Tasks:**
   - Update unit tests in `exerciseFilter.test.js` to mock Prisma.

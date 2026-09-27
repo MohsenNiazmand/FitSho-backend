@@ -1,9 +1,11 @@
+import { jest } from '@jest/globals';
+import prisma from '../../../src/infrastructure/database/prisma.js';
 import { filterCatalog } from '../../../src/application/workout/exerciseFilter.js';
 
 describe('Exercise Filter Unit Tests', () => {
   const mockCatalog = [
     {
-      id: 'db_bench',
+      key: 'db_bench',
       name: 'پرس سینه دمبل',
       category: 'strength',
       pattern: 'horizontal_push',
@@ -15,7 +17,7 @@ describe('Exercise Filter Unit Tests', () => {
       contraindications: ['shoulder'],
     },
     {
-      id: 'push_up',
+      key: 'push_up',
       name: 'شنا سوئدی',
       category: 'strength',
       pattern: 'horizontal_push',
@@ -27,7 +29,7 @@ describe('Exercise Filter Unit Tests', () => {
       contraindications: ['wrist'],
     },
     {
-      id: 'barbell_squat',
+      key: 'barbell_squat',
       name: 'اسکوات هالتر',
       category: 'strength',
       pattern: 'squat',
@@ -39,7 +41,7 @@ describe('Exercise Filter Unit Tests', () => {
       contraindications: ['knee', 'low_back_disc'],
     },
     {
-      id: 'bird_dog',
+      key: 'bird_dog',
       name: 'پرنده سگ',
       category: 'corrective',
       pattern: 'core_anti_extension',
@@ -51,7 +53,7 @@ describe('Exercise Filter Unit Tests', () => {
       contraindications: [],
     },
     {
-      id: 'arm_circles',
+      key: 'arm_circles',
       name: 'چرخش دست‌ها',
       category: 'warmup',
       pattern: 'mobility',
@@ -64,14 +66,18 @@ describe('Exercise Filter Unit Tests', () => {
     },
   ];
 
-  test('should filter by discipline overlap', () => {
-    const result = filterCatalog({
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.spyOn(prisma.exercise, 'findMany').mockResolvedValue(mockCatalog);
+  });
+
+  test('should filter by discipline overlap', async () => {
+    const result = await filterCatalog({
       disciplines: ['fitness'],
       level: 'beginner',
       location: 'home',
       equipment: [],
       injuries: [],
-      catalog: mockCatalog,
     });
 
     const ids = result.map((ex) => ex.id);
@@ -81,14 +87,13 @@ describe('Exercise Filter Unit Tests', () => {
     expect(ids).not.toContain('db_bench'); // discipline is bodybuilding, not fitness
   });
 
-  test('should filter by level', () => {
-    const result = filterCatalog({
+  test('should filter by level', async () => {
+    const result = await filterCatalog({
       disciplines: ['bodybuilding'],
       level: 'beginner',
       location: 'gym',
       equipment: ['barbell'],
       injuries: [],
-      catalog: mockCatalog,
     });
 
     const ids = result.map((ex) => ex.id);
@@ -96,14 +101,13 @@ describe('Exercise Filter Unit Tests', () => {
     expect(ids).toContain('db_bench');
   });
 
-  test('should filter by location', () => {
-    const result = filterCatalog({
+  test('should filter by location', async () => {
+    const result = await filterCatalog({
       disciplines: ['bodybuilding'],
       level: 'intermediate',
       location: 'home',
       equipment: ['barbell', 'dumbbell', 'bench'],
       injuries: [],
-      catalog: mockCatalog,
     });
 
     const ids = result.map((ex) => ex.id);
@@ -111,38 +115,35 @@ describe('Exercise Filter Unit Tests', () => {
     expect(ids).toContain('db_bench');
   });
 
-  test('should filter out exercises requiring unpossessed home equipment', () => {
-    const resultNoBench = filterCatalog({
+  test('should filter out exercises requiring unpossessed home equipment', async () => {
+    const resultNoBench = await filterCatalog({
       disciplines: ['bodybuilding'],
       level: 'beginner',
       location: 'home',
       equipment: ['dumbbell'], // missing bench required by db_bench
       injuries: [],
-      catalog: mockCatalog,
     });
 
     expect(resultNoBench.map((ex) => ex.id)).not.toContain('db_bench');
 
-    const resultWithBench = filterCatalog({
+    const resultWithBench = await filterCatalog({
       disciplines: ['bodybuilding'],
       level: 'beginner',
       location: 'home',
       equipment: ['dumbbell', 'bench'],
       injuries: [],
-      catalog: mockCatalog,
     });
 
     expect(resultWithBench.map((ex) => ex.id)).toContain('db_bench');
   });
 
-  test('should exclude exercises contraindicated by user injuries', () => {
-    const resultWithShoulderInjury = filterCatalog({
+  test('should exclude exercises contraindicated by user injuries', async () => {
+    const resultWithShoulderInjury = await filterCatalog({
       disciplines: ['bodybuilding'],
       level: 'beginner',
       location: 'home',
       equipment: ['dumbbell', 'bench'],
       injuries: ['shoulder'],
-      catalog: mockCatalog,
     });
 
     const ids = resultWithShoulderInjury.map((ex) => ex.id);
