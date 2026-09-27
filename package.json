@@ -6,7 +6,7 @@
   "scripts": {
     "start": "npx prisma migrate deploy && node src/interfaces/http/server.js",
     "dev": "nodemon src/interfaces/http/server.js",
-    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --runInBand",
     "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
     "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage"
   },

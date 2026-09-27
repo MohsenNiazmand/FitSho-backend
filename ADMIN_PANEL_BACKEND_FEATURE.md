@@ -30,7 +30,7 @@
   - اجرای کوئری‌های سریع (Count) با Prisma برای: تعداد کل یوزرها، تعداد برنامه‌های تمرینی تولید شده، تعداد برنامه‌های غذایی، یوزرهای فعال روزانه.
 - **Commit Message:** `feat(admin): implement dashboard statistics api`
 
-### Phase B3: Users Management APIs
+### Phase B3: Users Management APIs (✅ Done)
 **هدف:** لیست کاربران و مدیریت آن‌ها.
 - **تسک‌ها:**
   - ساخت Endpoint `GET /api/v1/admin/users` با قابلیت پشتیبانی از صفحه‌بندی (`page`, `limit`) و جستجو (`search`).
