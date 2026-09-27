@@ -37,7 +37,7 @@
   - ساخت Endpoint `GET /api/v1/admin/users/:id` که تمام روابط کلاینت (پروفایل‌های ورزشی/غذایی) را هم برگرداند.
 - **Commit Message:** `feat(admin): implement users management api endpoints`
 
-### Phase B4: Exercises Catalog Management APIs
+### Phase B4: Exercises Catalog Management APIs (✅ Done)
 **هدف:** اجازه ایجاد و ویرایش حرکات به صورت داینامیک از پنل ادمین.
 - **تسک‌ها:**
   - ساخت Endpoint `GET /api/v1/admin/exercises`.
