@@ -19,6 +19,12 @@ export class UnauthorizedError extends AppError {
   }
 }
 
+export class ForbiddenError extends AppError {
+  constructor(message = 'Forbidden') {
+    super(message, 403, 'FORBIDDEN');
+  }
+}
+
 export class InvalidOtpError extends AppError {
   constructor(message = 'Invalid OTP code') {
     super(message, 400, 'INVALID_OTP');

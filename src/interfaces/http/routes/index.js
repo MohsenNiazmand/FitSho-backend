@@ -10,6 +10,7 @@ import supplementRoutes from './supplements.js';
 import mealSwapRoutes from './mealSwap.js';
 import workoutProfileRoutes from './workoutProfile.js';
 import workoutPlanRoutes from './workoutPlans.js';
+import adminRoutes from './admin/index.js';
 
 const router = express.Router();
 
@@ -24,5 +25,6 @@ router.use('/api/v1/supplements', supplementRoutes);
 router.use('/api/v1/diet-plans/swap-meal', mealSwapRoutes);
 router.use('/api/v1/workout-profile', workoutProfileRoutes);
 router.use('/api/v1/workout-plans', workoutPlanRoutes);
+router.use('/api/v1/admin', adminRoutes);
 
 export default router;
