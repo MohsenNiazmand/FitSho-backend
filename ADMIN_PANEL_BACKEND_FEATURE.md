@@ -23,7 +23,7 @@
   - ایجاد Middleware `requireAdmin` برای کنترل دسترسی سایر Routeهای این فایل.
 - **Commit Message:** `feat(admin): implement admin authentication and middleware`
 
-### Phase B2: Dashboard Analytics APIs
+### Phase B2: Dashboard Analytics APIs (✅ Done)
 **هدف:** سرویس‌دهی آمار کلی به داشبورد.
 - **تسک‌ها:**
   - ساخت Endpoint `GET /api/v1/admin/dashboard/stats`.
