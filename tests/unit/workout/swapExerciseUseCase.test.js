@@ -1,6 +1,7 @@
 import { jest } from '@jest/globals';
 import { SwapExerciseUseCase } from '../../../src/application/workout/SwapExerciseUseCase.js';
-import { EXERCISE_CATALOG } from '../../../src/application/workout/exerciseCatalog.js';
+import { filterCatalog } from '../../../src/application/workout/exerciseFilter.js';
+import prisma from '../../../src/infrastructure/database/prisma.js';
 import {
   NoAlternativeExerciseError,
   NotFoundError,
@@ -54,7 +55,35 @@ describe('SwapExerciseUseCase Unit Tests', () => {
     ],
   };
 
+  const oldExercise = {
+    key: 'db_bench_press',
+    id: 'db_bench_press',
+    primaryMuscle: 'chest',
+    category: 'strength',
+    disciplines: ['bodybuilding'],
+    levels: ['beginner', 'intermediate'],
+    locations: ['gym'],
+    equipment: ['dumbbell', 'bench'],
+    isActive: true,
+  };
+
+  const replacementExercise = {
+    key: 'barbell_bench_press',
+    id: 'barbell_bench_press',
+    name: 'پرس سینه هالتر',
+    primaryMuscle: 'chest',
+    category: 'strength',
+    pattern: 'horizontal_push',
+    disciplines: ['bodybuilding'],
+    levels: ['beginner', 'intermediate'],
+    locations: ['gym'],
+    equipment: ['barbell', 'bench'],
+    isActive: true,
+  };
+
   beforeEach(() => {
+    jest.clearAllMocks();
+
     mockPlanRepo = {
       findActiveByUserId: jest.fn().mockResolvedValue(mockPlan),
       updateSessions: jest.fn().mockResolvedValue(mockPlan),
@@ -71,7 +100,15 @@ describe('SwapExerciseUseCase Unit Tests', () => {
       calculateCurrentLimits: jest.fn().mockReturnValue({ remaining_exercise_swaps: 4 }),
     };
 
+    // Mock prisma
+    jest.spyOn(prisma.exercise, 'findUnique').mockResolvedValue(oldExercise);
+    jest.spyOn(prisma.exercise, 'findMany').mockResolvedValue([replacementExercise, oldExercise]);
+
     useCase = new SwapExerciseUseCase(mockPlanRepo, mockProfileRepo, mockRateLimitService);
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   test('should swap exercise successfully and return new item with remaining swaps', async () => {
@@ -81,13 +118,10 @@ describe('SwapExerciseUseCase Unit Tests', () => {
     });
 
     expect(result).toHaveProperty('item');
-    expect(result.item.exerciseId).not.toBe('db_bench_press');
+    expect(result.item.exerciseId).toBe('barbell_bench_press');
     expect(result.item.sets).toBe(3);
     expect(result.remaining_exercise_swaps).toBe(4);
-    const oldExercise = EXERCISE_CATALOG.find((exercise) => exercise.id === 'db_bench_press');
-    const replacement = EXERCISE_CATALOG.find((exercise) => exercise.id === result.item.exerciseId);
-    expect(replacement.primaryMuscle).toBe(oldExercise.primaryMuscle);
-    expect(replacement.category).toBe(oldExercise.category);
+    
     expect(mockPlanRepo.updateSessions).toHaveBeenCalled();
   });
 
