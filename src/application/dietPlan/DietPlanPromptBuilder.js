@@ -5,7 +5,7 @@ import { MEAL_SLOT_KEYS } from '../dietProfile/dietProfileOptionsConfig.js';
 import { MEAL_SLOT_LABELS, WEEK_DAYS } from './dietPlanConfig.js';
 
 const MEAL_SCHEMA_TEMPLATE = {
-  title: 'string (نام دقیق و جذاب غذا به فارسی، مثلاً "خوراک ماهی قزلآلا". اکیداً از نوشتن کلمات کلی مثل "ناهار" یا "شام" خودداری کنید)',
+  title: 'string (نام دقیق و جذاب غذا به فارسی، مثلاً خوراک ماهی قزل‌آلا. اکیداً از نوشتن کلمات کلی مثل ناهار یا شام خودداری کنید)',
   description: 'string (Persian)',
   ingredients: [
     {
@@ -86,6 +86,7 @@ export class DietPlanPromptBuilder {
       '',
       '### ساختار خروجی:',
       '۸. ابتدا استدلال محاسباتی خود را در فیلد "_reasoning" بنویسید و سپس روزها را ایجاد کنید.',
+      '۹. الزامات ساختار JSON: تمام مقادیر متنی باید رشته‌های استاندارد JSON باشند. از استفاده از کاراکتر کوتیشن (") در داخل متن‌ها اکیداً خودداری کنید.',
       `اسکیمای دقیق JSON خروجی شما باید دقیقاً مطابق ساختار زیر باشد:\n${finalJsonSchema}`,
       '',
       '### سلب مسئولیت:',
