@@ -34,7 +34,7 @@ This document outlines the development phases for migrating from a static exerci
   - Update integration tests in `generateWeeklyWorkoutPlanUseCase.test.js` to inject seed exercises before testing generation.
 - **Commit Message:** `test(workout): update tests for dynamic exercise catalog`
 
-## Phase B5: Cleanup
+## Phase B5: Cleanup (✅ Done)
 **Goal:** Remove legacy hardcoded files.
 - **Tasks:**
   - Delete `src/application/workout/exerciseCatalog.js`.
