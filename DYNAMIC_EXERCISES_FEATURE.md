@@ -10,7 +10,7 @@ This document outlines the development phases for migrating from a static exerci
   - Run `prisma migrate dev` to create the SQL migration.
 - **Commit Message:** `feat(db): add Exercise model for dynamic exercise catalog`
 
-## Phase B2: Seeding the Database
+## Phase B2: Seeding the Database (✅ Done)
 **Goal:** Safely move the 1,700+ lines of legacy static data into the new PostgreSQL table.
 - **Tasks:**
   - Create a script `scripts/seedExercises.js` that imports `EXERCISE_CATALOG` from `exerciseCatalog.js`.
@@ -18,7 +18,7 @@ This document outlines the development phases for migrating from a static exerci
   - Execute the script against the local database.
 - **Commit Message:** `chore(workout): seed database with legacy exercise catalog`
 
-## Phase B3: Implement Sub-sampling & Async Filtering
+## Phase B3: Implement Sub-sampling & Async Filtering (✅ Done)
 **Goal:** Modify the core logic to query the database and sample exercises randomly to reduce token usage and increase variety.
 - **Tasks:**
   - Refactor `exerciseFilter.js` to an async function that fetches from Prisma.

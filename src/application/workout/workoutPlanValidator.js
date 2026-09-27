@@ -99,6 +99,8 @@ function _normalizeExerciseList(list, allowedMap, usedIds) {
       itemId: randomUUID(),
       exerciseId,
       name: catalogItem.name,
+      gifUrl: catalogItem.gifUrl || null,
+      videoUrl: catalogItem.videoUrl || null,
       sets,
       reps: item.reps !== undefined && item.reps !== null ? String(item.reps) : null,
       durationSec,

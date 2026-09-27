@@ -5,8 +5,8 @@ import {
   ValidationError,
 } from '../../domain/errors/AppError.js';
 import { WorkoutRateLimitService } from '../rateLimit/WorkoutRateLimitService.js';
-import { EXERCISE_CATALOG } from './exerciseCatalog.js';
 import { filterCatalog } from './exerciseFilter.js';
+import prisma from '../../infrastructure/database/prisma.js';
 
 export class SwapExerciseUseCase {
   constructor(
@@ -76,7 +76,8 @@ export class SwapExerciseUseCase {
     }
 
     // 5. Select alternative exercise candidate
-    const newCatalogItem = this._selectCandidate({
+    // 5. Select alternative exercise candidate
+    const newCatalogItem = await this._selectCandidate({
       oldItem,
       sessionEntry,
       workoutProfile,
@@ -118,10 +119,10 @@ export class SwapExerciseUseCase {
     };
   }
 
-  _selectCandidate({ oldItem, sessionEntry, workoutProfile }) {
-    const oldCatalogItem = EXERCISE_CATALOG.find((ex) => ex.id === oldItem.exerciseId);
-
-    const allowedExercises = filterCatalog(workoutProfile);
+  async _selectCandidate({ oldItem, sessionEntry, workoutProfile }) {
+    // 1. Fetch DB item or find in allowed list by ID isn't directly available without DB fetch,
+    // but we can just use the allowedExercises list which contains all allowed for this user.
+    const allowedExercises = await filterCatalog(workoutProfile);
 
     // Collect used exerciseIds on this session to avoid duplicate exercises on the same session
     const usedIdsOnSession = new Set();
@@ -137,6 +138,11 @@ export class SwapExerciseUseCase {
     const available = allowedExercises.filter(
       (ex) => ex.id !== oldItem.exerciseId && !usedIdsOnSession.has(ex.id)
     );
+
+    // Fetch old catalog item from DB to know what we are replacing
+    const oldCatalogItem = await prisma.exercise.findUnique({
+      where: { key: oldItem.exerciseId }
+    });
 
     if (!oldCatalogItem) {
       return null;

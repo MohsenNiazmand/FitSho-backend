@@ -45,7 +45,7 @@ export class GenerateWeeklyWorkoutPlanUseCase {
     this.workoutRateLimitService.assertFullGenerationAllowed(workoutProfile);
 
     // 5. Filter allowed exercises
-    const allowedExercises = filterCatalog(workoutProfile);
+    const allowedExercises = await filterCatalog(workoutProfile);
     if (!allowedExercises || allowedExercises.length === 0) {
       throw new ValidationError('No exercises available matching your profile criteria');
     }
