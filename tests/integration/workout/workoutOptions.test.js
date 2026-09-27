@@ -75,5 +75,21 @@ describe('GET /api/v1/workout-profile/options', () => {
     expect(data.maxDisciplines).toBe(2);
     expect(data.minDaysPerWeek).toBe(2);
     expect(data.maxDaysPerWeek).toBe(6);
+
+    // Revision 2: separate injuryAreas and medicalConditions
+    expect(Array.isArray(data.injuryAreas)).toBe(true);
+    expect(Array.isArray(data.medicalConditions)).toBe(true);
+    expect(data.injuryAreas.length).toBeGreaterThan(0);
+    expect(data.medicalConditions.length).toBeGreaterThan(0);
+
+    // Revision 2: session minute bounds
+    expect(data.minSessionMinutes).toBe(10);
+    expect(data.maxSessionMinutes).toBe(180);
+
+    // Revision 2: levels have description field
+    data.levels.forEach((lvl) => {
+      expect(typeof lvl.description).toBe('string');
+      expect(lvl.description.length).toBeGreaterThan(0);
+    });
   });
 });

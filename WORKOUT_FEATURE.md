@@ -74,13 +74,13 @@ The plan `profileSnapshot` stores `disciplines`, `styles`, `primaryGoal`, `secon
 
 | Phase | Title | Flutter dependency | Status |
 |---|---|---|---|
-| B7 | Session-based plan schema, generation, history and swap | none; publish this contract first | ⬜ |
-| B8 | Prioritized goals and discipline-pair rules | B7 contract | ⬜ |
-| B9 | Injury-area and medical-condition split | B8 contract | ⬜ |
-| B10 | Level descriptions and arbitrary session duration | B9 contract | ⬜ |
-| B11 | Contract docs, Postman and final integration coverage | B7–B10 | ⬜ |
+| B7 | Session-based plan schema, generation, history and swap | none; publish this contract first | ☑ |
+| B8 | Prioritized goals and discipline-pair rules | B7 contract | ☑ |
+| B9 | Injury-area and medical-condition split | B8 contract | ☑ |
+| B10 | Level descriptions and arbitrary session duration | B9 contract | ☑ |
+| B11 | Contract docs, Postman and final integration coverage | B7–B10 | ☑ |
 
-## Revision phase B7 — Session-based plan contract ⬜
+## Revision phase B7 — Session-based plan contract ☑
 
 **Files/surfaces:** `schema.prisma` and migration; `WorkoutPlanUseCases.js`; `GenerateWeeklyWorkoutPlanUseCase.js`; `WorkoutPlanPromptBuilder.js`; `workoutPlanValidator.js`; `formatWorkoutPlanForApi.js`; `WorkoutPlanRepository.js`; `SwapExerciseUseCase.js`; workout controllers/routes only if request parsing needs change; unit/integration fixtures.
 
@@ -102,7 +102,7 @@ The plan `profileSnapshot` stores `disciplines`, `styles`, `primaryGoal`, `secon
 - Integration: generate persists exactly N sessions and archives old active plan only after valid AI output; GET active and history return sessions; swap persists by sessionId and enforces quota; delete unchanged.
 - Migration test or an explicit migration fixture verifies historical seven-day JSON is converted without losing exercises/history.
 
-## Revision phase B8 — Goals and disciplines ⬜
+## Revision phase B8 — Goals and disciplines ☑
 
 - Prisma `WorkoutProfile`: replace `goal String` with `primaryGoal String` and nullable `secondaryGoal String?`. Update API formatter, use case, repository, profile snapshot, AI prompt and all tests/fixtures.
 - Migration copies existing `goal` into `primaryGoal`, leaves `secondaryGoal` null, then removes/renames the old column without losing profiles.
@@ -110,7 +110,7 @@ The plan `profileSnapshot` stores `disciplines`, `styles`, `primaryGoal`, `secon
 - Keep max two disciplines and one style per discipline. Add explicit validation/test proving `bodybuilding` + `fitness` with valid styles is allowed. Prompt must mention both style labels and require meaningful coverage of each; do not treat them as synonyms or silently ignore one.
 - `_hasPlanAffectingChanges` compares both goals and discipline/style fields. Add validation matrix and generation prompt tests for goal priority and the paired disciplines.
 
-## Revision phase B9 — Injury areas and medical conditions ⬜
+## Revision phase B9 — Injury areas and medical conditions ☑
 
 - Replace the mixed `WorkoutProfile.injuries String[]` contract with `injuryAreas String[]` and `medicalConditions String[]`. Keep existing injury ids as appropriate, but classify each option explicitly. Body-region ids: `low_back_disc`, `low_back_pain`, `neck_disc`, `knee`, `shoulder`, `elbow`, `wrist`, `ankle`, `hip`. Medical-condition ids: `heart_condition`, `hypertension`, `pregnancy`, `recent_surgery`.
 - Options response has `injuryAreas` and `medicalConditions` arrays; referral metadata belongs to medical-condition options. Add a clear description for each.
@@ -119,13 +119,13 @@ The plan `profileSnapshot` stores `disciplines`, `styles`, `primaryGoal`, `secon
 - Update `exerciseFilter` input to exclude exercises contraindicated for any selected injury area. Prompt receives region labels and medical condition labels separately; do not put them together as one undifferentiated injury list. Profile change detection and snapshots include both lists.
 - Tests: 0/1/2 areas accepted, 3 rejected; any number of known medical conditions accepted; unknown ids rejected; referral conditions and high pain block generation; contraindicated exercises remain excluded.
 
-## Revision phase B10 — Levels and custom session duration ⬜
+## Revision phase B10 — Levels and custom session duration ☑
 
 - In `workoutOptionsConfig.js`, make each level `{ id, label, description }`: short Persian title only in `label` (`مبتدی`, `متوسط`, `پیشرفته`) and experience-duration text in `description` (`کمتر از ۶ ماه سابقه`, etc.). Return both from options. Update Flutter depends on this exact contract.
 - Keep `SESSION_MINUTES` as suggested values. Add `MIN_SESSION_MINUTES = 10` and `MAX_SESSION_MINUTES = 180`; options returns both bounds. Profile validation accepts any integer in the inclusive range, including non-chip values, and rejects decimals, strings that do not parse to a single integer, and out-of-range values.
 - Prompt uses the exact requested duration; validator continues requiring every session duration to be positive and <= requested session minutes. Include tests for boundaries, arbitrary valid minutes, invalid values, level description payload and duration enforcement.
 
-## Revision phase B11 — Integration/docs/Postman ⬜
+## Revision phase B11 — Integration/docs/Postman ☑
 
 - Update `docs/flutter-client-integration.md`, README feature/endpoint/error documentation, and Postman workout requests/examples for `sessions`, `sessionId`, `primaryGoal`, `secondaryGoal`, `injuryAreas`, `medicalConditions`, level `description`, and custom duration bounds.
 - Add integration coverage for options shape, profile save/read with revised fields, active plan/history session shape, session-based swap, and generation refusal for medical referral. Ensure old fixtures are migrated or updated.
