@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import prisma from '../../../src/infrastructure/database/prisma.js';
 import { GenerateWeeklyWorkoutPlanUseCase } from '../../../src/application/workout/GenerateWeeklyWorkoutPlanUseCase.js';
 import {
   MedicalReferralRequiredError,
@@ -103,6 +104,14 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
       }),
     };
 
+    jest.spyOn(prisma.exercise, 'findMany').mockResolvedValue([
+      { key: 'arm_circles', name: 'چرخش دست‌ها', category: 'warmup', pattern: 'mobility', primaryMuscle: 'shoulders', equipment: ['none'], locations: ['gym', 'home'], levels: ['beginner', 'intermediate', 'advanced'], disciplines: ['bodybuilding'], contraindications: [], isActive: true },
+      { key: 'db_bench_press', name: 'پرس سینه دمبل', category: 'strength', pattern: 'horizontal_push', primaryMuscle: 'chest', equipment: ['dumbbell', 'bench'], locations: ['gym'], levels: ['beginner'], disciplines: ['bodybuilding'], contraindications: [], isActive: true },
+      { key: 'push_up', name: 'شنا سوئدی', category: 'strength', pattern: 'horizontal_push', primaryMuscle: 'chest', equipment: ['none'], locations: ['gym', 'home'], levels: ['beginner'], disciplines: ['bodybuilding'], contraindications: [], isActive: true },
+      { key: 'lat_pulldown', name: 'زیربغل سیم‌کش', category: 'strength', pattern: 'vertical_pull', primaryMuscle: 'lats', equipment: ['cable'], locations: ['gym'], levels: ['beginner'], disciplines: ['bodybuilding'], contraindications: [], isActive: true },
+      { key: 'bent_over_db_row', name: 'زیربغل دمبل خم', category: 'strength', pattern: 'horizontal_pull', primaryMuscle: 'back', equipment: ['dumbbell'], locations: ['gym'], levels: ['beginner'], disciplines: ['bodybuilding'], contraindications: [], isActive: true },
+    ]);
+
     useCase = new GenerateWeeklyWorkoutPlanUseCase(
       mockWorkoutPlanRepo,
       mockWorkoutProfileRepo,
@@ -110,6 +119,10 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
       mockAiClient,
       mockRateLimitService
     );
+  });
+
+  afterEach(() => {
+    jest.restoreAllMocks();
   });
 
   test('should throw ValidationError when DietProfile is missing', async () => {
