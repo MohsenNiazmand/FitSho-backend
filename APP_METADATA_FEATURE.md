@@ -117,7 +117,7 @@ difficulty_level: beginner, intermediate, advanced, elite
 
 ---
 
-### Phase 4: Admin API Endpoints (برای پنل ادمین)
+### Phase 4: Admin API Endpoints (برای پنل ادمین) (✅ Done)
 **هدف:** CRUD کامل برای مدیریت متادیتاها از پنل ادمین.
 
 **تسک‌ها:**
