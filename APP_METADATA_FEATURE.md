@@ -68,7 +68,7 @@ difficulty_level: beginner, intermediate, advanced, elite
 
 ---
 
-### Phase 2: Repository & Service Layer
+### Phase 2: Repository & Service Layer (✅ Done)
 **هدف:** پیاده‌سازی لایه دیتا و بیزنس لاجیک.
 
 **تسک‌ها:**
