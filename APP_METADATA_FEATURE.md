@@ -86,7 +86,7 @@ difficulty_level: beginner, intermediate, advanced, elite
 
 ---
 
-### Phase 3: Public API Endpoint (برای اپ کاربر)
+### Phase 3: Public API Endpoint (برای اپ کاربر) (✅ Done)
 **هدف:** endpoint عمومی که اپ موبایل بدون احراز هویت می‌تواند فراخوانی کند.
 
 **تسک‌ها:**
