@@ -41,7 +41,7 @@
 
 ## فازهای توسعه
 
-### Phase 1: Database Schema & Migration
+### Phase 1: Database Schema & Migration (✅ Done)
 **هدف:** اضافه کردن جداول `AppMetadataItem` و `AppMetadataVersion` به Prisma schema.
 
 **تسک‌ها:**

@@ -194,3 +194,26 @@ model Exercise {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 }
+
+model AppMetadataItem {
+  id        String   @id @default(uuid())
+  type      String
+  key       String
+  labelFa   String
+  labelEn   String
+  icon      String?
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  metadata  Json?    @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([type, key])
+  @@index([type, isActive, order])
+}
+
+model AppMetadataVersion {
+  id        String   @id @default(uuid())
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+}
