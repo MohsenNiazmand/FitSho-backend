@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 import { seedMetadata } from './seedMetadata.js';
+import { seedExercises } from './seedExercises.js';
 
 const prisma = new PrismaClient();
 
@@ -50,6 +51,7 @@ async function main() {
   try {
     await seedAdmin();
     await seedMetadata();
+    await seedExercises();
   } catch (error) {
     console.error('Seeding error:', error);
     process.exit(1);
