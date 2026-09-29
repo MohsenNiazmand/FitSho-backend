@@ -716,6 +716,17 @@ export function normalizeExercise(item) {
   };
 }
 
+export const EXCLUDED_EXERCISE_KEYS = new Set([
+  'fifa_11_plus_program',
+  'pep_program_acl',
+  'adductor_strengthening_programme',
+  'nordic_hamstring_prevention_protocol',
+  'single_leg_balance_perturbation',
+  'single_leg_stance_eyes_closed',
+  'star_excursion_balance',
+  'hop_and_stick',
+]);
+
 export async function seedExercises() {
   console.log(`[Seed] Seeding ${exercises.length} exercises with normalization...`);
   let count = 0;
@@ -723,6 +734,7 @@ export async function seedExercises() {
 
   for (const rawItem of exercises) {
     const item = normalizeExercise(rawItem);
+    const isActive = item.isActive !== false && !EXCLUDED_EXERCISE_KEYS.has(item.key);
 
     const existing = await prisma.exercise.findUnique({
       where: { key: item.key },
@@ -742,7 +754,7 @@ export async function seedExercises() {
           disciplines: item.disciplines,
           locations: item.locations,
           contraindications: item.contraindications,
-          isActive: true,
+          isActive,
         },
       });
       customizedSkipped++;
@@ -761,7 +773,7 @@ export async function seedExercises() {
           disciplines: item.disciplines,
           contraindications: item.contraindications,
           cue: item.cue,
-          isActive: true,
+          isActive,
         },
         create: {
           key: item.key,
@@ -776,7 +788,7 @@ export async function seedExercises() {
           disciplines: item.disciplines,
           contraindications: item.contraindications,
           cue: item.cue,
-          isActive: true,
+          isActive,
           isCustomized: false,
         },
       });
