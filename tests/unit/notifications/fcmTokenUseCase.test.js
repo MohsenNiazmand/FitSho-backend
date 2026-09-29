@@ -61,7 +61,7 @@ describe('FirebaseFcmSender', () => {
       tokens: ['token-1'],
       title: 'title',
       body: 'body',
-      data: { type: 'meal_reminder' },
+      data: { type: 'general' },
     });
 
     expect(result.successCount).toBe(1);

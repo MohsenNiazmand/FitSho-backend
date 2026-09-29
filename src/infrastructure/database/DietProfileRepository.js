@@ -65,8 +65,4 @@ export class DietProfileRepository extends IDietProfileRepository {
       },
     });
   }
-
-  async listAllWithMealSlots() {
-    return prisma.dietProfile.findMany();
-  }
 }

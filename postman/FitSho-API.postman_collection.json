@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b2c3d4e5-f6a7-8901-bcde-f12345678901",
     "name": "FitSho API",
-    "description": "Complete FitSho backend API collection.\n\n## Quick start\n1. Import `FitSho-Local.postman_environment.json`.\n2. Run **Health → GET /health** to confirm the server is up.\n3. Run **Auth → Request OTP** then **Verify OTP** — tokens are saved automatically.\n4. Run **Profile → GET /api/v1/auth/me** to load `dietProfileOptions` (genders, goals, activity levels, dietary preferences).\n5. **My Diet** folder: diet profile → generate weekly AI plan → meal slots → FCM token → supplements → meal logs.\n\n## Dev OTP\nIn non-production (`NODE_ENV=development`), OTP is always `123456`.\n\n## My Diet flow\n1. **GET /api/v1/diet-profile/options** — load form options\n2. **PUT /api/v1/diet-profile** — save body metrics & goals (returns BMI, daily calorie target, `shouldRegeneratePlan`)\n3. **POST /api/v1/diet-plans/generate** — AI weekly plan (requires profile)\n4. **PUT /api/v1/diet-profile/meal-slots** — reminder times (Asia/Tehran)\n5. **POST /api/v1/notifications/tokens** — register FCM device token\n6. **POST /api/v1/meal-logs** — mark meal eaten\n7. **GET /api/v1/supplements** — list supplements/medications",
+    "description": "Complete FitSho backend API collection.\n\n## Quick start\n1. Import `FitSho-Local.postman_environment.json`.\n2. Run **Health → GET /health** to confirm the server is up.\n3. Run **Auth → Request OTP** then **Verify OTP** — tokens are saved automatically.\n4. Run **Profile → GET /api/v1/auth/me** to load `dietProfileOptions` (genders, goals, activity levels, dietary preferences).\n5. **My Diet** folder: diet profile → generate weekly AI plan → meal slots → FCM token → supplements → meal logs.\n\n## Dev OTP\nIn non-production (`NODE_ENV=development`), OTP is always `123456`.\n\n## My Diet flow\n1. **GET /api/v1/diet-profile/options** — load form options\n2. **PUT /api/v1/diet-profile** — save body metrics & goals (returns BMI, daily calorie target, `shouldRegeneratePlan`)\n3. **POST /api/v1/diet-plans/generate** — AI weekly plan (requires profile)\n4. **PUT /api/v1/diet-profile/meal-slots** — preferred times (Asia/Tehran)\n5. **POST /api/v1/notifications/tokens** — register FCM device token\n6. **POST /api/v1/meal-logs** — mark meal eaten\n7. **GET /api/v1/supplements** — list supplements/medications",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -350,7 +350,7 @@
     },
     {
       "name": "My Diet",
-      "description": "Personalized weekly diet plans (رژیم من): profile, AI plan generation, meal reminders, supplements.\n\nRun **Auth** first. Recommended order: Options → PUT profile → Generate plan → Meal slots → FCM token.",
+      "description": "Personalized weekly diet plans (رژیم من): profile, AI plan generation, meal tracking, supplements.\n\nRun **Auth** first. Recommended order: Options → PUT profile → Generate plan → Meal slots → FCM token.",
       "item": [
         {
           "name": "Diet Profile",
@@ -449,7 +449,7 @@
                   "raw": "{\n  \"mealSlots\": {\n    \"breakfast\": { \"enabled\": true, \"time\": \"08:00\" },\n    \"morning_snack\": { \"enabled\": false, \"time\": \"11:00\" },\n    \"lunch\": { \"enabled\": true, \"time\": \"13:00\" },\n    \"afternoon_snack\": { \"enabled\": false, \"time\": \"16:00\" },\n    \"dinner\": { \"enabled\": true, \"time\": \"20:00\" }\n  }\n}"
                 },
                 "url": "{{baseUrl}}/api/v1/diet-profile/meal-slots",
-                "description": "Set reminder times for 5 fixed meal slots (HH:mm, server timezone Asia/Tehran). At least one slot must be enabled."
+                "description": "Set preferred times for 5 fixed meal slots (HH:mm, server timezone Asia/Tehran). At least one slot must be enabled."
               },
               "response": []
             }
@@ -746,7 +746,7 @@
                   "raw": "{\n  \"token\": \"{{fcmToken}}\",\n  \"deviceId\": \"{{deviceId}}\",\n  \"platform\": \"android\"\n}"
                 },
                 "url": "{{baseUrl}}/api/v1/notifications/tokens",
-                "description": "Register FCM device token for meal/supplement reminders. Server needs Firebase env vars configured."
+                "description": "Register FCM device token. Server needs Firebase env vars configured."
               },
               "response": []
             },
@@ -819,7 +819,7 @@
                   "raw": "{\n  \"name\": \"ویتامین D\",\n  \"dosageNote\": \"یک عدد بعد از صبحانه\",\n  \"times\": [\"08:00\", \"20:00\"],\n  \"linkedMealSlot\": \"breakfast\"\n}"
                 },
                 "url": "{{baseUrl}}/api/v1/supplements",
-                "description": "Add supplement or medication with reminder times (HH:mm)."
+                "description": "Add supplement or medication with scheduled times (HH:mm)."
               },
               "response": [],
               "event": [
@@ -865,7 +865,7 @@
                   "raw": "{\n  \"isActive\": false\n}"
                 },
                 "url": "{{baseUrl}}/api/v1/supplements/{{supplementId}}",
-                "description": "Update supplement fields or deactivate reminders."
+                "description": "Update supplement fields or deactivate."
               },
               "response": []
             },

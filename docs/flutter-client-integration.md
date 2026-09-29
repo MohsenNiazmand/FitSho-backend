@@ -128,7 +128,7 @@ The backend rejects Latin letters in free-text fields (`job`, `goalNotes`, `alle
 
 ## My Diet ("رژیم من") module
 
-The primary feature: personalized weekly diet plans, meal reminders, and supplements.
+The primary feature: personalized weekly diet plans, meal tracking, and supplements.
 
 ### Flow
 
@@ -284,18 +284,13 @@ Response:
 
 Unregister on logout / token refresh: `DELETE /api/v1/notifications/tokens/:token`.
 
-Notification payload `data.type`:
-
-- `meal_reminder` — fields: `slot`, `day`, `linkedSupplementIds` (comma-separated ids of supplements pinned to this slot, `""` if none — see below)
-- `supplement_reminder` — fields: `supplementId` (only fired for supplements with their own `times`)
-
-Tap notification → open My Diet tab and show that meal/supplement. Reminders are deduplicated server-side per minute, so the client does not need to guard against duplicate pushes.
+Push notifications are handled via Firebase Cloud Messaging for general alerts. Reminders for meals and supplements are managed locally on the device by the Flutter app.
 
 ### Supplements — `POST /api/v1/supplements`
 
 A supplement needs **either** its own `times` **or** a `linkedMealSlot` — at least one is required.
 
-Independent schedule (own reminder, unrelated to any meal):
+Independent schedule (specific times):
 
 ```json
 {
@@ -306,7 +301,7 @@ Independent schedule (own reminder, unrelated to any meal):
 }
 ```
 
-Pinned to a meal, no separate time — it's mentioned inside that meal's own notification (e.g. `"همراه با: کراتین (۵ گرم)"` appended to the lunch reminder body) instead of sending its own push:
+Linked to a meal slot:
 
 ```json
 {
@@ -318,7 +313,7 @@ Pinned to a meal, no separate time — it's mentioned inside that meal's own not
 }
 ```
 
-`times` may be `[]` or omitted when `linkedMealSlot` is set; `linkedMealSlot` must be one of the 5 meal slot keys when present. `PATCH /api/v1/supplements/:id` accepts a partial body of the same shape (e.g. `{ "isActive": false }` to pause reminders without deleting).
+`times` may be `[]` or omitted when `linkedMealSlot` is set; `linkedMealSlot` must be one of the 5 meal slot keys when present. `PATCH /api/v1/supplements/:id` accepts a partial body of the same shape (e.g. `{ "isActive": false }` to deactivate without deleting).
 
 ### Firebase setup (Flutter side)
 

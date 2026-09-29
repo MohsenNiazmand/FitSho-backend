@@ -116,11 +116,6 @@ model Otp {
   createdAt DateTime @default(now())
 }
 
-model ReminderLog {
-  dedupeKey String   @id
-  sentAt    DateTime @default(now())
-}
-
 model UsageQuota {
   mobile                      String    @id
   fullDietGenerationsCount    Int       @default(0)

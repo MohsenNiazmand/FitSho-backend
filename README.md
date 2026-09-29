@@ -1,6 +1,6 @@
 # FitSho Backend
 
-FitSho is a REST API backend for a personal nutrition & health app. Users authenticate with a mobile OTP, build a `DietProfile` (BMI/TDEE-driven), generate an AI-powered weekly `DietPlan`, log meals for compliance stats, track `Supplement`s, and receive push-notification reminders via a cron scheduler.
+FitSho is a REST API backend for a personal nutrition & health app. Users authenticate with a mobile OTP, build a `DietProfile` (BMI/TDEE-driven), generate AI-powered weekly diet and workout plans, log meals for compliance stats, and track supplements.
 
 The project follows **Clean Architecture** with **TDD** (Test-Driven Development).
 
@@ -16,7 +16,7 @@ The project follows **Clean Architecture** with **TDD** (Test-Driven Development
 - [API Reference](#api-reference)
 - [Authentication Flow](#authentication-flow)
 - [AI Diet Plan Generation](#ai-diet-plan-generation)
-- [Notification Scheduler](#notification-scheduler)
+- [Push Notifications](#push-notifications)
 - [API Versioning & App Update Gate](#api-versioning--app-update-gate)
 - [Environment Variables](#environment-variables)
 - [Setup](#setup)
@@ -38,7 +38,6 @@ The project follows **Clean Architecture** with **TDD** (Test-Driven Development
 | Authentication | JWT (`jsonwebtoken`) + bcryptjs |
 | AI | OpenAI-compatible chat-completions API (default: DeepSeek) |
 | Push Notifications | Firebase Admin (FCM) |
-| Scheduler | `node-cron` |
 | HTTP Client | Axios |
 | Security | Helmet, CORS, compression |
 | Testing | Jest 30 + Supertest |
@@ -70,7 +69,7 @@ The codebase is organized into four layers with strict dependency direction: **i
                            │
 ┌──────────────────────────▼──────────────────────────────────┐
 │  infrastructure                                             │
-│  Prisma repositories, Redis OTP, AI clients, cron scheduler │
+│  Prisma repositories, Redis OTP, AI clients, FCM            │
 └─────────────────────────────────────────────────────────────┘
 ```
 
@@ -80,7 +79,7 @@ The codebase is organized into four layers with strict dependency direction: **i
 |-------|------|----------------|
 | **Domain** | `src/domain/` | Shared error types and enterprise rules |
 | **Application** | `src/application/` | Business logic: use cases, services, repository/generator ports |
-| **Infrastructure** | `src/infrastructure/` | External adapters: Prisma, Redis, JWT, AI HTTP client, FCM, cron |
+| **Infrastructure** | `src/infrastructure/` | External adapters: Prisma, Redis, JWT, AI HTTP client, FCM |
 | **Interfaces** | `src/interfaces/http/` | HTTP entry point: routes, controllers, middlewares |
 
 ### Key Design Patterns
@@ -126,7 +125,7 @@ fitsho-backend/
 │   │   ├── mealLog/                          # Log meals, compliance stats
 │   │   ├── supplement/
 │   │   │   └── SupplementService.js
-│   │   └── notifications/                    # FCM token registration, reminder scheduling
+│   │   └── notifications/                    # FCM token registration
 │   ├── infrastructure/
 │   │   ├── ai/
 │   │   │   ├── aiConfig.js                   # Reads AI_* env vars
@@ -147,7 +146,6 @@ fitsho-backend/
 │   │   │   ├── MealLogRepository.js
 │   │   │   └── SupplementRepository.js
 │   │   ├── notifications/                    # Firebase Admin (FCM) client
-│   │   ├── scheduler/                        # node-cron reminder jobs
 │   │   └── redis/
 │   │       ├── client.js
 │   │       └── OtpRepository.js              # OTP + deviceId storage
@@ -206,7 +204,7 @@ Relations: `sessions`, `dietProfile` (1:1), `dietPlans`, `mealLogs`, `fcmTokens`
 | `doesExercise`, `exerciseType`, `exerciseDaysPerWeek` | — | Optional exercise profile |
 | `dietaryPreferences` | String[] | e.g. `vegan`, `keto` |
 | `allergiesNotes` | String? | Free-text allergies/restrictions |
-| `mealSlots` | JSON | Per-slot enabled flag + reminder time |
+| `mealSlots` | JSON | Per-slot enabled flag + preferred meal time |
 | `bmi`, `dailyCalorieTarget` | — | Computed and cached |
 
 ### DietPlan
@@ -229,8 +227,8 @@ Relations: `sessions`, `dietProfile` (1:1), `dietPlans`, `mealLogs`, `fcmTokens`
 |-------|------|-------|
 | `userId` | UUID | FK → User |
 | `name`, `dosageNote` | — | Persian text, guarded against Latin letters |
-| `times` | JSON | Own reminder times; `[]` when relying solely on `linkedMealSlot` |
-| `linkedMealSlot` | String? | Tie-in to a meal slot; when set and `times` is empty, the reminder rides on that meal's notification instead of its own schedule |
+| `times` | JSON | Consumption times (HH:mm) |
+| `linkedMealSlot` | String? | Associated meal slot |
 | `isActive` | Boolean | Soft on/off toggle |
 
 ### FcmToken
@@ -238,7 +236,7 @@ Relations: `sessions`, `dietProfile` (1:1), `dietPlans`, `mealLogs`, `fcmTokens`
 |-------|------|-------|
 | `userId` | UUID | FK → User |
 | `token` | String | Unique device push token |
-| `deviceId`, `platform` | — | Metadata for the cron notifier |
+| `deviceId`, `platform` | — | Device metadata |
 
 ### Session
 Single-session policy: on each successful OTP verification, all existing sessions for that user are deleted before creating a new one.
@@ -256,7 +254,7 @@ Single-session policy: on each successful OTP verification, all existing session
 
 ### 3. DietProfile — BMI / TDEE
 - `PUT /api/v1/diet-profile` computes and stores `bmi` and `dailyCalorieTarget` from age/height/weight/gender/activity/goal.
-- `PUT /api/v1/diet-profile/meal-slots` toggles which meal slots are active and their reminder times.
+- `PUT /api/v1/diet-profile/meal-slots` toggles which meal slots are active and their preferred meal times.
 
 ### 4. DietPlan — AI Weekly Generation
 - `POST /api/v1/diet-plans/generate` builds a Persian prompt strictly from the user's `DietProfile` (goal, BMI, activity, dietary preferences, allergies) and calls the AI provider for a 7-day plan.
@@ -266,11 +264,10 @@ Single-session policy: on each successful OTP verification, all existing session
 - Log a consumed meal, fetch today's logs, the last logged meal, and aggregate compliance stats against the active plan.
 
 ### 6. Supplements
-- CRUD for supplement reminders. Each supplement needs **either** its own `times` (independent schedule) **or** a `linkedMealSlot` (piggybacks on that meal's reminder, no separate time) — at least one is required.
+- CRUD for supplements. Each supplement specifies either its own times or is linked to a meal slot — at least one is required.
 
-### 7. Notifications (Cron Scheduler)
-- Register/unregister FCM device tokens.
-- A `node-cron` job (`src/infrastructure/scheduler/`) walks active meal slots and supplement times and pushes reminders via Firebase Admin. A supplement with a `linkedMealSlot` and no `times` is not scheduled on its own — it's appended to that meal's reminder body/`data.linkedSupplementIds` instead.
+### 7. Notifications (FCM)
+- Register/unregister FCM device tokens for push notifications (`/api/v1/notifications/tokens`).
 
 ---
 
@@ -391,9 +388,9 @@ The prompt builder is intentionally scoped to **biological goals only** (weight 
 
 ---
 
-## Notification Scheduler
+## Push Notifications
 
-`src/infrastructure/scheduler/` runs a `node-cron` job that periodically checks each user's active meal slots and supplement reminder times, then pushes a notification through Firebase Admin (FCM) to their registered device tokens (`src/infrastructure/notifications/`). Firebase Admin credentials are required for this to function — see [Environment Variables](#environment-variables).
+`src/infrastructure/notifications/` provides Firebase Admin (FCM) integration for managing device tokens (`/api/v1/notifications/tokens`). Reminders are managed locally by the client application. Firebase Admin credentials can be configured via environment variables — see [Environment Variables](#environment-variables).
 
 ---
 

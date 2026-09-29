@@ -17,6 +17,15 @@ export class WorkoutPlanAiClient {
       throw new ExternalServiceError('AI API key is not configured');
     }
 
+    if (process.env.NODE_ENV === 'development') {
+      console.log('\n================ AI PROMPT LOG (DEV) ================');
+      console.log('--- SYSTEM PROMPT ---');
+      console.log(system);
+      console.log('\n--- USER PROMPT ---');
+      console.log(user);
+      console.log('=====================================================\n');
+    }
+
     try {
       const response = await this.httpClient.post(
         '/chat/completions',
