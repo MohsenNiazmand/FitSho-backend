@@ -322,6 +322,11 @@ export const LEVELS = [
     label: 'پیشرفته',
     description: 'بیش از ۲ سال سابقه',
   },
+  {
+    id: 'elite',
+    label: 'حرفه‌ای',
+    description: 'ورزشکار حرفه‌ای و باسابقه',
+  },
 ];
 
 export const MIN_SESSION_MINUTES = 10;
@@ -339,7 +344,7 @@ export const EQUIPMENT = [
   { id: 'barbell', label: 'هالتر' },
   { id: 'kettlebell', label: 'کتل‌بل' },
   { id: 'resistance_band', label: 'کش مقاومت / کش کششی' },
-  { id: 'pullup_bar', label: 'میله بارفیکس' },
+  { id: 'pull_up_bar', label: 'میله بارفیکس' },
   { id: 'bench', label: 'نیمکت ورزشی' },
   { id: 'machine', label: 'دستگاه بدنسازی' },
   { id: 'cable', label: 'دستگاه سیم‌کش' },

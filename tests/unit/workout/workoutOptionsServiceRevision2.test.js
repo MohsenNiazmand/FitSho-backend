@@ -71,7 +71,7 @@ describe('WorkoutOptionsService — Revision 2 contract', () => {
     test('each level should have both label and description', () => {
       const { levels } = service.getOptions();
 
-      expect(levels.length).toBe(3);
+      expect(levels.length).toBe(4);
       levels.forEach((lvl) => {
         expect(lvl).toHaveProperty('id');
         expect(typeof lvl.label).toBe('string');
@@ -81,13 +81,14 @@ describe('WorkoutOptionsService — Revision 2 contract', () => {
       });
     });
 
-    test('level labels should be short names only (مبتدی / متوسط / پیشرفته)', () => {
+    test('level labels should be short names only (مبتدی / متوسط / پیشرفته / حرفه‌ای)', () => {
       const { levels } = service.getOptions();
       const labelMap = Object.fromEntries(levels.map((l) => [l.id, l.label]));
 
       expect(labelMap.beginner).toBe('مبتدی');
       expect(labelMap.intermediate).toBe('متوسط');
       expect(labelMap.advanced).toBe('پیشرفته');
+      expect(labelMap.elite).toBe('حرفه‌ای');
     });
 
     test('level descriptions should contain experience-duration context', () => {
