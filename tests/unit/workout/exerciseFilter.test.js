@@ -268,5 +268,23 @@ describe('exerciseFilter - Comprehensive Acceptance & Unit Tests', () => {
       // With OR logic, dumbbell user can do romanian_deadlift!
       expect(keys).toContain('romanian_deadlift');
     });
+
+    test('Advanced bodybuilding user receives beginner/intermediate baseline exercises and non-empty cooldowns', async () => {
+      const result = await filterCatalog({
+        disciplines: ['bodybuilding'],
+        level: 'advanced',
+        location: 'gym',
+        equipment: [],
+      });
+
+      const cooldowns = result.filter((e) => COOLDOWN_CATEGORIES.has(e.category));
+      expect(cooldowns.length).toBeGreaterThanOrEqual(10);
+
+      const keys = result.map((e) => e.id);
+      // dumbbell_fly has levels: ['beginner', 'intermediate']
+      // Advanced user must be able to perform it
+      expect(keys).toContain('dumbbell_fly');
+    });
   });
 });
+

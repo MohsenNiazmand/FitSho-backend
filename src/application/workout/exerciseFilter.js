@@ -19,6 +19,13 @@ export const INJURY_ALIASES = {
   neck_disc:     ['neck'],
 };
 
+export const LEVEL_HIERARCHY = {
+  beginner: 1,
+  intermediate: 2,
+  advanced: 3,
+  elite: 4,
+};
+
 export const ALWAYS_AVAILABLE_EQUIPMENT = new Set(['none', 'bodyweight']);
 export const WARMUP_CATEGORIES = new Set(['mobility']);
 export const COOLDOWN_CATEGORIES = new Set(['flexibility']);
@@ -47,6 +54,8 @@ export async function filterCatalog({
     ),
   ];
 
+  const userLevelRank = LEVEL_HIERARCHY[level] ?? 1;
+
   // 1. Fetch all active exercises from DB
   const allExercises = await prisma.exercise.findMany({
     where: { isActive: true },
@@ -54,20 +63,28 @@ export async function filterCatalog({
 
   // 2. Filter using business rules
   const allowed = allExercises.filter((exercise) => {
-    // 1. Discipline check: mobility is universal warmup; otherwise discipline must match
+    // 1. Discipline check: mobility is universal warmup, flexibility is universal cooldown;
+    // otherwise discipline must match userDisciplines.
     const isUniversalWarmup = WARMUP_CATEGORIES.has(exercise.category);
+    const isUniversalCooldown = COOLDOWN_CATEGORIES.has(exercise.category);
 
     if (
       !isUniversalWarmup &&
+      !isUniversalCooldown &&
       userDisciplines.length > 0 &&
       !exercise.disciplines.some((d) => userDisciplines.includes(d))
     ) {
       return false;
     }
 
-    // 2. Level check
-    if (exercise.levels && exercise.levels.length > 0 && !exercise.levels.includes(level)) {
-      return false;
+    // 2. Level check (hierarchical: exercise minimum required level must not exceed user's level rank)
+    if (exercise.levels && exercise.levels.length > 0) {
+      const minExerciseLevel = Math.min(
+        ...exercise.levels.map((l) => LEVEL_HIERARCHY[l] ?? 1)
+      );
+      if (minExerciseLevel > userLevelRank) {
+        return false;
+      }
     }
 
     // 3. Location check
