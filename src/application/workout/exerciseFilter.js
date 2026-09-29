@@ -30,6 +30,7 @@ export async function filterCatalog({
   equipment = [],
   injuryAreas = [],
   injuries = [],
+  sample = false,
 } = {}) {
   const userDisciplines = Array.isArray(disciplines) ? disciplines : [];
   const userEquipment = Array.isArray(equipment) ? equipment : [];
@@ -111,18 +112,15 @@ export async function filterCatalog({
     throw new EmptyExercisePoolError();
   }
 
-  // Shuffle each bucket
-  const shuffledWarmups = shuffleArray(warmups);
-  const shuffledCooldowns = shuffleArray(cooldowns);
-  const shuffledMains = shuffleArray(mains);
-
-  // Take a generous but limited subset to give AI enough choices without blowing up token limit
-  const sampledWarmups = shuffledWarmups.slice(0, 15);
-  const sampledCooldowns = shuffledCooldowns.slice(0, 15);
-  const sampledMains = shuffledMains.slice(0, 50);
-
-  // Return the combined subset mapped to the format AI prompt builder expects
-  const finalSample = [...sampledWarmups, ...sampledMains, ...sampledCooldowns];
+  // Shuffling & sampling: when sample=true (e.g. for small AI prompts), sample from buckets;
+  // otherwise return all allowed exercises deterministically.
+  const finalSample = sample
+    ? [
+        ...shuffleArray(warmups).slice(0, 15),
+        ...shuffleArray(mains).slice(0, 50),
+        ...shuffleArray(cooldowns).slice(0, 15),
+      ]
+    : [...warmups, ...mains, ...cooldowns];
 
   return finalSample.map((e) => ({
     id: e.key,
