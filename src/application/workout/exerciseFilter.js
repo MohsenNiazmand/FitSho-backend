@@ -1,4 +1,5 @@
 import prisma from '../../infrastructure/database/prisma.js';
+import { EmptyExercisePoolError } from '../../domain/errors/AppError.js';
 
 /**
  * Shuffles an array in place using Fisher-Yates algorithm.
@@ -11,6 +12,16 @@ function shuffleArray(array) {
   }
   return arr;
 }
+
+export const INJURY_ALIASES = {
+  low_back_disc: ['lower_back'],
+  low_back_pain: ['lower_back'],
+  neck_disc:     ['neck'],
+};
+
+export const ALWAYS_AVAILABLE_EQUIPMENT = new Set(['none', 'bodyweight']);
+export const WARMUP_CATEGORIES = new Set(['mobility']);
+export const COOLDOWN_CATEGORIES = new Set(['flexibility']);
 
 export async function filterCatalog({
   disciplines = [],
@@ -29,6 +40,12 @@ export async function filterCatalog({
         ? injuries
         : [];
 
+  const expandedInjuries = [
+    ...new Set(
+      activeInjuryAreas.flatMap((i) => [i, ...(INJURY_ALIASES[i] ?? [])])
+    ),
+  ];
+
   // 1. Fetch all active exercises from DB
   const allExercises = await prisma.exercise.findMany({
     where: { isActive: true },
@@ -36,15 +53,11 @@ export async function filterCatalog({
 
   // 2. Filter using business rules
   const allowed = allExercises.filter((exercise) => {
-    // 1. Discipline check
-    const isUniversalCategory =
-      exercise.category === 'warmup' ||
-      exercise.category === 'stretch' ||
-      exercise.category === 'mobility' ||
-      exercise.category === 'corrective';
+    // 1. Discipline check: mobility is universal warmup; otherwise discipline must match
+    const isUniversalWarmup = WARMUP_CATEGORIES.has(exercise.category);
 
     if (
-      !isUniversalCategory &&
+      !isUniversalWarmup &&
       userDisciplines.length > 0 &&
       !exercise.disciplines.some((d) => userDisciplines.includes(d))
     ) {
@@ -61,11 +74,16 @@ export async function filterCatalog({
       return false;
     }
 
-    // 4. Equipment check
+    // 4. Equipment check (OR logic for alternatives)
     if (location === 'home') {
-      const requiredEquipment = (exercise.equipment || []).filter((eq) => eq !== 'none');
-      const hasAllRequired = requiredEquipment.every((eq) => userEquipment.includes(eq));
-      if (!hasAllRequired) {
+      const requiredEquipment = (exercise.equipment || []).filter(
+        (eq) => !ALWAYS_AVAILABLE_EQUIPMENT.has(eq)
+      );
+      const isEquipmentSatisfied =
+        requiredEquipment.length === 0 ||
+        requiredEquipment.some((eq) => userEquipment.includes(eq));
+
+      if (!isEquipmentSatisfied) {
         return false;
       }
     }
@@ -73,7 +91,7 @@ export async function filterCatalog({
     // 5. Injuries / Contraindications check
     if (
       exercise.contraindications &&
-      exercise.contraindications.some((inj) => activeInjuryAreas.includes(inj))
+      exercise.contraindications.some((inj) => expandedInjuries.includes(inj))
     ) {
       return false;
     }
@@ -81,11 +99,17 @@ export async function filterCatalog({
     return true;
   });
 
-  // 3. Sub-sampling (Randomized Pooling) to keep AI prompt small and varied
-  // We'll bucket exercises by category
-  const warmups = allowed.filter(e => e.category === 'warmup' || e.category === 'mobility');
-  const cooldowns = allowed.filter(e => e.category === 'stretch' || e.category === 'corrective');
-  const mains = allowed.filter(e => e.category !== 'warmup' && e.category !== 'stretch' && e.category !== 'mobility' && e.category !== 'corrective');
+  // 3. Role-based bucketing
+  const warmups = allowed.filter((e) => WARMUP_CATEGORIES.has(e.category));
+  const cooldowns = allowed.filter((e) => COOLDOWN_CATEGORIES.has(e.category));
+  const mains = allowed.filter(
+    (e) => !WARMUP_CATEGORIES.has(e.category) && !COOLDOWN_CATEGORIES.has(e.category)
+  );
+
+  // Safety guard: ensure exercise pool is not empty
+  if (allowed.length === 0 || mains.length === 0) {
+    throw new EmptyExercisePoolError();
+  }
 
   // Shuffle each bucket
   const shuffledWarmups = shuffleArray(warmups);
@@ -100,14 +124,13 @@ export async function filterCatalog({
   // Return the combined subset mapped to the format AI prompt builder expects
   const finalSample = [...sampledWarmups, ...sampledMains, ...sampledCooldowns];
 
-  // We map the DB 'key' to 'id' for compatibility with existing code
-  return finalSample.map(e => ({
+  return finalSample.map((e) => ({
     id: e.key,
     name: e.name,
     category: e.category,
     pattern: e.pattern,
     primaryMuscle: e.primaryMuscle,
     gifUrl: e.gifUrl,
-    videoUrl: e.videoUrl
+    videoUrl: e.videoUrl,
   }));
 }

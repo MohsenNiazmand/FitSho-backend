@@ -80,3 +80,9 @@ export class NoAlternativeExerciseError extends AppError {
     super(message, 422, 'NO_ALTERNATIVE_EXERCISE');
   }
 }
+
+export class EmptyExercisePoolError extends AppError {
+  constructor(message = 'تعداد حرکات مجاز بر اساس محدودیت‌های انتخابی برای تولید برنامه کافی نیست.') {
+    super(message, 422, 'EMPTY_EXERCISE_POOL');
+  }
+}
