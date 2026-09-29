@@ -1,5 +1,80 @@
 import defaultPrisma from '../../infrastructure/database/prisma.js';
 import { NotFoundError } from '../../domain/errors/AppError.js';
+import { getTehranDateParts } from '../shared/tehranTime.js';
+
+const MAX_FULL_GENERATIONS = 3;
+const FULL_GENERATION_WINDOW_DAYS = 7;
+const MAX_SWAPS = 5;
+
+export function calculateDietQuotas(dietProfile) {
+  if (!dietProfile) {
+    return {
+      used: 0,
+      max: MAX_FULL_GENERATIONS,
+      remaining: MAX_FULL_GENERATIONS,
+      swapsUsed: 0,
+      swapsMax: MAX_SWAPS,
+      swapsRemaining: MAX_SWAPS,
+      lastGeneratedAt: null,
+      lastSwappedAt: null,
+    };
+  }
+
+  const now = new Date();
+  const lastGen = dietProfile.lastFullDietGenerationAt ? new Date(dietProfile.lastFullDietGenerationAt) : null;
+  const isGenExpired = !lastGen || (now - lastGen) >= FULL_GENERATION_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+  const genCount = isGenExpired ? 0 : (dietProfile.fullDietGenerationsCount || 0);
+
+  const lastSwap = dietProfile.lastMealSwapAt ? new Date(dietProfile.lastMealSwapAt) : null;
+  const isSwapExpired = !lastSwap || getTehranDateParts(now).dateKey !== getTehranDateParts(lastSwap).dateKey;
+  const swapCount = isSwapExpired ? 0 : (dietProfile.dailyMealSwapsCount || 0);
+
+  return {
+    used: genCount,
+    max: MAX_FULL_GENERATIONS,
+    remaining: Math.max(0, MAX_FULL_GENERATIONS - genCount),
+    swapsUsed: swapCount,
+    swapsMax: MAX_SWAPS,
+    swapsRemaining: Math.max(0, MAX_SWAPS - swapCount),
+    lastGeneratedAt: dietProfile.lastFullDietGenerationAt,
+    lastSwappedAt: dietProfile.lastMealSwapAt,
+  };
+}
+
+export function calculateWorkoutQuotas(workoutProfile) {
+  if (!workoutProfile) {
+    return {
+      used: 0,
+      max: MAX_FULL_GENERATIONS,
+      remaining: MAX_FULL_GENERATIONS,
+      swapsUsed: 0,
+      swapsMax: MAX_SWAPS,
+      swapsRemaining: MAX_SWAPS,
+      lastGeneratedAt: null,
+      lastSwappedAt: null,
+    };
+  }
+
+  const now = new Date();
+  const lastGen = workoutProfile.lastFullWorkoutGenerationAt ? new Date(workoutProfile.lastFullWorkoutGenerationAt) : null;
+  const isGenExpired = !lastGen || (now - lastGen) >= FULL_GENERATION_WINDOW_DAYS * 24 * 60 * 60 * 1000;
+  const genCount = isGenExpired ? 0 : (workoutProfile.fullWorkoutGenerationsCount || 0);
+
+  const lastSwap = workoutProfile.lastExerciseSwapAt ? new Date(workoutProfile.lastExerciseSwapAt) : null;
+  const isSwapExpired = !lastSwap || getTehranDateParts(now).dateKey !== getTehranDateParts(lastSwap).dateKey;
+  const swapCount = isSwapExpired ? 0 : (workoutProfile.dailyExerciseSwapsCount || 0);
+
+  return {
+    used: genCount,
+    max: MAX_FULL_GENERATIONS,
+    remaining: Math.max(0, MAX_FULL_GENERATIONS - genCount),
+    swapsUsed: swapCount,
+    swapsMax: MAX_SWAPS,
+    swapsRemaining: Math.max(0, MAX_SWAPS - swapCount),
+    lastGeneratedAt: workoutProfile.lastFullWorkoutGenerationAt,
+    lastSwappedAt: workoutProfile.lastExerciseSwapAt,
+  };
+}
 
 export class AdminUserService {
   constructor(prisma = defaultPrisma) {
@@ -20,7 +95,7 @@ export class AdminUserService {
       ];
     }
 
-    const [total, users] = await Promise.all([
+    const [total, rawUsers] = await Promise.all([
       this.prisma.user.count({ where }),
       this.prisma.user.findMany({
         where,
@@ -34,6 +109,22 @@ export class AdminUserService {
           role: true,
           createdAt: true,
           updatedAt: true,
+          dietProfile: {
+            select: {
+              fullDietGenerationsCount: true,
+              lastFullDietGenerationAt: true,
+              dailyMealSwapsCount: true,
+              lastMealSwapAt: true,
+            },
+          },
+          workoutProfile: {
+            select: {
+              fullWorkoutGenerationsCount: true,
+              lastFullWorkoutGenerationAt: true,
+              dailyExerciseSwapsCount: true,
+              lastExerciseSwapAt: true,
+            },
+          },
           _count: {
             select: {
               workoutPlans: true,
@@ -43,6 +134,17 @@ export class AdminUserService {
         },
       }),
     ]);
+
+    const users = rawUsers.map((u) => {
+      const { dietProfile, workoutProfile, ...rest } = u;
+      return {
+        ...rest,
+        quotas: {
+          diet: calculateDietQuotas(dietProfile),
+          workout: calculateWorkoutQuotas(workoutProfile),
+        },
+      };
+    });
 
     const totalPages = Math.ceil(total / limitNum) || 1;
 
@@ -87,6 +189,10 @@ export class AdminUserService {
     }
 
     const { password, ...safeUser } = user;
+    safeUser.quotas = {
+      diet: calculateDietQuotas(safeUser.dietProfile),
+      workout: calculateWorkoutQuotas(safeUser.workoutProfile),
+    };
 
     return {
       success: true,
@@ -94,4 +200,80 @@ export class AdminUserService {
       data: safeUser,
     };
   }
+
+  async resetUserQuotas(userId, { target = 'all' } = {}) {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, mobile: true },
+    });
+
+    if (!user) {
+      throw new NotFoundError('User not found');
+    }
+
+    const resetDiet = target === 'all' || target === 'diet';
+    const resetWorkout = target === 'all' || target === 'workout';
+
+    const updates = [];
+
+    if (resetDiet) {
+      updates.push(
+        this.prisma.dietProfile.updateMany({
+          where: { userId },
+          data: {
+            fullDietGenerationsCount: 0,
+            dailyMealSwapsCount: 0,
+            lastFullDietGenerationAt: null,
+            lastMealSwapAt: null,
+          },
+        })
+      );
+      if (user.mobile) {
+        updates.push(
+          this.prisma.usageQuota.updateMany({
+            where: { mobile: user.mobile },
+            data: {
+              fullDietGenerationsCount: 0,
+              dailyMealSwapsCount: 0,
+              lastFullDietGenerationAt: null,
+              lastMealSwapAt: null,
+            },
+          })
+        );
+      }
+    }
+
+    if (resetWorkout) {
+      updates.push(
+        this.prisma.workoutProfile.updateMany({
+          where: { userId },
+          data: {
+            fullWorkoutGenerationsCount: 0,
+            dailyExerciseSwapsCount: 0,
+            lastFullWorkoutGenerationAt: null,
+            lastExerciseSwapAt: null,
+          },
+        })
+      );
+      if (user.mobile) {
+        updates.push(
+          this.prisma.usageQuota.updateMany({
+            where: { mobile: user.mobile },
+            data: {
+              fullWorkoutGenerationsCount: 0,
+              dailyExerciseSwapsCount: 0,
+              lastFullWorkoutGenerationAt: null,
+              lastExerciseSwapAt: null,
+            },
+          })
+        );
+      }
+    }
+
+    await Promise.all(updates);
+
+    // Return the fresh user details with recalculated quotas
+    return this.getUserById(userId);
+  }
 }
+
