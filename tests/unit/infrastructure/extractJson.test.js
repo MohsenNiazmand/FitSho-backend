@@ -46,6 +46,14 @@ describe('extractAndParseJSON', () => {
     expect(parsed.days[0].meals.breakfast.calories).toBe(300);
   });
 
+  it('repairs unescaped newlines inside string literals', () => {
+    const raw = '{"_reasoning": "خط اول محاسبه\nخط دوم محاسبه", "calories": 2500}';
+    const parsed = extractAndParseJSON(raw);
+    expect(parsed.calories).toBe(2500);
+    expect(parsed._reasoning).toContain('خط اول');
+    expect(parsed._reasoning).toContain('خط دوم');
+  });
+
   it('throws an error if no JSON object is found', () => {
     expect(() => extractAndParseJSON('No json here at all')).toThrow('No JSON object found in AI response');
     expect(() => extractAndParseJSON('')).toThrow('No JSON object found in AI response');
