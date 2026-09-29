@@ -32,26 +32,48 @@ export const initialMetadata = [
   { type: 'movement_pattern', key: 'carry', labelFa: 'حمل بار (Carry)', labelEn: 'Carry', order: 7 },
   { type: 'movement_pattern', key: 'rotation', labelFa: 'چرخشی (Rotation)', labelEn: 'Rotation', order: 8 },
 
-  // 4. workout_type
-  { type: 'workout_type', key: 'strength_training', labelFa: 'تمرین قدرتی', labelEn: 'Strength Training', order: 1 },
-  { type: 'workout_type', key: 'HIIT', labelFa: 'اینتروال شدید (HIIT)', labelEn: 'HIIT', order: 2 },
-  { type: 'workout_type', key: 'circuit', labelFa: 'تمرین دایره‌ای', labelEn: 'Circuit', order: 3 },
-  { type: 'workout_type', key: 'endurance', labelFa: 'استقامتی', labelEn: 'Endurance', order: 4 },
-  { type: 'workout_type', key: 'yoga', labelFa: 'یوگا', labelEn: 'Yoga', order: 5 },
-  { type: 'workout_type', key: 'pilates', labelFa: 'پیلاتس', labelEn: 'Pilates', order: 6 },
-  { type: 'workout_type', key: 'crossfit', labelFa: 'کراس‌فیت', labelEn: 'CrossFit', order: 7 },
+  // 4. discipline (Canonical 5 Disciplines)
+  { type: 'discipline', key: 'bodybuilding', labelFa: 'بدنسازی', labelEn: 'Bodybuilding', order: 1, icon: 'dumbbell' },
+  { type: 'discipline', key: 'fitness', labelFa: 'فیتنس و تناسب اندام', labelEn: 'Fitness', order: 2, icon: 'fitness' },
+  { type: 'discipline', key: 'corrective', labelFa: 'حرکات اصلاحی', labelEn: 'Corrective Exercise', order: 3, icon: 'corrective' },
+  { type: 'discipline', key: 'cardio', labelFa: 'کاردیو و سلامت قلب', labelEn: 'Cardio', order: 4, icon: 'heart_pulse' },
+  { type: 'discipline', key: 'flexibility', labelFa: 'انعطاف‌پذیری و تحرک‌پذیری', labelEn: 'Flexibility & Mobility', order: 5, icon: 'stretch' },
 
-  // 5. equipment
-  { type: 'equipment', key: 'bodyweight', labelFa: 'وزن بدن', labelEn: 'Bodyweight', order: 1 },
-  { type: 'equipment', key: 'dumbbell', labelFa: 'دمبل', labelEn: 'Dumbbell', order: 2 },
-  { type: 'equipment', key: 'barbell', labelFa: 'هالتر', labelEn: 'Barbell', order: 3 },
-  { type: 'equipment', key: 'cable', labelFa: 'سیم‌کش', labelEn: 'Cable', order: 4 },
-  { type: 'equipment', key: 'resistance_band', labelFa: 'کش تمرینی', labelEn: 'Resistance Band', order: 5 },
-  { type: 'equipment', key: 'machine', labelFa: 'دستگاه بدنسازی', labelEn: 'Machine', order: 6 },
-  { type: 'equipment', key: 'kettlebell', labelFa: 'کتل‌بل', labelEn: 'Kettlebell', order: 7 },
-  { type: 'equipment', key: 'pull_up_bar', labelFa: 'میله بارفیکس', labelEn: 'Pull-up Bar', order: 8 },
+  // 5. workout_type (Synchronized with disciplines + backward compatibility)
+  { type: 'workout_type', key: 'bodybuilding', labelFa: 'بدنسازی', labelEn: 'Bodybuilding', order: 1 },
+  { type: 'workout_type', key: 'fitness', labelFa: 'فیتنس', labelEn: 'Fitness', order: 2 },
+  { type: 'workout_type', key: 'corrective', labelFa: 'حرکات اصلاحی', labelEn: 'Corrective', order: 3 },
+  { type: 'workout_type', key: 'cardio', labelFa: 'کاردیو', labelEn: 'Cardio', order: 4 },
+  { type: 'workout_type', key: 'flexibility', labelFa: 'انعطاف‌پذیری', labelEn: 'Flexibility', order: 5 },
+  { type: 'workout_type', key: 'strength_training', labelFa: 'تمرین قدرتی', labelEn: 'Strength Training', order: 6 },
+  { type: 'workout_type', key: 'HIIT', labelFa: 'اینتروال شدید (HIIT)', labelEn: 'HIIT', order: 7 },
+  { type: 'workout_type', key: 'circuit', labelFa: 'تمرین دایره‌ای', labelEn: 'Circuit', order: 8 },
+  { type: 'workout_type', key: 'endurance', labelFa: 'استقامتی', labelEn: 'Endurance', order: 9 },
+  { type: 'workout_type', key: 'yoga', labelFa: 'یوگا', labelEn: 'Yoga', order: 10 },
+  { type: 'workout_type', key: 'pilates', labelFa: 'پیلاتس', labelEn: 'Pilates', order: 11 },
+  { type: 'workout_type', key: 'crossfit', labelFa: 'کراس‌فیت', labelEn: 'CrossFit', order: 12 },
 
-  // 6. injury_type
+  // 6. location (Locations for workout generation and admin panel)
+  { type: 'location', key: 'gym', labelFa: 'باشگاه ورزشی', labelEn: 'Gym', order: 1, icon: 'gym' },
+  { type: 'location', key: 'home', labelFa: 'خانه', labelEn: 'Home', order: 2, icon: 'home' },
+
+  // 7. equipment
+  { type: 'equipment', key: 'none', labelFa: 'وزن بدن (بدون ابزار)', labelEn: 'Bodyweight (None)', order: 1, icon: 'bodyweight' },
+  { type: 'equipment', key: 'bodyweight', labelFa: 'وزن بدن', labelEn: 'Bodyweight', order: 2, icon: 'bodyweight' },
+  { type: 'equipment', key: 'dumbbell', labelFa: 'دمبل', labelEn: 'Dumbbell', order: 3, icon: 'dumbbell' },
+  { type: 'equipment', key: 'barbell', labelFa: 'هالتر', labelEn: 'Barbell', order: 4, icon: 'barbell' },
+  { type: 'equipment', key: 'cable', labelFa: 'سیم‌کش', labelEn: 'Cable', order: 5, icon: 'cable' },
+  { type: 'equipment', key: 'resistance_band', labelFa: 'کش تمرینی / کش مقاومت', labelEn: 'Resistance Band', order: 6, icon: 'band' },
+  { type: 'equipment', key: 'machine', labelFa: 'دستگاه بدنسازی', labelEn: 'Machine', order: 7, icon: 'machine' },
+  { type: 'equipment', key: 'kettlebell', labelFa: 'کتل‌بل', labelEn: 'Kettlebell', order: 8, icon: 'kettlebell' },
+  { type: 'equipment', key: 'pull_up_bar', labelFa: 'میله بارفیکس', labelEn: 'Pull-up Bar', order: 9, icon: 'pullup' },
+  { type: 'equipment', key: 'bench', labelFa: 'نیمکت ورزشی', labelEn: 'Bench', order: 10, icon: 'bench' },
+  { type: 'equipment', key: 'mat', labelFa: 'مت ورزشی', labelEn: 'Exercise Mat', order: 11, icon: 'mat' },
+  { type: 'equipment', key: 'treadmill', labelFa: 'تردمیل', labelEn: 'Treadmill', order: 12, icon: 'treadmill' },
+  { type: 'equipment', key: 'stationary_bike', labelFa: 'دوچرخه ثابت', labelEn: 'Stationary Bike', order: 13, icon: 'bike' },
+  { type: 'equipment', key: 'jump_rope', labelFa: 'طناب زدن', labelEn: 'Jump Rope', order: 14, icon: 'rope' },
+
+  // 8. injury_type
   { type: 'injury_type', key: 'knee', labelFa: 'زانو', labelEn: 'Knee', order: 1 },
   { type: 'injury_type', key: 'shoulder', labelFa: 'شانه', labelEn: 'Shoulder', order: 2 },
   { type: 'injury_type', key: 'lower_back', labelFa: 'گودی کمر / کمر', labelEn: 'Lower Back', order: 3 },
@@ -62,15 +84,19 @@ export const initialMetadata = [
   { type: 'injury_type', key: 'hip', labelFa: 'لگن و ران', labelEn: 'Hip', order: 8 },
   { type: 'injury_type', key: 'elbow', labelFa: 'آرنج', labelEn: 'Elbow', order: 9 },
 
-  // 7. goal
-  { type: 'goal', key: 'weight_loss', labelFa: 'کاهش وزن و لاغری', labelEn: 'Weight Loss', order: 1 },
-  { type: 'goal', key: 'muscle_gain', labelFa: 'عضله‌سازی و افزایش حجم', labelEn: 'Muscle Gain', order: 2 },
-  { type: 'goal', key: 'endurance', labelFa: 'افزایش استقامت', labelEn: 'Endurance', order: 3 },
-  { type: 'goal', key: 'flexibility', labelFa: 'افزایش انعطاف‌پذیری', labelEn: 'Flexibility', order: 4 },
+  // 9. goal
+  { type: 'goal', key: 'muscle_gain', labelFa: 'عضله‌سازی و افزایش حجم (هیپرتروفی)', labelEn: 'Muscle Gain', order: 1 },
+  { type: 'goal', key: 'fat_loss', labelFa: 'کاهش چربی و وزن', labelEn: 'Fat Loss', order: 2 },
+  { type: 'goal', key: 'weight_loss', labelFa: 'کاهش وزن و لاغری', labelEn: 'Weight Loss', order: 3 },
+  { type: 'goal', key: 'strength', labelFa: 'افزایش حداکثر قدرت عضلانی', labelEn: 'Strength', order: 4 },
   { type: 'goal', key: 'general_fitness', labelFa: 'تناسب اندام و سلامت عمومی', labelEn: 'General Fitness', order: 5 },
-  { type: 'goal', key: 'rehabilitation', labelFa: 'توانبخشی و اصلاح آسیب', labelEn: 'Rehabilitation', order: 6 },
+  { type: 'goal', key: 'endurance', labelFa: 'افزایش استقامت قلبی-عروقی', labelEn: 'Endurance', order: 6 },
+  { type: 'goal', key: 'flexibility', labelFa: 'افزایش انعطاف‌پذیری و تحرک‌پذیری', labelEn: 'Flexibility', order: 7 },
+  { type: 'goal', key: 'pain_relief', labelFa: 'کاهش درد و بازتوانی عضلانی', labelEn: 'Pain Relief', order: 8 },
+  { type: 'goal', key: 'posture_correction', labelFa: 'اصلاح پاسچر و ساختار قامتی', labelEn: 'Posture Correction', order: 9 },
+  { type: 'goal', key: 'rehabilitation', labelFa: 'توانبخشی و اصلاح آسیب', labelEn: 'Rehabilitation', order: 10 },
 
-  // 8. difficulty_level
+  // 10. difficulty_level
   { type: 'difficulty_level', key: 'beginner', labelFa: 'مبتدی', labelEn: 'Beginner', order: 1 },
   { type: 'difficulty_level', key: 'intermediate', labelFa: 'متوسط', labelEn: 'Intermediate', order: 2 },
   { type: 'difficulty_level', key: 'advanced', labelFa: 'پیشرفته', labelEn: 'Advanced', order: 3 },
@@ -109,20 +135,30 @@ export async function seedMetadata() {
     count++;
   }
 
-  // Ensure version record exists
+  // Ensure version record exists and increment to notify clients
   const existingVersion = await prisma.appMetadataVersion.findFirst();
+  let currentVersion = 1;
   if (!existingVersion) {
-    await prisma.appMetadataVersion.create({
+    const created = await prisma.appMetadataVersion.create({
       data: {
         version: 1,
       },
     });
+    currentVersion = created.version;
     console.log('[Seed] Initialized AppMetadataVersion to 1');
   } else {
-    console.log(`[Seed] Current AppMetadataVersion: ${existingVersion.version}`);
+    const updated = await prisma.appMetadataVersion.update({
+      where: { id: existingVersion.id },
+      data: {
+        version: { increment: 1 },
+      },
+    });
+    currentVersion = updated.version;
+    console.log(`[Seed] Incremented AppMetadataVersion to: ${currentVersion}`);
   }
 
-  console.log(`[Seed] Seeded ${count} metadata items across 8 categories.`);
+  console.log(`[Seed] Seeded ${count} metadata items across categories. AppMetadataVersion is now ${currentVersion}.`);
+  return currentVersion;
 }
 
 async function main() {
