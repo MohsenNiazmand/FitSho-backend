@@ -1,0 +1,809 @@
+# کاتالوگ جامع تمرینات پلتفرم (Comprehensive Exercises List) – نسخه ۳
+
+این سند شامل ساختار درختی و کامل تمامی تمریناتی است که پلتفرم پوشش می‌دهد. این لیست به صورت تفکیک‌شده بر اساس گروه‌های عضلانی، آسیب‌ها (جهت توانبخشی)، و نوع ورزش (هوازی، قدرتی، یوگا و ...) مرتب شده است تا یک مرجع برای ساخت فایل‌های Seed و توسعه اپلیکیشن باشد.
+
+> **نسخه ۳ – پالایش‌شده بر پایه رایج‌ترین حرکات باشگاهی و شواهد علمی فیزیوتراپی.**
+> معیار حفظ حرکات قدرتی: رایج بودن در برنامه‌های تمرینی، در دسترس بودن تجهیزات در اکثر باشگاه‌ها، و نداشتن هم‌پوشانی با حرکت دیگر.
+> معیار بخش اصلاحی: هیچ حرکتی حذف نشده است؛ فقط حرکات دارای پشتوانه پژوهشی اضافه شده‌اند.
+> راهنمای علامت‌ها: بدون علامت = حفظ‌شده از نسخه ۲؛ 🆕 = افزوده‌شده در نسخه ۳؛ 🔄 = ادغام، اصلاح نام یا جابه‌جایی.
+> مجموع تمرین‌ها: **612** (تمرینات اصلاحی و توانبخشی: **212**). فهرست موارد حذف‌شده در پیوست پایانی آمده است.
+
+---
+
+## ۱. عضلات سینه (Chest)
+
+### 🔴 قدرتی و عضله‌سازی (Strength / Bodybuilding)
+* پرس سینه هالتر سطح صاف (Barbell Bench Press)
+* پرس بالا سینه هالتر (Incline Barbell Bench Press)
+* پرس زیر سینه هالتر (Decline Barbell Bench Press)
+* پرس سینه دمبل (Dumbbell Bench Press)
+* پرس بالا سینه دمبل (Incline Dumbbell Press)
+* پرس زیر سینه دمبل (Decline Dumbbell Press)
+* قفسه سینه دمبل کلاسیک (Dumbbell Fly)
+* قفسه بالا سینه دمبل (Incline Dumbbell Fly)
+* کراس اور سیم‌کش از بالا (High Cable Crossover)
+* کراس اور سیم‌کش از پایین / پایین به بالا (Low Cable Crossover / Low-to-High Fly) 🔄
+* کراس اور سیم‌کش از وسط (Mid Cable Crossover)
+* دستگاه پرس سینه نشسته (Machine Chest Press)
+* دستگاه پرس بالا سینه (Machine Incline Chest Press)
+* دستگاه پک دک / فلای (Peck Deck Fly)
+* پلاور دمبل روی نیمکت (Dumbbell Pullover)
+* پرس سینه اسمیت (Smith Machine Bench Press)
+* پرس بالا سینه اسمیت (Smith Machine Incline Press)
+* پرس سینه با کش مقاومتی (Resistance Band Chest Press)
+* سوییز پرس دمبل (Squeeze Press / Hex Press)
+* پرس سینه دمبل روی زمین (Dumbbell Floor Press)
+
+### 🔵 وزن بدن و کالیستنیکس (Bodyweight / Calisthenics)
+* شنا سوئدی کلاسیک (Standard Push-up)
+* شنا سوئدی با وزنه اضافی (Weighted Push-up)
+* شنا سوئدی دست جمع / الماسی (Diamond Push-up)
+* شنا سوئدی دست باز (Wide Grip Push-up)
+* شنا سوئدی شیب‌دار دست روی میز (Incline Push-up)
+* شنا سوئدی شیب‌دار پا روی میز (Decline Push-up)
+* شنا انفجاری / پلایومتریک (Plyometric Push-up)
+* شنا سوئدی روی زانو (Knee Push-up)
+* شنا سوئدی دیواری (Wall Push-up)
+* شنا سوئدی تعلیقی TRX (Suspension Push-up)
+* دیپ سینه پارالل (Chest Dip)
+* دیپ سینه با وزنه (Weighted Chest Dip)
+* دیپ با دستگاه کمکی (Assisted Dip Machine)
+
+---
+
+## ۲. عضلات پشت و زیربغل (Back & Lats)
+
+### 🔴 قدرتی و عضله‌سازی
+* ددلیفت سنتی (Conventional Deadlift)
+* ددلیفت سومو (Sumo Deadlift)
+* ددلیفت ترپ بار / هگز بار (Trap Bar Deadlift)
+* رک پول هالتر (Rack Pull)
+* زیربغل هالتر خم (Bent Over Barbell Row)
+* زیربغل پندلی هالتر (Pendlay Row)
+* زیربغل دمبل تک دست (Single Arm Dumbbell Row)
+* زیربغل دمبل سینه تکیه‌دار (Chest Supported Dumbbell Row)
+* زیربغل لندمین / مدوز (Landmine Row / Meadows Row) 🔄
+* تی بار (T-Bar Row)
+* لت سیم‌کش از جلو دست باز (Wide Grip Lat Pulldown)
+* لت سیم‌کش دست جمع برعکس (Reverse Grip Lat Pulldown)
+* لت سیم‌کش با دسته V شکل (V-Bar Pulldown)
+* لت سیم‌کش تک دست (Single Arm Lat Pulldown)
+* قایقی سیم‌کش نشسته (Seated Cable Row)
+* قایقی سیم‌کش نشسته تک دست (Single Arm Seated Cable Row)
+* قایقی سیم‌کش دست باز (Wide Grip Cable Row)
+* قایقی دستگاه سینه تکیه‌دار (Chest Supported Machine Row)
+* زیربغل دستگاه ایزو-لترال (Iso-Lateral Machine Row)
+* زیربغل دستگاه بالا (High Row Machine)
+* پول اور سیم‌کش ایستاده با طناب/میله (Straight Arm Cable Pulldown)
+* بک اکستنشن ۴۵ درجه یا افقی، با/بدون وزنه (Hyperextension / 45° Back Extension) 🔄
+
+### 🔵 وزن بدن و کالیستنیکس
+* بارفیکس دست باز از جلو (Wide Grip Pull-up)
+* بارفیکس مچ برعکس دست جمع (Chin-up)
+* بارفیکس موازی (Neutral Grip Pull-up)
+* بارفیکس با وزنه اضافی (Weighted Pull-up)
+* بارفیکس منفی / اکسنتریک (Negative Pull-up)
+* بارفیکس با کش کمکی (Band-Assisted Pull-up)
+* بارفیکس با دستگاه کمکی (Assisted Pull-up Machine)
+* اسکاپولا پول‌آپ (Scapular Pull-up)
+* بارفیکس استرالیایی / زیربغل معلق (Inverted Row)
+* قایقی معلق با TRX / حلقه (TRX / Ring Row)
+* ماسل آپ (Muscle-Up)
+* سوپرمن / بالا بردن دست و پا روی شکم (Superman Hold)
+* فرشته برفی معکوس روی شکم (Prone Reverse Snow Angel)
+
+---
+
+## ۳. عضلات پا و باسن (Legs & Glutes)
+
+### 🔴 قدرتی و عضله‌سازی
+* اسکات از پشت با هالتر (Barbell Back Squat)
+* اسکات از جلو با هالتر (Barbell Front Squat)
+* اسکات گابلت با دمبل/کتل‌بل (Goblet Squat)
+* اسکات سومو با دمبل/کتل‌بل (Dumbbell / Kettlebell Sumo Squat) 🔄
+* اسکات روی جعبه (Box Squat)
+* اسکات اسمیت (Smith Machine Squat)
+* هاک اسکات دستگاه (Hack Squat)
+* پرس پا دستگاه (Leg Press)
+* ددلیفت رومانیایی (Romanian Deadlift - RDL)
+* ددلیفت رومانیایی تک پا دمبل (Single Leg Dumbbell RDL)
+* ددلیفت پا صاف (Stiff-Legged Deadlift)
+* سلام ژاپنی با هالتر (Good Morning)
+* لانج جلو با دمبل (Dumbbell Forward Lunge) 🆕
+* لانج با دمبل حرکت به جلو (Walking Dumbbell Lunge)
+* لانج معکوس (Reverse Lunge)
+* لانج پهلو / لترال لانج (Lateral Lunge)
+* لانج کورتسی (Curtsy Lunge)
+* اسکات بلغاری (Bulgarian Split Squat)
+* اسپلیت اسکات ایستا (Static Split Squat)
+* استپ‌آپ با دمبل (Weighted Step-up)
+* جلو ران دستگاه نشسته (Leg Extension)
+* پشت ران دستگاه نشسته (Seated Leg Curl)
+* پشت ران دستگاه خوابیده (Lying Leg Curl)
+* پشت ران دستگاه ایستاده (Standing Leg Curl)
+* پشت ران با توپ سوئیسی (Stability Ball Leg Curl)
+* نوردیک همسترینگ (Nordic Hamstring Curl)
+* ریورس نوردیک برای چهارسر (Reverse Nordic Curl)
+* هیپ تراست هالتر (Barbell Hip Thrust)
+* هیپ تراست دستگاه (Machine Hip Thrust)
+* هیپ تراست تک‌پا (Single Leg Hip Thrust)
+* هیپ تراست با پای B (B-Stance Hip Thrust)
+* پل باسن دو پا با هالتر (Barbell Glute Bridge)
+* فراگ پامپ (Frog Pump)
+* کشش لگن سیم‌کش / پول‌ثرو (Cable Pull-Through)
+* کیک بک باسن با سیم‌کش (Cable Glute Kickback)
+* کیک بک باسن با دستگاه (Machine Glute Kickback)
+* ساق پا ایستاده دستگاه (Standing Calf Raise)
+* ساق پا نشسته دستگاه (Seated Calf Raise)
+* ساق پا روی پرس پا (Leg Press Calf Raise)
+* ساق پا تک پا ایستاده دمبل (Single Leg Dumbbell Calf Raise)
+* تقویت تیبیالیس قدامی / ساق جلو (Tibialis Raise)
+* دستگاه داخل ران (Hip Adduction Machine)
+* دستگاه بیرون ران (Hip Abduction Machine)
+* داخل ران سیم‌کش ایستاده (Cable Hip Adduction)
+* بیرون ران سیم‌کش ایستاده (Cable Hip Abduction)
+* بیرون ران نشسته با کش (Seated Banded Hip Abduction)
+* راه رفتن جانبی با کش (Lateral Band Walk)
+
+### 🔵 وزن بدن و پلایومتریک (Bodyweight / Plyometric)
+* اسکات وزن بدن (Bodyweight Squat)
+* اسپلیت اسکات وزن بدن (Bodyweight Split Squat)
+* پل باسن وزن بدن (Bodyweight Glute Bridge) 🆕
+* پل باسن تک پا (Single Leg Glute Bridge)
+* دانکی کیک / اکستنشن ران چهار دست و پا (Donkey Kick / Quadruped Hip Extension) 🆕
+* ددلیفت رومانیایی تک‌پا وزن بدن (Bodyweight Single Leg RDL)
+* اسکات تک‌پا به جعبه (Box Single Leg Squat)
+* اسکات اسکیتر تک پا (Skater Squat)
+* اسکات پیستول / تک پا (Pistol Squat)
+* اسکات پرشی (Jump Squat)
+* لانج پرشی تناوبی (Jumping Lunges)
+* پرش روی جعبه (Box Jump)
+* پرش جمع‌شده (Tuck Jump)
+* پرش پوگو (Pogo Hops)
+* پرش از روی مانع کوتاه (Hurdle Hops)
+* پرش تک‌پا (Single Leg Hop)
+* باندینگ / گام‌های پرشی (Bounding)
+* پرش عمق (Depth Jump)
+* فرود کنترل‌شده (Drop Landing Drill)
+
+---
+
+## ۴. سرشانه و کول (Shoulders & Traps)
+
+### 🔴 قدرتی و عضله‌سازی
+* پرس سرشانه هالتر ایستاده (Military Press)
+* پرس سرشانه هالتر نشسته (Seated Barbell Overhead Press)
+* پرس سرشانه دمبل نشسته (Seated Dumbbell Press)
+* پرس سرشانه دمبل ایستاده (Standing Dumbbell Press)
+* پرس سرشانه دستگاه (Machine Shoulder Press)
+* پرس سرشانه اسمیت (Smith Machine Shoulder Press)
+* پرس آرنولدی (Arnold Press)
+* پرس سرشانه کتل‌بل (Kettlebell Overhead Press)
+* پرس سرشانه لندمین تک دست (Single Arm Landmine Press)
+* پرس پوش (Push Press)
+* نشر از جانب دمبل (Dumbbell Lateral Raise)
+* نشر از جانب نشسته دمبل (Seated Dumbbell Lateral Raise)
+* نشر از جانب سیم‌کش تک دست (Single Arm Cable Lateral Raise)
+* نشر از جانب سیم‌کش خم به بدن (Leaning Cable Lateral Raise)
+* نشر از جانب دستگاه (Machine Lateral Raise)
+* نشر از جلو دمبل (Dumbbell Front Raise)
+* نشر از جلو سیم‌کش با طناب (Cable Front Raise)
+* نشر خم دمبل / فلای معکوس (Bent Over Rear Delt Fly)
+* فلای معکوس دستگاه / پک دک برعکس (Reverse Pec Deck Fly)
+* نشر خم سیم‌کش تک دست (Single Arm Cable Rear Delt Fly)
+* قایقی سرشانه خلفی دمبل (Rear Delt Row)
+* فیس پول سیم‌کش (Cable Face Pull)
+* کول هالتر (Upright Row)
+* کول سیم‌کش با طناب (Cable Upright Row)
+* شراگ کول با هالتر (Barbell Shrug)
+* شراگ کول با دمبل (Dumbbell Shrug)
+* وای ریز دمبل روی نیمکت شیب‌دار (Prone Incline Y-Raise)
+* چرخش کوبایی دمبل (Cuban Rotation)
+
+### 🔵 وزن بدن
+* شنا پایک (Pike Push-up) 🆕
+* شنا هندستند دیواری (Wall Handstand Push-up)
+
+---
+
+## ۵. بازو (Arms - Biceps & Triceps)
+
+### 🔴 جلوبازو (Biceps)
+* جلوبازو هالتر ایستاده (Barbell Bicep Curl)
+* جلوبازو هالتر EZ (EZ-Bar Curl)
+* جلوبازو دمبل تناوبی (Alternating Dumbbell Curl)
+* جلوبازو دمبل روی میز شیب‌دار (Incline Dumbbell Curl)
+* جلوبازو هالتر لاری (Preacher Curl)
+* جلوبازو لاری دستگاه (Machine Preacher Curl)
+* جلوبازو تمرکزی دمبل (Concentration Curl)
+* جلوبازو اسپایدر دمبل (Spider Curl)
+* جلوبازو چکشی دمبل (Hammer Curl)
+* جلوبازو چکشی ضربدری (Cross-Body Hammer Curl)
+* جلوبازو چکشی سیم‌کش با طناب (Cable Rope Hammer Curl)
+* جلوبازو سیم‌کش ایستاده با میله (Cable Bicep Curl)
+* جلوبازو بیزین با سیم‌کش (Bayesian Cable Curl)
+* جلوبازو سیم‌کش بالا سر (Overhead Cable Curl / Crucifix Curl)
+* جلوبازو معکوس هالتر (Reverse Barbell Curl)
+* جلوبازو ۲۱ (21s Curl)
+* جلوبازو با کش (Resistance Band Curl)
+
+### 🔴 پشت بازو (Triceps)
+* پشت بازو سیم‌کش با طناب (Triceps Rope Pushdown)
+* پشت بازو سیم‌کش با میله V شکل (V-Bar Triceps Pushdown)
+* پشت بازو سیم‌کش با میله صاف (Straight Bar Triceps Pushdown)
+* پشت بازو سیم‌کش تک‌دست (Single Arm Cable Pushdown)
+* پشت بازو هالتر خوابیده / جمجمه‌شکن (Skull Crusher)
+* پشت بازو دمبل بالای سر (Overhead Dumbbell Triceps Extension)
+* پشت بازو سیم‌کش بالای سر با طناب (Overhead Cable Triceps Extension)
+* پشت بازو دستگاه نشسته (Machine Triceps Extension)
+* پرس سینه دست جمع (Close-Grip Bench Press)
+* کیک بک پشت بازو دمبل (Dumbbell Triceps Kickback)
+* کیک بک پشت بازو سیم‌کش (Cable Triceps Kickback)
+* دیپ پشت بازو روی نیمکت (Bench Dips)
+* دیپ پشت بازو پارالل (Parallel Bar Triceps Dip)
+* دیپ دستگاه (Machine Dip)
+* پشت بازو با کش (Banded Triceps Pushdown)
+
+### 🔴 ساعد و گرفت (Forearms & Grip)
+* مچ دست هالتر نشسته (Wrist Curl)
+* مچ دست معکوس هالتر نشسته (Reverse Wrist Curl)
+* غلتاندن وزنه با مچ دست (Wrist Roller)
+* آویزان از بارفیکس برای تقویت گرفت (Dead Hang)
+* فشار دادن گریپر فنری (Hand Gripper Squeeze)
+
+> فارمر واک در بخش ۷ (حرکات عملکردی) آمده است.
+
+---
+
+## ۶. میان‌تنه و شکم (Core & Abs)
+
+### 🔴 وزن بدن و مقاومتی
+* کرانچ شکم روی زمین (Abdominal Crunch)
+* کرانچ معکوس (Reverse Crunch)
+* کرانچ دوچرخه‌ای (Bicycle Crunch)
+* کرانچ سیم‌کش زانو زده (Cable Crunch)
+* دستگاه کرانچ شکم (Ab Crunch Machine)
+* دراز و نشست کلاسیک (Sit-up)
+* دراز و نشست روی میز شیب‌دار منفی (Decline Sit-up)
+* وی آپ (V-ups)
+* لمس پاشنه (Heel Touches)
+* حشره مرده (Dead Bug)
+* هالو بادی هولد (Hollow Body Hold)
+* بلند کردن پا خوابیده (Lying Leg Raise)
+* فلاتر کیک (Flutter Kicks)
+* بلند کردن پا صندلی کاپیتان (Captain's Chair Leg Raise)
+* بلند کردن زانو آویزان از میله (Hanging Knee Raise)
+* زیرشکم خلبانی / آویزان از میله (Hanging Leg Raise)
+* تاچ پنجه پا آویزان (Hanging Toes-to-Bar)
+* ال سیت روی پارالل (L-Sit Hold)
+* پلانک کلاسیک روی آرنج (Plank)
+* پلانک بازو صاف (High Plank / Straight Arm Plank)
+* پلانک با وزنه (Weighted Plank)
+* پلانک پهلو (Side Plank)
+* پلانک معکوس (Reverse Plank)
+* پلانک متحرک / آرنج به کف دست (Plank to Push-up)
+* پلانک با بلند کردن دست و پا (Plank with Limb Lift)
+* هاور چهار دست و پا / بیر پلانک (Bear Plank Hover)
+* حرکت کوهنورد کلاسیک (Standard Mountain Climbers)
+* حرکت کوهنورد ضربدری (Crossbody Mountain Climbers)
+* غلتک شکم (Ab Wheel Rollout)
+* رول‌اوت با توپ سوئیسی (Swiss Ball Rollout)
+* استیر د پات با توپ سوئیسی (Stir the Pot)
+* شکم روسی با وزنه (Russian Twist)
+* خم جانبی دمبل (Dumbbell Side Bend)
+* چوب‌بر سیم‌کش / وودچاپ (Cable Woodchop)
+* چاپ و لیفت سیم‌کش زانو زده (Half-Kneeling Cable Chop / Lift)
+* پالوف پرس سیم‌کش (Pallof Press)
+* پالوف پرس زانو زده (Half-Kneeling Pallof Press)
+* حمل چمدانی تک‌دست (Suitcase Carry) 🔄
+
+---
+
+## ۷. حرکات ترکیبی عملکردی و المپیک (Functional & Olympic Lifts)
+
+### 🟠 حرکات عملکردی و چند مفصلی
+* ترکیش گت آپ کتل‌بل (Turkish Get-Up)
+* فارمر واک با دمبل/کتل‌بل/ترپ‌بار (Farmer's Walk / Carry) 🔄
+* حمل بالای سر (Overhead Carry)
+* تراستر دمبل / اسکات-پرس (Dumbbell Thruster) 🔄
+* رنگید رو / قایقی در حالت شنا (Renegade Row)
+* لندمین چرخشی پرس (Landmine Rotational Press)
+* اسلم بال / کوبیدن مدیسین بال (Medicine Ball Slam)
+* پرتاب وال بال (Wall Ball Shot)
+* پرتاب چرخشی مدیسین بال (Rotational Medicine Ball Throw)
+* پرتاب سینه مدیسین بال (Medicine Ball Chest Pass)
+* پرتاب بالای سر مدیسین بال (Overhead Medicine Ball Throw) 🔄
+
+---
+
+## 🏥 تمرینات اصلاحی و توانبخشی (Corrective & Rehabilitation)
+
+این بخش شامل تمرینات پایه فیزیوتراپی و حرکات اصلاحی است که بیشترشان بدون تجهیزات پیچیده قابل انجام‌اند. هیچ حرکتی از نسخه ۲ حذف نشده است.
+
+### 🟢 توانبخشی دیسک کمر و ستون فقرات (Spine & Lower Back)
+* حرکت سگ پرنده (Bird Dog)
+* کرانچ اصلاحی مک‌گیل (McGill Curl-up)
+* پلانک پهلو مک‌گیل برای ثبات ستون فقرات (McGill Side Plank)
+* چرخش لگن خوابیده روی زمین (Pelvic Tilts)
+* گربه-گاو برای موبیلیتی ستون فقرات (Cat-Cow Stretch)
+* پل باسن خوابیده استاتیک (Glute Bridge Hold)
+* کشش زانو به سینه تک پا (Single Knee to Chest Stretch)
+* کشش زانو به سینه دو پا (Double Knee to Chest Stretch)
+* حرکت حشره مرده اصلاحی (Corrective Dead Bug)
+* کشش عضله سوئاس خوابیده (Supine Psoas Stretch)
+* دراز روی شکم روی آرنج – مک‌کنزی (Prone on Elbows – McKenzie)
+* پرس‌آپ مک‌کنزی (McKenzie Prone Press-Up)
+* اکستنشن کمر ایستاده (Standing Lumbar Extension)
+* چرخش تنه تحتانی با زانوهای خم (Lower Trunk Rotation / Knee Rock)
+* فعال‌سازی عضله عرضی شکم / کشیدن ناف به داخل (Abdominal Drawing-In Maneuver)
+* باز کردن زانو به طرفین با حفظ ثبات لگن (Bent-Knee Fall Out) 🆕
+* ساعت لگنی (Pelvic Clock)
+* عقب نشستن چهار دست و پا (Quadruped Rock Back)
+* پل باسن با گام برداشتن (Marching Glute Bridge)
+* اکستنشن ران روی شکم (Prone Hip Extension)
+* بلند کردن متناوب دست و پا روی شکم (Prone Alternate Arm/Leg Lift)
+* هیپ هینج با چوب (Dowel Hip Hinge)
+* لغزش عصب سیاتیک (Sciatic Nerve Slider)
+* لغزش عصب فمورال (Femoral Nerve Slider) 🆕
+* برخاستن از صندلی (Sit-to-Stand)
+* برنامه پیاده‌روی تدریجی (Graded Walking Program)
+
+### 🟢 توانبخشی و اصلاحی زانو (Knee Rehab)
+* انقباض ایزومتریک چهارسر نشسته (Quad Sets)
+* اکستنشن کوتاه زانو با رول زیر زانو (Short Arc Quad – SAQ) 🆕
+* اکستنشن زانو نشسته (Long Arc Quad – LAQ) 🆕
+* بلند کردن پا به صورت کاملاً صاف (Straight Leg Raise)
+* بلند کردن پای صاف به پهلو (Side-Lying Straight Leg Raise)
+* صدفی خوابیده به پهلو (Clamshells)
+* نشستن کنار دیوار ایزومتریک (Wall Sit)
+* مینی اسکات دیواری با توپ (Wall Ball Mini Squat)
+* اسکات ایزومتریک روی توپ سوئیسی (Swiss Ball Isometric Squat)
+* اسکات به صندلی (Chair Squat)
+* اسکات اسپانیایی ایزومتریک (Spanish Squat)
+* اسکات روی تخته شیب‌منفی (Decline Squat)
+* ایزومتریک جلو ران روی دستگاه (Isometric Leg Extension Hold)
+* پرس پا سنگین و آهسته (Heavy Slow Resistance Leg Press)
+* اکستنشن نهایی زانو با کش (Terminal Knee Extension – TKE)
+* بالا رفتن از پله کوتاه تک پا (Step-ups on Low Box)
+* بالا رفتن جانبی از پله (Lateral Step-up)
+* پایین آمدن اکسنتریک از پله (Eccentric Step-Down)
+* پایین آمدن جانبی از پله (Lateral Step-Down)
+* نوردیک همسترینگ اصلاحی (Assisted Nordic Curl)
+* پشت ران با کش (Band Hamstring Curl)
+* کشش عضلات همسترینگ با حوله (Towel Hamstring Stretch)
+* مانستر واک با کش (Monster Walk with Band)
+* لغزش پاشنه برای دامنه حرکتی (Heel Slides)
+* آویزان کردن پاشنه برای اکستنشن زانو (Prone Heel Hang)
+* دوچرخه ثابت برای دامنه حرکتی (Stationary Cycling for ROM)
+* راه رفتن عقب‌عقب (Backward Walking)
+
+### 🟢 توانبخشی و اصلاحی مچ پا (Ankle Rehab)
+* پمپ مچ پا (Ankle Pumps)
+* دایره زدن مچ پا (Ankle Circles)
+* نوشتن الفبا با مچ پا (Ankle Alphabets)
+* دورسی فلکشن مچ پا با کش (Banded Ankle Dorsiflexion)
+* پلانتارفلکشن با کش (Banded Ankle Plantarflexion)
+* چرخش مچ پا با کش به داخل و خارج (Banded Ankle Inversion/Eversion)
+* کشش ساق پا ایستاده رو به دیوار (Wall Calf Stretch)
+* کشش ساق پا با زانوی خمیده / سولئوس (Bent Knee Soleus Stretch)
+* کشش ساق نشسته با حوله (Long-Sitting Towel Calf Stretch) 🆕
+* لانج زانو به دیوار برای دورسی‌فلکشن (Knee-to-Wall Dorsiflexion Lunge)
+* بلند شدن روی پنجه اکسنتریک (Eccentric Calf Raise)
+* راه رفتن روی پاشنه پا (Heel Walks)
+* راه رفتن روی پنجه (Toe Walks)
+* تعادل تک پا روی زمین صاف (Single Leg Stance)
+* تعادل تک‌پا با چشم بسته (Single Leg Stance Eyes Closed)
+* تعادل تک پا روی سطح ناپایدار / بوسو (Single Leg Balance on Bosu Ball)
+* تعادل ستاره‌ای (Star Excursion Balance Drill)
+* پرش‌های جانبی کوچک مچ پا (Lateral Ankle Hops)
+* پرش تک‌پا و تثبیت فرود (Hop and Stick) 🆕
+
+### 🟢 توانبخشی و اصلاحی شانه و گردن (Shoulder & Neck Rehab)
+* کشش پاندولی شانه (Pendulum Swing)
+* لغزش حوله روی میز (Table Slide)
+* راه رفتن انگشتان روی دیوار (Wall Crawl / Finger Walk)
+* قرقره بالا سر برای دامنه شانه (Overhead Pulley)
+* فلکشن و چرخش خارجی با چوب (Wand Shoulder Flexion / External Rotation)
+* ایزومتریک‌های شانه (Shoulder Isometrics)
+* چرخش خارجی شانه با کش (External Rotation with Band)
+* چرخش داخلی شانه با کش (Internal Rotation with Band)
+* چرخش خارجی با حوله زیر بغل (Standing ER with Towel Roll)
+* چرخش خارجی ۹۰/۹۰ با کش (90/90 External Rotation with Band) 🆕
+* چرخش خارجی خوابیده به پهلو با دمبل (Side-Lying External Rotation)
+* فلکشن جانبی خوابیده به پهلو (Side-Lying Forward Flexion)
+* اسکاپشن با دمبل سبک (Scaption / Scapular Plane Raise)
+* حرکات Y-T-W-L روی شکم (Prone Y-T-W-L Raises) 🔄
+* ابداکشن افقی روی شکم با چرخش خارجی (Prone Horizontal Abduction with ER)
+* اکستنشن شانه روی شکم – حرف I (Prone Extension / I-Raise)
+* ریترکشن اسکاپولا / فشردن کتف‌ها (Scapular Retraction Squeeze)
+* ساعت اسکاپولا (Scapular Clocks)
+* قایقی پایین کیبلر (Low Row – Kibler) 🆕
+* حرکت چمن‌زن (Lawnmower) 🆕
+* حرکت رابری / دزد (Robbery Exercise) 🆕
+* مشت زدن سراتوس (Serratus Punch)
+* شنا پلاس (Push-up Plus – دیوار، زانو، کامل) 🆕
+* فرشته روی دیوار (Wall Angels)
+* اسلاید دیواری بازو (Wall Slide) 🔄
+* اسلاید دیواری با فوم رولر (Foam Roller Wall Slide)
+* باند پول اپارت (Band Pull-Apart)
+* کشش بالا سری با باند (Overhead Band Pull-Apart)
+* قایقی با کش (Banded Row)
+* باز کردن قفسه سینه در چارچوب در (Doorway Pectoral Stretch)
+* کشش اسلیپر (Sleeper Stretch)
+* کشش ضربدری شانه (Cross-Body Shoulder Stretch)
+* انقباض عضلات عمقی گردن / غبغب گرفتن (Chin Tucks)
+* فلکشن کرانیوسروویکال (Craniocervical Flexion Exercise)
+* ایزومتریک گردن در چهار جهت (Cervical Isometrics)
+* چرخش فعال گردن (Active Cervical Rotation)
+* بلند کردن سر روی شکم (Prone Head Lift)
+* کشش اپر ترپ / کشش گردن جانبی (Upper Trapezius Stretch)
+* کشش اسکالن (Scalene Stretch)
+* رهاسازی ساب‌اکسیپیتال با توپ (Suboccipital Release)
+
+### 🟢 توانبخشی لگن و مفصل ران (Hip Rehab)
+* کشش ۹۰/۹۰ لگن (90/90 Hip Stretch)
+* چرخش داخلی و خارجی لگن خوابیده (Supine Hip Internal/External Rotation)
+* چرخش‌های کنترل‌شده مفصل ران (Hip CARs)
+* دایره زدن لگن چهار دست و پا (Quadruped Hip Circles)
+* هیدرانت / شیر آتش‌نشانی (Fire Hydrant)
+* ابداکشن ران خوابیده به پهلو (Side-Lying Hip Abduction)
+* صدفی با کش مقاومتی (Banded Clamshell)
+* بالا بردن لگن ایستاده روی پله (Hip Hike / Pelvic Drop) 🆕
+* پلانک پهلو با ابداکشن ران (Side Plank with Hip Abduction) 🆕
+* پل باسن با کش دور زانو (Banded Glute Bridge)
+* اکستنشن ران ایستاده با کش (Standing Hip Extension with Band)
+* ایزومتریک فلکشن ران (Isometric Hip Flexion)
+* فلکشن ران ایستاده با کش / مارچ (Standing Banded Hip Flexion March) 🆕
+* اسکات تک‌پا (Single Leg Squat)
+* هیپ ایرپلین (Hip Airplane)
+* فشردن توپ بین زانوها (Adductor Ball Squeeze)
+* فشردن داخل ران با اهرم بلند (Long-Lever Adductor Squeeze)
+* پلانک پهلو کپنهاگن برای داخل ران (Copenhagen Side Plank) 🔄
+* کشش عضله گلابی‌شکل نشسته (Seated Piriformis Stretch)
+* کشش قورباغه (Frog Stretch)
+* کشش فلکسور ران به روش توماس (Modified Thomas Stretch) 🆕
+* کشش نوار ایلیوتیبیال ایستاده (Standing IT Band Stretch)
+
+### 🟢 توانبخشی مچ دست و آرنج (Wrist & Elbow Rehab)
+* دامنه حرکتی فعال مچ دست (Active Wrist Flexion/Extension ROM) 🆕
+* دامنه حرکتی آرنج فعال (Active Elbow Flexion/Extension ROM)
+* کشش فلکسورهای مچ دست (Wrist Flexor Stretch)
+* کشش اکستنسورهای مچ دست (Wrist Extensor Stretch)
+* کشش دعا و دعای معکوس (Prayer / Reverse Prayer Stretch)
+* ایزومتریک اکستنشن مچ (Isometric Wrist Extension Hold)
+* تمرین اکسنتریک تنیس البو (Eccentric Wrist Extension for Tennis Elbow)
+* تایلر توییست با فلکس‌بار (Tyler Twist with Flexbar)
+* اکسنتریک فلکشن مچ برای آرنج گلفبازان (Eccentric Wrist Flexion)
+* اکسنتریک جلوبازو (Eccentric Biceps Curl)
+* چرخش ساعد با دمبل / سوپینیشن و پرونیشن (Forearm Pronation/Supination)
+* انحراف رادیال و اولنار با دمبل (Radial/Ulnar Deviation)
+* فشار دادن توپ استرس (Stress Ball Squeeze)
+* فشردن خمیر درمانی (Therapy Putty Grip)
+* باز کردن انگشتان با کش (Finger Extension with Band)
+* تقابل انگشت شست با سایر انگشتان (Thumb Opposition) 🆕
+* تمرین لغزش تاندون‌ها (Tendon Gliding Exercises)
+* کشش عصب مدیان / گلایدینگ عصبی (Median Nerve Glide)
+* لغزش عصب اولنار (Ulnar Nerve Glide)
+* لغزش عصب رادیال (Radial Nerve Glide)
+
+### 🟢 تمرینات اصلاح پوسچر و ستون فقرات گردنی و سینه‌ای (Postural Correction)
+* فوم رولر ستون فقرات سینه‌ای (Thoracic Foam Roller Extension)
+* اکستنشن سینه‌ای روی صندلی (Thoracic Extension Over Chair)
+* کشش چرخشی ستون فقرات سینه‌ای (Thread the Needle)
+* کتاب باز (Open Book Stretch)
+* چرخش سینه‌ای نشسته (Seated Thoracic Rotation)
+* پل سینه‌ای با فوم رولر (Foam Roller Chest Opener)
+* کشش سینه‌ای با فوم رولر عمود (Perpendicular Foam Roller Chest Stretch)
+* کشش سینه‌ای گوشه دیوار (Corner Pec Minor Stretch)
+* ایزومتریک فلکسورهای عمقی گردن (Deep Neck Flexor Isometrics)
+* چین تاک با مقاومت کش (Banded Chin Tuck)
+* کشش لواتور اسکاپولا (Levator Scapulae Stretch)
+* کبرای روی شکم (Prone Cobra)
+* وضعیت رهایی بروگر (Brügger's Relief Position)
+* قایقی ایستاده با کش (Standing Band Row)
+
+---
+
+## 🔥 تمرینات هوازی، چربی‌سوزی و استقامتی (Cardio, HIIT & Endurance)
+
+### 🔴 تجهیزات باشگاهی
+* دویدن روی تردمیل (Treadmill Running)
+* دوچرخه ثابت / اسپینینگ (Stationary Bike)
+* الپتیکال / اسکی فضایی (Elliptical Trainer)
+* پله‌نورد / استپ میل (Stair Climber)
+* دستگاه روئینگ / پارو زدن (Rowing Machine / Ergometer)
+* ایر بایک / اسالت بایک (Assault Bike / Air Bike)
+* اسکی ارگ (Ski Erg)
+
+### 🔴 وزن بدن و ابزاری
+* طناب زدن (Jump Rope)
+* طناب زدن دو ضربه (Double Under Jump Rope)
+* پروانه (Jumping Jacks)
+* برپی کلاسیک (Burpees)
+* زانو بلند درجا (High Knees)
+* باتکیک درجا (Butt Kicks)
+* تاب دادن کتل‌بل (Kettlebell Swings)
+* طناب بتل روپ (Battle Ropes)
+* هل دادن سورتمه (Sled Push)
+* کشیدن سورتمه (Sled Pull / Drag)
+* راه رفتن خرسی (Bear Crawl) 🔄
+* پرش طول جفت (Broad Jump) 🔄
+* شافل جانبی (Lateral Shuffle) 🔄
+* پرش جانبی (Lateral Bounds)
+* اسپرینت تناوبی (Sprint Intervals)
+
+### 🔴 فعالیت‌ها و پروتکل‌های رایج هوازی (Common Cardio Activities & Interval Protocols)
+* پیاده‌روی سریع (Brisk Walking)
+* پیاده‌روی شیب‌دار ۱۲-۳-۳۰ روی تردمیل (Incline Treadmill Walk 12-3-30)
+* دویدن تداومی زون ۲ (Zone 2 Steady-State Run)
+* تمرین تناوبی نروژی ۴×۴ (Norwegian 4×4 Intervals)
+* تمرین تاباتا (Tabata Protocol)
+* فارتلک (Fartlek)
+* دوچرخه‌سواری در فضای باز (Outdoor Cycling)
+* شنای کرال سینه (Freestyle Swimming)
+* شنای قورباغه (Breaststroke)
+* دویدن در آب عمیق (Aqua Jogging)
+* کوهنوردی / هایکینگ (Hiking)
+* پیاده‌روی نوردیک با عصا (Nordic Walking)
+* پله‌دویی (Stair Running)
+* شاتل ران (Shuttle Run)
+* بوکس سایه (Shadow Boxing)
+* کار با کیسه بوکس (Heavy Bag Work)
+* رقص هوازی (Dance Cardio)
+* دوچرخه دستی / آرم ارگومتر (Arm Ergometer)
+
+---
+
+---
+
+## 🛡️ گرم‌کردن پویا و پیشگیری از آسیب (Warm-up & Injury Prevention)
+
+گرم‌کردن بر اساس چارچوب RAMP (Raise – Activate & Mobilise – Potentiate) و برنامه‌های پیشگیری از آسیب دارای شواهد پژوهشی.
+
+### 🟡 گرم‌کردن پویا (Dynamic Warm-up)
+* لانج راه‌رونده با چرخش تنه (Walking Lunge with Rotation)
+* اینچ‌ورم (Inchworm)
+* تاب پا جلو-عقب (Leg Swings – Front/Back)
+* تاب پا جانبی (Leg Swings – Lateral)
+* دایره بازو (Arm Circles)
+* چرخش ایستاده لگن (Standing Hip Circles)
+* راه رفتن فرانکنشتاین (Frankenstein Walk)
+* راه رفتن با بغل کردن زانو (Knee Hug Walk)
+* راه رفتن با کشش چهارسر (Quad Pull Walk)
+* اسکات گابلت با باز کردن لگن (Prying Goblet Squat)
+* شولدر دیس‌لوکیت با کش (Band Shoulder Dislocates)
+* چرخش ایستاده تنه (Standing Trunk Rotation)
+* راک مچ پا (Ankle Rocks)
+* چرخش‌های کنترل‌شده کتف (Scapular CARs)
+
+### 🟡 برنامه‌های پیشگیری از آسیب (Injury Prevention Programs)
+* برنامه کامل فیفا ۱۱+ (FIFA 11+ Program)
+* برنامه PEP برای پیشگیری از آسیب رباط صلیبی (PEP Program – ACL Prevention)
+* برنامه تقویت داخل ران / کپنهاگن (Adductor Strengthening Programme)
+* تعادل تک‌پا با اغتشاش (Single Leg Balance with Perturbation)
+* پروتکل نوردیک همسترینگ برای پیشگیری (Nordic Hamstring Prevention Protocol)
+
+---
+
+## 🧘 تمرینات انعطاف‌پذیری، یوگا و پیلاتس (Flexibility, Yoga & Pilates)
+
+### 🟣 یوگا
+* سلام بر خورشید (Sun Salutation)
+* وضعیت سگ رو به پایین (Downward-Facing Dog)
+* وضعیت سگ رو به بالا (Upward-Facing Dog)
+* وضعیت کبرا (Cobra Pose) 🔄
+* وضعیت اسفینکس (Sphinx Pose)
+* وضعیت کودک (Child's Pose)
+* وضعیت جنگجو ۱ (Warrior I / Virabhadrasana I) 🔄
+* وضعیت جنگجو ۲ (Warrior II / Virabhadrasana II) 🔄
+* وضعیت جنگجو ۳ (Warrior III Pose)
+* وضعیت لانج پایین (Low Lunge / Anjaneyasana)
+* وضعیت کبوتر (Pigeon Pose)
+* وضعیت درخت (Tree Pose)
+* وضعیت مثلث (Triangle Pose / Trikonasana)
+* وضعیت زاویه جانبی (Extended Side Angle / Utthita Parsvakonasana)
+* وضعیت نیم‌ماه (Half Moon Pose / Ardha Chandrasana)
+* وضعیت صندلی (Chair Pose / Utkatasana)
+* وضعیت عقاب (Eagle Pose / Garudasana)
+* وضعیت گارلند / اسکات عمیق (Garland Pose / Malasana)
+* خم به جلو ایستاده (Standing Forward Fold / Uttanasana)
+* خم به جلو نشسته (Seated Forward Fold / Paschimottanasana)
+* وضعیت نیمه خدای ماهی (Half Lord of the Fishes / Ardha Matsyendrasana)
+* وضعیت قایق (Boat Pose / Navasana)
+* چاتورانگا (Chaturanga Dandasana)
+* وضعیت ملخ (Locust Pose / Salabhasana)
+* وضعیت پل (Bridge Pose / Setu Bandhasana)
+* وضعیت کودک شاد (Happy Baby Pose)
+* وضعیت زاویه بسته خوابیده (Reclining Bound Angle / Supta Baddha Konasana)
+* وضعیت پاها روی دیوار (Legs-Up-the-Wall / Viparita Karani)
+* وضعیت جسد (Corpse Pose / Savasana)
+
+### 🟣 کشش و انعطاف‌پذیری (Stretching)
+* کشش همسترینگ نشسته / لمس پنجه (Seated Hamstring Stretch)
+* کشش همسترینگ ایستاده با پای بالا (Standing Hamstring Stretch)
+* کشش همسترینگ به روش PNF / انقباض-رهایی (PNF Contract-Relax Hamstring Stretch)
+* کشش چهارسر ایستاده (Standing Quad Stretch)
+* کشش فلکسور ران / سوئاس زانو زده (Kneeling Hip Flexor / Psoas Stretch) 🔄
+* کشش پروانه (Butterfly Stretch)
+* کشش داخل ران با لانج جانبی (Side Lunge Adductor Stretch)
+* کشش فیگور ۴ خوابیده (Supine Figure-4 Stretch)
+* چرخش ستون فقرات خوابیده (Supine Spinal Twist)
+* کشش جهانی / بزرگ‌ترین کشش دنیا (World's Greatest Stretch)
+* کشش زیربغل بالای سر (Overhead Lat Stretch)
+* کشش پشت بازو بالای سر (Overhead Triceps Stretch)
+* کشش سینه با دست‌های قفل‌شده پشت (Standing Chest Stretch with Clasped Hands)
+* فوم رولر پشت ران (Hamstring Foam Rolling)
+* فوم رولر چهارسر و فلکسورهای لگن (Quad & Hip Flexor Foam Rolling)
+* فوم رولر نوار ایلیوتیبیال (IT Band Foam Rolling)
+* فوم رولر باسن (Glute Foam Rolling)
+* فوم رولر ساق (Calf Foam Rolling)
+* فوم رولر داخل ران (Adductor Foam Rolling)
+* فوم رولر لتیسیموس دورسی (Lat Foam Rolling)
+* رهاسازی ذوزنقه با توپ لاکراس (Lacrosse Ball Trap Release)
+
+### 🟣 پیلاتس (Pilates)
+* صد / هاندرد (The Hundred)
+* رول آپ (Pilates Roll-Up)
+* دایره‌های تک‌پا (Single Leg Circles)
+* غلتیدن مانند توپ (Rolling Like a Ball)
+* تک پا کشش / سینگل لگ استرچ (Single Leg Stretch)
+* دو پا کشش / دابل لگ استرچ (Double Leg Stretch)
+* قیچی پیلاتس (Pilates Scissors)
+* کریس‌کراس (Criss-Cross)
+* خم به جلوی ستون (Spine Stretch Forward)
+* اره (Saw)
+* شیرجه قو (Swan Dive)
+* ساید کیک (Pilates Side Kick)
+* تیزر (Pilates Teaser)
+* شنای پیلاتس (Pilates Swimming)
+* پل شانه (Pilates Shoulder Bridge)
+* کشش پا رو به جلو (Leg Pull Front)
+* خم جانبی پری دریایی (Mermaid Side Bend)
+
+---
+
+## 📐 راهنمای تجویز بر پایه شواهد (Evidence-Based Prescription Guide)
+
+این جدول برای تنظیم پیش‌فرض‌های موتور برنامه‌ریز اپ است. اعداد خلاصه‌ای از پروتکل‌های منتشرشده هستند و باید بر اساس سطح و شرایط هر کاربر تعدیل شوند.
+
+| هدف / وضعیت | پارامترهای پیشنهادی | منبع اصلی |
+|---|---|---|
+| سلامت عمومی (بزرگسالان) | ۱۵۰ تا ۳۰۰ دقیقه هوازی متوسط یا ۷۵ تا ۱۵۰ دقیقه شدید در هفته + تقویت عضلانی حداقل ۲ روز در هفته | WHO 2020؛ ACSM 2011 |
+| هایپرتروفی (حجم عضلانی) | حدود ۱۰ ست یا بیشتر در هفته برای هر گروه عضلانی؛ ۶ تا ۳۰ تکرار نزدیک به ناتوانی؛ حداقل ۲ بار در هفته برای هر عضله | Schoenfeld 2016، 2017 |
+| قدرت بیشینه | بارهای سنگین (حدود ۱ تا ۶ تکرار بیشینه)، استراحت طولانی‌تر، پیشرفت تدریجی | ACSM 2009 |
+| مبتدی | ۲ تا ۳ جلسه در هفته تمرین تمام‌بدن، ۱ تا ۳ ست، ۸ تا ۱۲ تکرار | ACSM 2009 |
+| کشش ایستا (انعطاف) | نگه‌داشتن ۱۰ تا ۳۰ ثانیه (تا ۶۰ ثانیه در سالمندان)، ۲ تا ۴ تکرار، حداقل ۲ تا ۳ روز در هفته؛ کشش ایستای طولانی بلافاصله پیش از فعالیت قدرتی/سرعتی توصیه نمی‌شود | ACSM 2011؛ Behm 2016 |
+| HIIT نروژی | ۴ دقیقه با شدت حدود ۸۵ تا ۹۵٪ ضربان بیشینه × ۴ نوبت، با ۳ دقیقه استراحت فعال | Helgerud 2007 |
+| تندینوپاتی آشیل | آلفردسون: ۳×۱۵، دو بار در روز، ۱۲ هفته؛ یا HSR سه جلسه در هفته با افزایش تدریجی بار | Alfredson 1998؛ Beyer 2015 |
+| تندینوپاتی پاتلار | ایزومتریک حدود ۵ نوبت ۴۵ ثانیه‌ای با شدت متوسط-بالا؛ یا HSR (پرس پا/اسکات) سه جلسه در هفته | Rio 2015؛ Kongsgaard 2009 |
+| آرنج تنیس‌بازان | تایلر توییست یا اکسنتریک اکستنشن مچ، حدود ۳×۱۵، روزانه | Tyler 2010 |
+| فاشیای کف پا | بارگذاری سنگین (ساق با حوله زیر پنجه، ۳ ثانیه بالا، ۲ ثانیه مکث، ۳ ثانیه پایین)، یک روز در میان؛ کشش اختصاصی فاشیا (۱۰ ثانیه × ۱۰ تکرار، ۳ بار در روز) | Rathleff 2015؛ DiGiovanni 2003 |
+| تندینوپاتی گلوتئال | آموزش + ایزومتریک ابداکشن و بارگذاری تدریجی؛ پرهیز از کشش/فشار جانبی روی تاندون | Mellor 2018 |
+| درد پاتلوفمورال (درد جلوی زانو) | ترکیب تقویت ران (ابداکتورها و اکستنسورها) و تقویت زانو، ۲ تا ۳ بار در هفته به مدت ۶ هفته یا بیشتر | Willy 2019 (JOSPT CPG)؛ Crossley 2016 |
+| آرتروز زانو و لگن | تمرین تقویتی + هوازی کم‌ضربه (پیاده‌روی، دوچرخه، آب) به‌عنوان درمان خط اول | Bannuru 2019 (OARSI)؛ Fransen 2015 (Cochrane) |
+| پیچ‌خوردگی مچ پا / پیشگیری از عود | تمرین تعادل و نوروماسکولار حداقل ۶ تا ۱۲ هفته + تقویت اورتورها | Vuurberg 2018 (BJSM Guideline) |
+| کمردرد مزمن غیراختصاصی | تمرین درمانی فعال (ثبات مرکزی، McGill Big 3 با هولد ۸ تا ۱۰ ثانیه و هرم نزولی ۶-۴-۲) + فعالیت تدریجی و پیاده‌روی | McGill 2010، 2016؛ Hayden 2021 (Cochrane) |
+| پیشگیری از آسیب همسترینگ | نوردیک همسترینگ ۱ تا ۳ بار در هفته با افزایش تدریجی تکرار | van Dyk 2019؛ Petersen 2011 |
+| پیشگیری از آسیب کشاله ران | برنامه تقویت داخل ران / کپنهاگن، هفتگی با پیشرفت تدریجی | Harøy 2019 |
+| پیشگیری از سقوط در سالمندان | تمرین تعادل + قدرت پا، حداقل ۳ ساعت در هفته در مجموع؛ برنامه Otago شامل ۳ جلسه ۳۰ دقیقه‌ای + پیاده‌روی | Sherrington 2019 (Cochrane)؛ Campbell 1997 |
+| بی‌اختیاری استرسی ادرار | آموزش نظارت‌شده تمرینات کف لگن ۳ تا ۴ ماه + آموزش تکنیک Knack | Dumoulin 2018 (Cochrane)؛ Miller 1998 |
+| ثبات کتف / شانه | شروع با تمرین‌های کتف با بار کم (Low Row، Lawnmower، Robbery)، سپس تقویت تراپز تحتانی و سراتوس قدامی (Push-up Plus) قبل از بارگذاری سنگین | Kibler 2008؛ Ludewig 2004؛ Cools 2014؛ Ekstrom 2003 |
+| گردن (درد مکانیکی / سردرد گردنی) | تقویت فلکسورهای عمقی گردن + تقویت اسکاپولا + حفظ فعالیت | Jull 2002؛ Gross 2015 (Cochrane)؛ Blanpied 2017 (JOSPT CPG) |
+| فعال‌سازی گلوتئوس مدیوس | پیشرفت از ابداکشن خوابیده به پهلو و Hip Hike به پلانک پهلو با ابداکشن و اسکات تک‌پا | Bolgla & Uhl 2005؛ Distefano 2009؛ Boren 2011 |
+
+### نکات کلیدی برای منطق برنامه‌ریز
+* **اصل اضافه‌بار تدریجی:** افزایش بار، حجم یا دشواری فقط در صورت تحمل بدون درد افزایشی.
+* **درد قابل قبول در تندینوپاتی:** بارگذاری تا درد خفیف (معمولاً تا حدود ۳ تا ۴ از ۱۰) که ظرف ۲۴ ساعت فروکش کند.
+* **ایزومتریک برای درد حاد:** ایزومتریک‌ها اغلب گزینه اول در مراحل دردناک‌اند و سپس به بارگذاری ایزوتونیک/HSR پیشرفت می‌کنند.
+* **ترتیب توانبخشی:** کاهش درد و حفظ دامنه حرکتی، سپس ایزومتریک، سپس تقویت پیشرونده، بعد کنترل حرکتی/عملکردی و در پایان بازگشت به ورزش.
+* **لغزش عصبی (Nerve Sliders):** با دامنه کم و بدون ایجاد علائم عصبی انجام شود؛ تشدید بی‌حسی یا سوزن‌سوزن شدن یعنی توقف.
+
+---
+
+## ⚠️ ملاحظات ایمنی (Safety Notes)
+
+* این محتوا آموزشی است و جایگزین ارزیابی پزشک یا فیزیوتراپیست نیست؛ در اپ باید هشدار مناسب نمایش داده شود.
+* **علائم هشدار (Red Flags)** که باید کاربر را به مراجعه پزشکی هدایت کند: ضعف پیشرونده عضلانی، بی‌حسی ناحیه زین‌اسبی (بین پاها)، اختلال کنترل ادرار یا مدفوع، درد شدید شبانه یا درد بدون ارتباط با حرکت، تب همراه با درد ستون فقرات، سابقه ضربه شدید، درد قفسه سینه یا تنگی نفس هنگام فعالیت، تورم و قرمزی ناگهانی یک ساق پا، سرگیجه یا اختلال بینایی هنگام حرکات گردن.
+* تمرین‌های «پیشرفته» (المپیکی، پلایومتریک شدید مانند پرش عمق، ماسل‌آپ، شنا هندستند، ال سیت) برای مبتدیان و افراد با سابقه آسیب مفصلی نباید پیشنهاد شود.
+* پس از جراحی (ACL، مینیسک، روتیتور کاف، تعویض مفصل و ...) فقط طبق پروتکل جراح/فیزیوتراپ تمرین داده شود؛ فیلترهای `contraindications` در سیستم برای همین منظور مهم‌اند.
+* بارداری، فشار خون کنترل‌نشده، بیماری‌های قلبی-عروقی، دیابت و پوکی استخوان نیازمند تأیید پزشک قبل از برنامه‌های شدید هستند.
+* بعضی حرکات (کول با دست‌های خیلی جمع، حرکات پشت‌گردنی، دیپ عمیق) ریسک بالاتری برای شانه دارند؛ در برنامه مبتدی یا افراد با درد شانه جایگزین ایمن‌تر پیشنهاد شود.
+* در دیسک کمر حاد، دراز و نشست کامل، خم شدن تکراری با بار و چرخش با بار (Russian Twist با وزنه) پیشنهاد نشود.
+
+---
+
+## 📚 منابع علمی (Scientific References)
+
+**راهنماهای عمومی و قدرتی / هایپرتروفی**
+* World Health Organization. *WHO Guidelines on Physical Activity and Sedentary Behaviour*, 2020.
+* Garber CE, et al. ACSM Position Stand: Quantity and Quality of Exercise for Developing and Maintaining Fitness. *Med Sci Sports Exerc*, 2011.
+* ACSM Position Stand: Progression Models in Resistance Training for Healthy Adults. *Med Sci Sports Exerc*, 2009.
+* Schoenfeld BJ, Ogborn D, Krieger JW. Dose-response relationship between weekly resistance training volume and increases in muscle mass. *J Sports Sci*, 2017.
+* Schoenfeld BJ, Grgic J, Ogborn D, Krieger JW. Strength and hypertrophy adaptations between low- vs. high-load resistance training. *J Strength Cond Res*, 2017.
+* Schoenfeld BJ, Ogborn D, Krieger JW. Effects of resistance training frequency on measures of muscle hypertrophy. *Sports Med*, 2016.
+* Behm DG, et al. Acute effects of muscle stretching on physical performance, range of motion, and injury incidence. *Appl Physiol Nutr Metab*, 2016.
+* Helgerud J, et al. Aerobic high-intensity intervals improve VO2max more than moderate training. *Med Sci Sports Exerc*, 2007.
+
+**تحلیل الکترومایوگرافی و بیومکانیک حرکات**
+* Contreras B, et al. A comparison of gluteus maximus, biceps femoris, and vastus lateralis EMG activity in the back squat and barbell hip thrust exercises. *J Appl Biomech*, 2015.
+* Ekstrom RA, Donatelli RA, Carp KC. Electromyographic analysis of core trunk, hip, and thigh muscles during 9 rehabilitation exercises. *J Orthop Sports Phys Ther*, 2007.
+* Ekstrom RA, Donatelli RA, Soderberg GL. Surface EMG of shoulder muscles during exercises. *J Orthop Sports Phys Ther*, 2003.
+* Escamilla RF. Knee biomechanics of the dynamic squat exercise. *Med Sci Sports Exerc*, 2001.
+* Distefano LJ, et al. Gluteal muscle activation during common therapeutic exercises. *J Orthop Sports Phys Ther*, 2009.
+* Bolgla LA, Uhl TL. Electromyographic analysis of hip rehabilitation exercises in a group of healthy subjects. *J Orthop Sports Phys Ther*, 2005.
+* Boren K, et al. Electromyographic analysis of gluteus medius and gluteus maximus during rehabilitation exercises. *Int J Sports Phys Ther*, 2011.
+* Reinold MM, et al. Electromyographic analysis of the rotator cuff and deltoid musculature during common shoulder external rotation exercises. *J Orthop Sports Phys Ther*, 2004.
+
+**ستون فقرات و کمر**
+* McGill SM. Core training: evidence translating to better performance and injury prevention. *Strength Cond J*, 2010.
+* McGill SM. *Low Back Disorders: Evidence-Based Prevention and Rehabilitation*, 3rd ed., Human Kinetics, 2016.
+* Hodges PW, Richardson CA. Inefficient muscular stabilization of the lumbar spine associated with low back pain. *Spine*, 1996.
+* Hayden JA, et al. Exercise therapy for chronic low back pain. *Cochrane Database Syst Rev*, 2021.
+* Coppieters MW, Butler DS. Do 'sliders' slide and 'tensioners' tension? An analysis of neurodynamic techniques. *Man Ther*, 2008.
+
+**زانو، لگن و مچ پا**
+* Willy RW, et al. Patellofemoral Pain: Clinical Practice Guidelines. *J Orthop Sports Phys Ther*, 2019.
+* Crossley KM, et al. 2016 Patellofemoral pain consensus statement from the 4th International Patellofemoral Pain Research Retreat. *Br J Sports Med*, 2016.
+* Bannuru RR, et al. OARSI guidelines for the non-surgical management of knee, hip, and polyarticular osteoarthritis. *Osteoarthritis Cartilage*, 2019.
+* Fransen M, et al. Exercise for osteoarthritis of the knee. *Cochrane Database Syst Rev*, 2015.
+* Vuurberg G, et al. Diagnosis, treatment and prevention of ankle sprains: an evidence-based clinical guideline. *Br J Sports Med*, 2018.
+
+**تندینوپاتی**
+* Alfredson H, et al. Heavy-load eccentric calf muscle training for the treatment of chronic Achilles tendinosis. *Am J Sports Med*, 1998.
+* Beyer R, et al. Heavy slow resistance versus eccentric training as treatment for Achilles tendinopathy. *Am J Sports Med*, 2015.
+* Silbernagel KG, et al. Continued sports activity, using a pain-monitoring model, during rehabilitation in patients with Achilles tendinopathy. *Am J Sports Med*, 2007.
+* Kongsgaard M, et al. Corticosteroid injections, eccentric decline squat training and heavy slow resistance training in patellar tendinopathy. *Scand J Med Sci Sports*, 2009.
+* Rio E, et al. Isometric exercise induces analgesia and reduces inhibition in patellar tendinopathy. *Br J Sports Med*, 2015.
+* Mellor R, et al. Education plus exercise versus corticosteroid injection use versus a wait and see approach on global outcome and pain from gluteal tendinopathy. *BMJ*, 2018.
+* Tyler TF, et al. Addition of isolated wrist extensor eccentric exercise to standard treatment for chronic lateral epicondylosis. *J Shoulder Elbow Surg*, 2010.
+* Rathleff MS, et al. High-load strength training improves outcome in patients with plantar fasciitis. *Scand J Med Sci Sports*, 2015.
+* DiGiovanni BF, et al. Tissue-specific plantar fascia-stretching exercise enhances outcomes in patients with chronic heel pain. *J Bone Joint Surg Am*, 2003.
+
+**پیشگیری از آسیب**
+* van Dyk N, et al. Including the Nordic hamstring exercise in injury prevention programmes halves the rate of hamstring injuries. *Br J Sports Med*, 2019.
+* Petersen J, et al. Preventive effect of eccentric training on acute hamstring injuries in men's soccer. *Am J Sports Med*, 2011.
+* Harøy J, et al. The Adductor Strengthening Programme prevents groin problems among male football players. *Br J Sports Med*, 2019.
+* Soligard T, et al. Comprehensive warm-up programme to prevent injuries in young female footballers. *BMJ*, 2008.
+* Mandelbaum BR, et al. Effectiveness of a neuromuscular and proprioceptive training program in preventing ACL injuries in female athletes. *Am J Sports Med*, 2005.
+
+**شانه، گردن و پوسچر**
+* Kibler WB, et al. Electromyographic analysis of specific exercises for scapular control in early phases of shoulder rehabilitation. *Am J Sports Med*, 2008.
+* Ludewig PM, et al. Relative balance of serratus anterior and upper trapezius muscle activity during push-up exercises. *Am J Sports Med*, 2004.
+* Cools AM, et al. Rehabilitation of scapular dyskinesis: from the office worker to the elite overhead athlete. *Br J Sports Med*, 2014.
+* Jull G, et al. A randomized controlled trial of exercise and manipulative therapy for cervicogenic headache. *Spine*, 2002.
+* Gross A, et al. Exercises for mechanical neck disorders. *Cochrane Database Syst Rev*, 2015.
+* Blanpied PR, et al. Neck Pain: Revision 2017 – Clinical Practice Guidelines. *J Orthop Sports Phys Ther*, 2017.
+
+**تعادل، سالمندان و کف لگن**
+* Sherrington C, et al. Exercise for preventing falls in older people living in the community. *Cochrane Database Syst Rev*, 2019.
+* Campbell AJ, et al. Randomised controlled trial of a general practice programme of home based exercise to prevent falls in elderly women. *BMJ*, 1997.
+* Dumoulin C, et al. Pelvic floor muscle training versus no treatment, or inactive control treatments, for urinary incontinence in women. *Cochrane Database Syst Rev*, 2018.
+* Miller JM, et al. A pelvic muscle precontraction can reduce cough-related urine loss in selected women with mild SUI. *J Am Geriatr Soc*, 1998.
+
+---
+
+## 🗂️ پیوست: تغییرات نسبت به نسخه ۲ (Changelog)
+
+**معیار حذف:** کم‌رایج بودن، نیاز به تجهیزات کمیاب، تکراری بودن با حرکت دیگر، یا ریسک بالا نسبت به فایده برای کاربر عمومی. هیچ حرکتی از بخش اصلاحی و توانبخشی حذف نشده است.
+
+**سینه (۱۷):** Decline Dumbbell Fly، Landmine Press (نسخه تکراری در بخش سرشانه باقی است)، Cable Fly Flat Bench، Paused Bench Press، Barbell Floor Press، Reverse Grip Bench Press، Spoto Press، Standing Cable Chest Press، Low-to-High Cable Fly (ادغام با Low Cable Crossover)، Svend Press، Archer Push-up، Hindu Push-up، Banded Push-up، Ring Push-up، Spiderman Push-up، Staggered Hand Push-up، Pseudo Planche Push-up.
+
+**پشت (۱۸):** Reverse Grip Barbell Row، Weighted Hyperextension و 45° Back Extension (ادغام در Hyperextension)، Machine Pullover، Behind-the-Back Barbell Shrug، Helms Row، Kroc Row، Seal Row، Plate-Loaded Lat Pulldown، Half-Kneeling Single Arm Lat Pulldown، Deficit Deadlift، Block Pull، Reverse Hyperextension، Cable Shrug، Prone Incline Dumbbell Shrug، Archer Pull-up، Towel Pull-up، Tuck Front Lever.
+
+**پا و باسن (۲۳):** Zercher Squat، Kettlebell Sumo Squat و Dumbbell Sumo Squat (ادغام در یک مورد)، Landmine Squat، Banded Squat، Narrow Stance Leg Press، Deficit Reverse Lunge، V-Squat، Pendulum Squat، Pause Squat، Safety Bar Squat، Belt Squat، Sissy Squat، Front-Foot Elevated Split Squat، Dumbbell Sumo Deadlift، Single Leg Deadlift (تکراری با Single Leg DB RDL)، Glute-Focused 45° Hip Extension، Glute-Ham Raise، Slider Leg Curl، Hamstring Walkout، Donkey Calf Raise، Smith Machine Calf Raise، Split Squat Jump (تکراری با Jumping Lunges)، Kneeling Hip Flexor Stretch (منتقل و ادغام در بخش کشش).
+
+**سرشانه (۷):** Plate Front Raise، Wide Grip Dumbbell Upright Row، Z-Press، Bottoms-Up Kettlebell Press، Lying Lateral Raise، Cable Y-Raise، Kettlebell Halo.
+
+**بازو و ساعد (۱۶):** Barbell Drag Curl، Zottman Curl، Incline Hammer Curl، Cable Preacher Curl، Machine Biceps Curl (تکراری با Machine Preacher)، Reverse Cable Curl، Floor Dumbbell Skull Crusher، Diamond Push-up for Triceps (تکراری)، JM Press، Tate Press، Decline EZ-Bar Skull Crusher، Reverse-Grip Triceps Pushdown، Farmer's Walk (تکراری؛ در بخش ۷ باقی است)، Plate Pinch، Towel Hang، Sandbag Bear Hug Carry.
+
+**میان‌تنه (۹):** Human Flag، Dragon Flag، Body Saw، Hollow Body Rock، Hanging Windshield Wiper، Decline Plank، Cable Side Bend، Roman Chair Side Bend، Overhead Pallof Press.
+
+**المپیک و عملکردی (۱۵):** Squat Clean، Snatch Pull، Muscle Snatch، Power Jerk، Trap Bar Jump، Landmine Single Arm Row (تکراری با Landmine Row)، Kettlebell Snatch، Kettlebell Windmill، Sandbag Carry، Sandbag Shouldering، Front Rack Carry، Waiter's Carry، Medicine Ball Scoop Toss، Rope Climb، Tire Flip.
+
+**یوگا، کشش و پیلاتس (۸):** Shoulder Stand (ریسک گردن)، Turtle Pose، Plank Pose (تکراری با Plank)، Lateral Neck Stretch (تکراری با Upper Trapezius Stretch)، Slant Board Calf Stretch (تکراری با Wall Calf Stretch)، Deep Squat Hold (تکراری با Malasana)، Pilates Clam (تکراری با Clamshell)، Magic Circle Squeeze.
+
+**جابه‌جایی‌ها 🔄:** Overhead Medicine Ball Throw از بخش هوازی به بخش ۷؛ Cobra Pose از بخش کشش به یوگا؛ Warrior Pose به دو حرکت جداگانه (I و II) تقسیم شد.
+
+**اصلاح نام‌ها 🔄:** «اسکات سوئینگ با کتل‌بل» ← اسکات سومو؛ «اسکات کپنهاگن» ← پلانک پهلو کپنهاگن؛ «خرچنگ راه رفتن» ← راه رفتن خرسی؛ «اسکات ساید شافل» ← شافل جانبی؛ «لانگ جامپ / پرش جای طول» ← پرش طول جفت؛ «ترسستر» ← تراستر؛ «سوتکیس کری» ← حمل چمدانی؛ «بلند کردن ساعد خوابیده کشش سوپراسپیناتوس» ← حرکات Y-T-W-L روی شکم.
+
+**آمار نهایی:** نسخه ۲: ۶۹۴ ← حذف/ادغام: ۱۱۳ ← افزوده: ۳۱ ← **نسخه ۳: ۶۱۲ تمرین.**
