@@ -124,6 +124,7 @@ export class AdminExerciseService {
         gifUrl: data.gifUrl || null,
         videoUrl: data.videoUrl || null,
         isActive: data.isActive !== undefined ? Boolean(data.isActive) : true,
+        isCustomized: data.isCustomized !== undefined ? Boolean(data.isCustomized) : true,
       },
     });
 
@@ -168,6 +169,11 @@ export class AdminExerciseService {
     if (data.gifUrl !== undefined) updatePayload.gifUrl = data.gifUrl;
     if (data.videoUrl !== undefined) updatePayload.videoUrl = data.videoUrl;
     if (data.isActive !== undefined) updatePayload.isActive = Boolean(data.isActive);
+    if (data.isCustomized !== undefined) {
+      updatePayload.isCustomized = Boolean(data.isCustomized);
+    } else {
+      updatePayload.isCustomized = true;
+    }
 
     const exercise = await this.prisma.exercise.update({
       where: { id },
