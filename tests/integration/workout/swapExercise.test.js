@@ -67,7 +67,7 @@ async function createProfilesAndPlan(userId) {
           main: [
             {
               itemId: 'item_101',
-              exerciseId: 'db_bench_press',
+              exerciseId: 'dumbbell_bench_press',
               name: 'پرس سینه دمبل',
               sets: 3,
               reps: '8-10',
@@ -97,28 +97,41 @@ async function cleanupTestData() {
 }
 
 async function seedTestExercises() {
-  const count = await prisma.exercise.count();
-  if (count === 0) {
-    const { EXERCISE_CATALOG } = await import('../../../src/application/workout/exerciseCatalog.js');
-    for (const item of EXERCISE_CATALOG.slice(0, 50)) {
-      await prisma.exercise.create({
-        data: {
-          key: item.id,
-          name: item.name,
-          category: item.category,
-          pattern: item.pattern,
-          primaryMuscle: item.primaryMuscle,
-          secondaryMuscles: item.secondaryMuscles || [],
-          equipment: item.equipment || [],
-          locations: item.locations || [],
-          levels: item.levels || [],
-          disciplines: item.disciplines || [],
-          contraindications: item.contraindications || [],
-          isActive: true,
-        },
-      });
-    }
-  }
+  await prisma.exercise.upsert({
+    where: { key: 'dumbbell_bench_press' },
+    update: { isActive: true },
+    create: {
+      key: 'dumbbell_bench_press',
+      name: 'پرس سینه دمبل',
+      category: 'strength',
+      pattern: 'horizontal_push',
+      primaryMuscle: 'chest',
+      equipment: ['dumbbell'],
+      locations: ['gym', 'home'],
+      levels: ['beginner', 'intermediate', 'advanced'],
+      disciplines: ['bodybuilding', 'fitness'],
+      contraindications: [],
+      isActive: true,
+    },
+  });
+
+  await prisma.exercise.upsert({
+    where: { key: 'incline_dumbbell_press' },
+    update: { isActive: true },
+    create: {
+      key: 'incline_dumbbell_press',
+      name: 'پرس بالا سینه دمبل',
+      category: 'strength',
+      pattern: 'horizontal_push',
+      primaryMuscle: 'chest',
+      equipment: ['dumbbell'],
+      locations: ['gym', 'home'],
+      levels: ['beginner', 'intermediate', 'advanced'],
+      disciplines: ['bodybuilding', 'fitness'],
+      contraindications: [],
+      isActive: true,
+    },
+  });
 }
 
 describe('POST /api/v1/workout-plans/:id/swap-exercise Integration Tests', () => {
@@ -162,7 +175,7 @@ describe('POST /api/v1/workout-plans/:id/swap-exercise Integration Tests', () =>
     expect(response.status).toBe(200);
     expect(response.body.success).toBe(true);
     expect(response.body.data).toHaveProperty('item');
-    expect(response.body.data.item.exerciseId).not.toBe('db_bench_press');
+    expect(response.body.data.item.exerciseId).not.toBe('dumbbell_bench_press');
     expect(response.body.data).toHaveProperty('remaining_exercise_swaps');
   });
 });
