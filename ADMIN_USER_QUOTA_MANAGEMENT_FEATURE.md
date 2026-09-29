@@ -117,10 +117,10 @@
 ## ۵. نقشه راه فازبندی و گام‌به‌گام (Step-by-Step Implementation Roadmap)
 
 ### فاز ۱: توسعه و ارتقای بک‌اند (Backend Phase)
-- [ ] **گام ۱.۱:** به‌روزرسانی `AdminUserService.js` برای محاسبه و تزریق `quotas` در متدهای `listUsers` و `getUserById`.
-- [ ] **گام ۱.۲:** پیاده‌سازی متد `resetUserQuotas(userId, { target })` در `AdminUserService.js`.
-- [ ] **گام ۱.۳:** افزودن مسیر و کنترلر `POST /api/v1/admin/users/:id/reset-quotas` در `adminUsers.js`.
-- [ ] **گام ۱.۴:** نوشتن تست‌های یکپارچگی Jest برای اندپوینت‌های جدید و اطمینان از صحت محاسبات سهمیه باقیمانده.
+- [x] **گام ۱.۱:** به‌روزرسانی `AdminUserService.js` برای محاسبه و تزریق `quotas` در متدهای `listUsers` و `getUserById`.
+- [x] **گام ۱.۲:** پیاده‌سازی متد `resetUserQuotas(userId, { target })` در `AdminUserService.js`.
+- [x] **گام ۱.۳:** افزودن مسیر و کنترلر `POST /api/v1/admin/users/:id/reset-quotas` در `adminUsers.js`.
+- [x] **گام ۱.۴:** نوشتن تست‌های یکپارچگی Jest برای اندپوینت‌های جدید و اطمینان از صحت محاسبات سهمیه باقیمانده.
 
 ### فاز ۲: مدل‌ها و سرویس‌های پنل ادمین (Admin Panel Data Layer)
 - [ ] **گام ۲.۱:** به‌روزرسانی مدل‌های دارت `AdminUserItem` و `AdminUserDetails` برای پارس کردن اطلاعات سهمیه‌ها.
