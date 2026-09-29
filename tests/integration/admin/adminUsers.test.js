@@ -143,4 +143,49 @@ describe('Admin Users Management Integration Tests', () => {
     expect(res.status).toBe(404);
     expect(res.body.success).toBe(false);
   });
+
+  it('resets user quotas for valid ID and returns refreshed user with reset quotas', async () => {
+    // First simulate some quota usage on dietProfile
+    await prisma.dietProfile.updateMany({
+      where: { userId: targetUser.id },
+      data: {
+        fullDietGenerationsCount: 2,
+        dailyMealSwapsCount: 4,
+        lastFullDietGenerationAt: new Date(),
+        lastMealSwapAt: new Date(),
+      },
+    });
+
+    const res = await request(app)
+      .post(`/api/v1/admin/users/${targetUser.id}/reset-quotas`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ target: 'all' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data.quotas.diet.used).toBe(0);
+    expect(res.body.data.quotas.diet.remaining).toBe(3);
+    expect(res.body.data.quotas.diet.swapsUsed).toBe(0);
+    expect(res.body.data.quotas.diet.swapsRemaining).toBe(5);
+  });
+
+  it('returns 404 when resetting quotas for non-existent user ID', async () => {
+    const res = await request(app)
+      .post('/api/v1/admin/users/00000000-0000-0000-0000-000000000000/reset-quotas')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ target: 'all' });
+
+    expect(res.status).toBe(404);
+    expect(res.body.success).toBe(false);
+  });
+
+  it('rejects non-admin requests to reset-quotas with 403', async () => {
+    const res = await request(app)
+      .post(`/api/v1/admin/users/${targetUser.id}/reset-quotas`)
+      .set('Authorization', `Bearer ${regularUserToken}`)
+      .send({ target: 'all' });
+
+    expect(res.status).toBe(403);
+  });
 });
+
