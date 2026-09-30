@@ -4,7 +4,7 @@ const adminExerciseService = new AdminExerciseService();
 
 export async function listExercises(req, res, next) {
   try {
-    const { page, limit, search, category, primaryMuscle, isActive } = req.query;
+    const { page, limit, search, category, primaryMuscle, isActive, discipline, equipment, location } = req.query;
     const result = await adminExerciseService.listExercises({
       page,
       limit,
@@ -12,6 +12,9 @@ export async function listExercises(req, res, next) {
       category,
       primaryMuscle,
       isActive,
+      discipline,
+      equipment,
+      location,
     });
     res.status(200).json(result);
   } catch (error) {

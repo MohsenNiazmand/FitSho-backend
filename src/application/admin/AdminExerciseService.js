@@ -6,32 +6,57 @@ export class AdminExerciseService {
     this.prisma = prisma;
   }
 
-  async listExercises({ page = 1, limit = 20, search = '', category = '', primaryMuscle = '', isActive } = {}) {
+  async listExercises({ page = 1, limit = 20, search = '', category = '', primaryMuscle = '', isActive, discipline = '', equipment = '', location = '' } = {}) {
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
     const limitNum = Math.max(1, Math.min(200, parseInt(limit, 10) || 20));
     const skip = (pageNum - 1) * limitNum;
 
-    const where = {};
+    const AND = [];
 
     if (search && search.trim()) {
       const term = search.trim();
-      where.OR = [
-        { name: { contains: term, mode: 'insensitive' } },
-        { key: { contains: term, mode: 'insensitive' } },
-      ];
+      AND.push({
+        OR: [
+          { name: { contains: term, mode: 'insensitive' } },
+          { key: { contains: term, mode: 'insensitive' } },
+        ],
+      });
     }
 
     if (category) {
-      where.category = category;
+      if (category === 'corrective') {
+        AND.push({
+          OR: [
+            { category: 'corrective' },
+            { disciplines: { has: 'corrective' } },
+          ],
+        });
+      } else {
+        AND.push({ category });
+      }
+    }
+
+    if (discipline) {
+      AND.push({ disciplines: { has: discipline } });
     }
 
     if (primaryMuscle) {
-      where.primaryMuscle = primaryMuscle;
+      AND.push({ primaryMuscle });
+    }
+
+    if (equipment) {
+      AND.push({ equipment: { has: equipment } });
+    }
+
+    if (location) {
+      AND.push({ locations: { has: location } });
     }
 
     if (isActive !== undefined && isActive !== '') {
-      where.isActive = isActive === true || isActive === 'true';
+      AND.push({ isActive: isActive === true || isActive === 'true' });
     }
+
+    const where = AND.length > 0 ? { AND } : {};
 
     const [total, exercises] = await Promise.all([
       this.prisma.exercise.count({ where }),
