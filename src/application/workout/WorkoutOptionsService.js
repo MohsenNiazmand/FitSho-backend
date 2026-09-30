@@ -27,7 +27,7 @@ export class WorkoutOptionsService {
       maxSessionMinutes: MAX_SESSION_MINUTES,
       locations: LOCATIONS.map((loc) => ({ ...loc, isAvailable: true })),
       equipment: EQUIPMENT.map((eq) => ({ ...eq, isAvailable: true })),
-      injuryAreas: INJURY_AREAS.map((inj) => ({ ...inj, isAvailable: true })),
+      injuryAreas: INJURY_AREAS.map((inj) => ({ ...inj, isAvailable: true, requiresReferral: false })),
       medicalConditions: MEDICAL_CONDITIONS.map((med) => ({ ...med, isAvailable: true })),
       injuries: [...INJURY_AREAS, ...MEDICAL_CONDITIONS].map((inj) => ({
         ...inj,
