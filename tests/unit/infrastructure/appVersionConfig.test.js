@@ -5,6 +5,7 @@ const ENV_KEYS = [
   'APP_MIN_SUPPORTED_VERSION',
   'APP_FORCE_UPDATE',
   'APP_UPDATE_URL',
+  'APP_RELEASE_NOTES',
 ];
 
 describe('getAppVersionConfig', () => {
@@ -34,6 +35,7 @@ describe('getAppVersionConfig', () => {
       minSupportedVersion: '1.0.0',
       forceUpdate: false,
       updateUrl: null,
+      releaseNotes: [],
     });
   });
 
@@ -48,7 +50,18 @@ describe('getAppVersionConfig', () => {
       minSupportedVersion: '1.1.0',
       forceUpdate: true,
       updateUrl: 'https://cafebazaar.ir/app/com.fitsho.app',
+      releaseNotes: [],
     });
+  });
+
+  it('splits APP_RELEASE_NOTES by "|" or newline and drops blanks', () => {
+    process.env.APP_RELEASE_NOTES = 'برنامه تمرین اضافه شد| بهبود عملکرد ||\nرفع اشکال';
+
+    expect(getAppVersionConfig().releaseNotes).toEqual([
+      'برنامه تمرین اضافه شد',
+      'بهبود عملکرد',
+      'رفع اشکال',
+    ]);
   });
 
   it('only treats the exact string "true" as forceUpdate', () => {

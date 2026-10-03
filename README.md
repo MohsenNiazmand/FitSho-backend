@@ -407,7 +407,8 @@ Since the app is distributed through app stores (Bazaar, Google Play, ...) the b
     "latestVersion": "1.0.0",
     "minSupportedVersion": "1.0.0",
     "forceUpdate": false,
-    "updateUrl": "https://cafebazaar.ir/app/com.fitsho.app"
+    "updateUrl": "https://cafebazaar.ir/app/com.fitsho.app",
+    "releaseNotes": ["Item 1", "Item 2"]
   }
 }
 ```
@@ -415,9 +416,10 @@ Since the app is distributed through app stores (Bazaar, Google Play, ...) the b
 Client behavior:
 - installed version `< minSupportedVersion` → block the app with a non-dismissible "please update" dialog linking to `updateUrl`.
 - `minSupportedVersion` ≤ installed version `< latestVersion` → show a dismissible "update available" banner.
+- `releaseNotes` (optional, from `APP_RELEASE_NOTES`, items separated by `|` or newline) → list of changes shown in the update dialog; empty array when unset.
 - `forceUpdate: true` → treat like being below `minSupportedVersion` regardless of the actual version (a kill-switch for a bad release).
 
-Values are read from env (`APP_LATEST_VERSION`, `APP_MIN_SUPPORTED_VERSION`, `APP_FORCE_UPDATE`, `APP_UPDATE_URL`) — update and restart/redeploy the server to change them; there's no admin panel yet.
+Values are read from env (`APP_LATEST_VERSION`, `APP_MIN_SUPPORTED_VERSION`, `APP_FORCE_UPDATE`, `APP_UPDATE_URL`, `APP_RELEASE_NOTES`) — update and restart/redeploy the server to change them; there's no admin panel yet.
 
 ---
 
