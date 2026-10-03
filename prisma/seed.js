@@ -6,7 +6,7 @@ import { seedExercises } from './seedExercises.js';
 const prisma = new PrismaClient();
 
 export async function seedAdmin() {
-  const defaultPassword = 'admin123456';
+  const defaultPassword = process.env.ADMIN_DEFAULT_PASSWORD || 'admin123456';
   const hashedPassword = await bcrypt.hash(defaultPassword, 10);
 
   const adminUsers = [

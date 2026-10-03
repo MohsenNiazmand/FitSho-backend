@@ -327,7 +327,7 @@ Backend env required for push to work: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_E
 
 ## Workout Plan ("تمرین") module
 
-AI-generated weekly workout plans with safety screening, custom equipment/location filters, exercise catalog, and exercise swapping.
+AI-generated workout plans (N sessions per week, no weekday binding) with safety screening, custom equipment/location filters, exercise catalog, and exercise swapping.
 
 ### Flow
 1. Load options: `GET /api/v1/workout-profile/options` (disciplines, styles, goals, levels, locations, equipment, injuries).
@@ -335,7 +335,7 @@ AI-generated weekly workout plans with safety screening, custom equipment/locati
 3. Get current profile: `GET /api/v1/workout-profile`.
 4. Generate AI workout plan: `POST /api/v1/workout-plans/generate`.
 5. Get active workout plan: `GET /api/v1/workout-plans`.
-6. Swap exercise: `POST /api/v1/workout-plans/:id/swap-exercise` with `{ "day": "saturday", "itemId": "uuid" }`.
+6. Swap exercise: `POST /api/v1/workout-plans/:id/swap-exercise` with `{ "sessionId": "session_1", "itemId": "uuid" }`.
 7. View history: `GET /api/v1/workout-plans/history?page=1&limit=10`.
 8. Delete plan: `DELETE /api/v1/workout-plans/:id`.
 
