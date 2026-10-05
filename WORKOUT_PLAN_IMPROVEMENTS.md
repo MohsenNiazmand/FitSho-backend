@@ -23,7 +23,7 @@
 |-------|-------|--------------------|--------|
 | B12 | Flexible day ranges per style + `recommendedDays` | none (old app benefits immediately) | ☑ |
 | B13 | Remove `elite`, merge into `advanced` (config, data, seeds, metadata) | none; FA5 in Flutter | ☑ |
-| B14 | Workout prompt rewrite | none | ☐ |
+| B14 | Workout prompt rewrite | none | ☑ |
 | B15 | AI client + validator hardening | none | ☐ |
 | B16 | Catalog consistency audit, docs, Postman, final integration | all | ☐ |
 
@@ -151,9 +151,9 @@ WorkoutProfile.level and plan snapshots from elite to advanced.
 - Time-budget table present; `daysPerWeek` and `sessionMinutes` interpolated.
 
 **Checklist**
-- [ ] System prompt rewritten
-- [ ] Conditional split templates
-- [ ] Tests green
+- [x] System prompt rewritten
+- [x] Conditional split templates
+- [x] Tests green
 
 **Commit message**
 ```
