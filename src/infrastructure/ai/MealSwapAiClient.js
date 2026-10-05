@@ -2,6 +2,7 @@ import axios from 'axios';
 import { ExternalServiceError } from '../../domain/errors/AppError.js';
 import { getAiConfig } from './aiConfig.js';
 import { extractAndParseJSON } from './extractJson.js';
+import { recomputeMealCalories } from '../../application/dietPlan/dietPlanNormalizer.js';
 
 export class MealSwapAiClient {
   constructor({ apiKey, baseURL, model, httpClient } = {}) {
@@ -76,7 +77,7 @@ export class MealSwapAiClient {
       });
     }
 
-    return meal;
+    return recomputeMealCalories(meal);
   }
 
   _toNumber(value) {

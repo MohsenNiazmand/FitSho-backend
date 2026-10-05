@@ -190,9 +190,9 @@ to request a single regeneration without failing the request.
 - Swap result with inconsistent calories is recomputed; out-of-range swap triggers one retry; day total stays within ±5% after the swap.
 
 **Checklist**
-- [ ] Swap prompt rules
-- [ ] Server-side recompute and range check
-- [ ] Tests green
+- [x] Swap prompt rules
+- [x] Server-side recompute and range check
+- [x] Tests green
 
 **Commit message**
 ```
