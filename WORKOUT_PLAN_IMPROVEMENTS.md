@@ -216,9 +216,9 @@ session duration instead of trusting the AI-reported durationMin.
 - Run workout unit + integration tests, then full `npm test`; report any environment blockers (Redis/Postgres) instead of claiming success.
 
 **Checklist**
-- [ ] Audit report + any data fixes
-- [ ] Docs + Postman updated
-- [ ] Full test run reported
+- [x] Audit report + any data fixes
+- [x] Docs + Postman updated
+- [x] Full test run reported
 
 **Commit message**
 ```

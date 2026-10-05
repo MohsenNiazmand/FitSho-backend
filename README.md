@@ -320,6 +320,14 @@ Some errors include a machine-readable `code` (e.g. `NON_PERSIAN_TEXT`) that mob
 | `DELETE` | `/api/v1/supplements/:id` | Yes | Remove a supplement |
 | `POST` | `/api/v1/notifications/tokens` | Yes | Register an FCM device token |
 | `DELETE` | `/api/v1/notifications/tokens/:token` | Yes | Unregister an FCM device token |
+| `GET` | `/api/v1/workout-profile/options` | Yes | Disciplines, styles, goals, levels, locations, equipment, injuries |
+| `GET` | `/api/v1/workout-profile` | Yes | Get current user workout profile |
+| `PUT` | `/api/v1/workout-profile` | Yes | Create or update workout profile |
+| `POST` | `/api/v1/workout-plans/generate` | Yes | Generate a weekly AI workout plan |
+| `GET` | `/api/v1/workout-plans` | Yes | Get active workout plan with remaining limits |
+| `GET` | `/api/v1/workout-plans/history` | Yes | List past workout plans (paginated) |
+| `DELETE` | `/api/v1/workout-plans/:id` | Yes | Delete a workout plan |
+| `POST` | `/api/v1/workout-plans/:id/swap-exercise` | Yes | Swap an exercise in a session (catalog-based) |
 
 ---
 
@@ -442,7 +450,8 @@ cp .env.example .env
 | `SMS_IR_SANDBOX_API_KEY` / `SMS_IR_SANDBOX_TEMPLATE_ID` | Dev | Sandbox OTP delivery |
 | `SMS_IR_API_KEY` / `SMS_IR_TEMPLATE_ID` | Prod | Production OTP delivery |
 | `SMS_IR_VERIFY_PARAMETER_NAME` | No | Template parameter name (default `Code`) |
-| `AI_PROVIDER` / `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` / `AI_TEMPERATURE` | Yes* | Diet plan AI provider config |
+| `AI_PROVIDER` / `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` / `AI_TEMPERATURE` | Yes* | Diet/workout plan AI provider config |
+| `AI_WORKOUT_MAX_TOKENS` | No | Max completion tokens for workout plan AI generation (default `12000`) |
 | `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` | Yes* | Fallback for `AI_API_KEY` / `AI_BASE_URL` |
 | `FIREBASE_PROJECT_ID` | Yes | Firebase Admin service account project |
 | `FIREBASE_CLIENT_EMAIL` | Yes | Firebase Admin service account email |

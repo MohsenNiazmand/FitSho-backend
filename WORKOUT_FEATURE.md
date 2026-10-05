@@ -12,8 +12,14 @@
 | B4 | Active plan / history / delete endpoints | ☑ |
 | B5 | Exercise swap (catalog-based, no AI) | ☑ |
 | B6 | Account-deletion quota persistence, docs, Postman | ☑ |
+| B7–B11 | Revision 2: Session-based plan contract, goals, injury/condition split | ☑ |
+| B12 | Widened style day ranges + `recommendedDays` | ☑ |
+| B13 | Three-level model (remove `elite` level across DB, seed, and config) | ☑ |
+| B14 | Prompt builder overhaul (3-level volume table, split templates, time budget) | ☑ |
+| B15 | AI client hardening (max_tokens, length finish_reason, retry, validator) | ☑ |
+| B16 | Catalog audit, coverage tests, docs, and operations guide | ☑ |
 
-Original implementation baseline complete: **B1–B6** · Next revision phase: **B7**.
+Implementation complete: **B1–B16**.
 
 ## Revision 2 — Flexible workout plan (authoritative next work)
 
@@ -419,3 +425,43 @@ Tests: unit (candidate selection, exclusion of duplicates/contraindications), in
 | `NO_ALTERNATIVE_EXERCISE` | 422 | swap has no candidate |
 | `RATE_LIMIT_EXCEEDED` | 429 | generation or swap quota |
 | — (ExternalServiceError) | 502 | AI failure / invalid AI output |
+
+---
+
+## Revision 3 — Production hardening, three-level model, and widened ranges (B12–B16) ☑
+
+### 1. Widened Day Ranges & Recommended Days (B12)
+- All styles in `workoutOptionsConfig.js` support wider day ranges (`minDays` .. `maxDays`).
+- Every style exposes `recommendedDays` satisfying `minDays <= recommendedDays <= maxDays`.
+- Profiles allow any integer within the style range; the UI pre-selects `recommendedDays`.
+
+### 2. Three-Level Model (B13)
+- Difficulty levels are exactly three: `beginner` (مبتدی), `intermediate` (متوسط), `advanced` (پیشرفته).
+- `elite` has been permanently removed across:
+  - `workoutOptionsConfig.js` (`LEVELS`)
+  - `exerciseFilter.js` (`LEVEL_HIERARCHY`)
+  - `prisma/seedExercises.js` (all exercises normalized)
+  - `prisma/seedMetadata.js` (metadata item removed)
+  - DB Migration `20261005120000_remove_elite_level` (maps `Exercise.levels`, `WorkoutProfile.level`, and `WorkoutPlan.profileSnapshot` to `advanced`).
+  - Admin exercise creation/updates reject `elite` with 400.
+
+### 3. Prompt Builder Overhaul (B14)
+- 3-level volume guidelines table (Beginner: 8–12 sets/week RPE 6–7; Intermediate: 12–16 sets/week RPE 7–8; Advanced: 14–20 sets/week RPE 7.5–9).
+- Removed all mentions of "حرفه‌ای".
+- Conditional split templates selected dynamically by user's chosen `daysPerWeek`.
+- Session time-budget rule and two-discipline modality rules explicitly enforced in AI prompt.
+
+### 4. AI Client Hardening & Validator Additions (B15)
+- Configurable `max_tokens` (`AI_WORKOUT_MAX_TOKENS`, default 12000, capped at 16384).
+- Truncation detection (`finish_reason === 'length'`).
+- Exactly **one retry** on truncated completions, invalid JSON, or retryable schema errors; second failure throws 502 `ExternalServiceError`. Quota is consumed only after a successful generation.
+- Validator requires non-empty `focus`, enforces minimum main exercises by duration ($\ge 3$ when `sessionMinutes >= 30`, $\ge 2$ otherwise), estimates total session duration, and clamps `durationMin` to estimate when slightly over budget ($\le 1.15 \times \text{sessionMinutes}$).
+
+### 5. Catalog Audit & Consistency (B16)
+- Verified coverage across all $5 \times 3 \times 2 = 30$ discipline $\times$ level $\times$ location combinations (all have $\ge 14$ main exercises even with `none` equipment at home).
+- Unit test guard `tests/unit/workout/exerciseCatalogCoverage.test.js` prevents regressions.
+
+### Operations Runbook
+- **Deploy order**: Deploy backend release before releasing the new Flutter client.
+- **Migrations**: Liara / production automatically executes `npx prisma migrate deploy` on startup. The migration `20261005120000_remove_elite_level` runs safely in an isolated transaction.
+- **Seeds**: Never run seeds on production. The SQL migration is the authoritative mutation for existing production records.

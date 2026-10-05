@@ -330,7 +330,7 @@ Backend env required for push to work: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_E
 AI-generated workout plans (N sessions per week, no weekday binding) with safety screening, custom equipment/location filters, exercise catalog, and exercise swapping.
 
 ### Flow
-1. Load options: `GET /api/v1/workout-profile/options` (disciplines, styles, goals, levels, locations, equipment, injuries).
+1. Load options: `GET /api/v1/workout-profile/options` (disciplines, styles, goals, levels, locations, equipment, injuryAreas, medicalConditions).
 2. Save profile: `PUT /api/v1/workout-profile` (precondition: DietProfile must exist).
 3. Get current profile: `GET /api/v1/workout-profile`.
 4. Generate AI workout plan: `POST /api/v1/workout-plans/generate`.
@@ -339,13 +339,71 @@ AI-generated workout plans (N sessions per week, no weekday binding) with safety
 7. View history: `GET /api/v1/workout-plans/history?page=1&limit=10`.
 8. Delete plan: `DELETE /api/v1/workout-plans/:id`.
 
+### Key Contract Rules (Revision 3)
+- **Levels**: Exactly three levels: `beginner` (مبتدی), `intermediate` (متوسط), `advanced` (پیشرفته). `elite` is no longer supported.
+- **Styles**: Each style in `styles` includes `minDays`, `maxDays`, and `recommendedDays` (`minDays <= recommendedDays <= maxDays`). The Flutter UI should allow any integer in `minDays..maxDays` and pre-select `recommendedDays`.
+- **Session Minutes**: Suggestion chips (`[20, 30, 45, 60, 75, 90]`) with bounds `minSessionMinutes: 10` and `maxSessionMinutes: 180`. Any integer in `10..180` is valid.
+- **Injuries**: `injuryAreas` (max 2 body areas) and `medicalConditions` (conditions requiring physician referral or special precautions) are separate lists.
+- **Goals**: `primaryGoal` is required. Optional `secondaryGoal` must differ from primary. Both must be compatible with selected disciplines.
+
+### Options Response Example (`GET /api/v1/workout-profile/options`)
+```json
+{
+  "success": true,
+  "data": {
+    "disciplines": [
+      { "id": "bodybuilding", "label": "بدنسازی", "description": "..." }
+    ],
+    "styles": [
+      {
+        "id": "full_body",
+        "disciplineId": "bodybuilding",
+        "label": "فول بادی (Full Body)",
+        "minDays": 2,
+        "maxDays": 4,
+        "recommendedDays": 3,
+        "levels": ["beginner", "intermediate"]
+      }
+    ],
+    "goals": [
+      { "id": "muscle_gain", "label": "عضله‌سازی و افزایش حجم", "compatibleDisciplines": ["bodybuilding", "fitness"] }
+    ],
+    "levels": [
+      { "id": "beginner", "label": "مبتدی", "description": "کمتر از ۶ ماه سابقه" },
+      { "id": "intermediate", "label": "متوسط", "description": "۶ ماه تا ۲ سال سابقه" },
+      { "id": "advanced", "label": "پیشرفته", "description": "بیش از ۲ سال سابقه" }
+    ],
+    "minSessionMinutes": 10,
+    "maxSessionMinutes": 180,
+    "sessionMinutes": [20, 30, 45, 60, 75, 90],
+    "locations": [
+      { "id": "gym", "label": "باشگاه ورزشی" },
+      { "id": "home", "label": "خانه" }
+    ],
+    "equipment": [
+      { "id": "none", "label": "وزن بدن (بدون ابزار)" }
+    ],
+    "injuryAreas": [
+      { "id": "knee", "label": "آسیب مفصل زانو" }
+    ],
+    "medicalConditions": [
+      { "id": "heart_condition", "label": "بیماری‌های قلبی عروقی", "requiresReferral": true }
+    ]
+  }
+}
+```
+
 ### Error Codes for Workout Feature
 
 | HTTP | code | When |
 |------|------|------|
 | 400 | — | Missing DietProfile or WorkoutProfile / invalid payload |
-| 422 | `MEDICAL_REFERRAL_REQUIRED` | Pain level >= 7 or referral injury selected |
+| 422 | `MEDICAL_REFERRAL_REQUIRED` | Pain level >= 7 or referral condition selected |
 | 422 | `NO_ALTERNATIVE_EXERCISE` | No candidate exercise found for swap |
 | 429 | `RATE_LIMIT_EXCEEDED` | 3 full generations / 7 days or 5 swaps / Tehran day exceeded |
 | 502 | — | AI provider failure or invalid AI output |
+
+### Operations & Deployment Note
+- **Deployment Sequence**: The backend must be deployed **before** the new Flutter release is published.
+- **Database Migrations**: Deploying the backend container runs `npx prisma migrate deploy` automatically, which applies the `20261005120000_remove_elite_level` migration.
 
