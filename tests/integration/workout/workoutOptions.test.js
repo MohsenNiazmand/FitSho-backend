@@ -91,5 +91,13 @@ describe('GET /api/v1/workout-profile/options', () => {
       expect(typeof lvl.description).toBe('string');
       expect(lvl.description.length).toBeGreaterThan(0);
     });
+
+    // Phase B12: styles expose recommendedDays satisfying minDays <= recommendedDays <= maxDays
+    data.styles.forEach((style) => {
+      expect(style).toHaveProperty('recommendedDays');
+      expect(Number.isInteger(style.recommendedDays)).toBe(true);
+      expect(style.recommendedDays).toBeGreaterThanOrEqual(style.minDays);
+      expect(style.recommendedDays).toBeLessThanOrEqual(style.maxDays);
+    });
   });
 });

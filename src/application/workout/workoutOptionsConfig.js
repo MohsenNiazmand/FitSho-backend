@@ -34,7 +34,8 @@ export const STYLES = [
     label: 'فول بادی (Full Body)',
     description: 'تمرین کل گروه‌های عضلانی اصلی در هر جلسه. مناسب افراد مبتدی تا متوسط.',
     minDays: 2,
-    maxDays: 3,
+    maxDays: 4,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate'],
   },
   {
@@ -42,8 +43,9 @@ export const STYLES = [
     disciplineId: 'bodybuilding',
     label: 'بالاتنه / پایین‌تنه (Upper / Lower)',
     description: 'تفکیک برنامه به جلسات مجزای بالاتنه و پایین‌تنه.',
-    minDays: 4,
-    maxDays: 4,
+    minDays: 2,
+    maxDays: 6,
+    recommendedDays: 4,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -53,6 +55,7 @@ export const STYLES = [
     description: 'تفکیک حرکات بر اساس الگوی هل‌دادن (پوش)، کشش (پول) و عضلات پا (لگ).',
     minDays: 3,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['intermediate', 'advanced'],
   },
   {
@@ -60,8 +63,9 @@ export const STYLES = [
     disciplineId: 'bodybuilding',
     label: 'تفکیکی تک‌عضله‌ای (Bro Split)',
     description: 'تمرین کامل یک یا دو گروه عضلانی خاص در هر جلسه تمرینی.',
-    minDays: 5,
-    maxDays: 5,
+    minDays: 3,
+    maxDays: 6,
+    recommendedDays: 5,
     levels: ['intermediate', 'advanced'],
   },
   {
@@ -69,8 +73,9 @@ export const STYLES = [
     disciplineId: 'bodybuilding',
     label: 'قدرت و هیپرتروفی (PHUL)',
     description: 'ترکیب روزهای تمرین قدرتی سنگین با روزهای تمرین حجم‌دهی و هیپرتروفی.',
-    minDays: 4,
-    maxDays: 4,
+    minDays: 3,
+    maxDays: 5,
+    recommendedDays: 4,
     levels: ['intermediate', 'advanced'],
   },
   {
@@ -78,8 +83,9 @@ export const STYLES = [
     disciplineId: 'bodybuilding',
     label: 'قدرت ۵×۵ (Strength 5x5)',
     description: 'تمرینات چندمفصلی سنگین با ۵ ست و ۵ تکرار برای افزایش حداکثر قدرت پایه.',
-    minDays: 3,
-    maxDays: 3,
+    minDays: 2,
+    maxDays: 4,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
 
@@ -91,6 +97,7 @@ export const STYLES = [
     description: 'تناوب بین بازه‌های فعالیت شدید و استراحت کوتاه برای چربی‌سوزی سریع.',
     minDays: 2,
     maxDays: 4,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -100,6 +107,7 @@ export const STYLES = [
     description: 'مجموعه‌ای از حرکات متوالی با حداقل استراحت بین ایستگاه‌ها.',
     minDays: 2,
     maxDays: 5,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -109,6 +117,7 @@ export const STYLES = [
     description: 'تمرینات کاربردی برای تعادل، چابکی و تقویت الگوی حرکتی روزمره.',
     minDays: 2,
     maxDays: 5,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -118,6 +127,7 @@ export const STYLES = [
     description: 'تمرینات بدون تجهیزات و متکی بر وزن بدن برای تقویت کنترل بدنی.',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -127,6 +137,7 @@ export const STYLES = [
     description: 'ترکیب تمرینات قدرتی، استقامتی و هوازی برای آمادگی همه‌جانبه.',
     minDays: 3,
     maxDays: 5,
+    recommendedDays: 4,
     levels: ['intermediate', 'advanced'],
   },
 
@@ -138,6 +149,7 @@ export const STYLES = [
     description: 'تمرینات ثبات‌دهنده کور و ستون فقرات برای کاهش فشار بر دیسک کمر.',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -147,6 +159,7 @@ export const STYLES = [
     description: 'تقویت عضلات چهارسر و همسترینگ جهت ثبات مفصل زانو.',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -156,6 +169,7 @@ export const STYLES = [
     description: 'تقویت روتاتور کاف و عضلات ثبات‌دهنده کتف برای رفع درد شانه.',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -165,6 +179,7 @@ export const STYLES = [
     description: 'اصلاح سندرم سر به جلو و گردپشتی شانه.',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -174,6 +189,7 @@ export const STYLES = [
     description: 'اصلاح قوس‌های غیرطبیعی ستون فقرات (قوز پشتی و گودی کمر).',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -183,6 +199,7 @@ export const STYLES = [
     description: 'تمرینات تقویت عضلات کف پا و بهبود ثبات مچ پا.',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
 
@@ -194,6 +211,7 @@ export const STYLES = [
     description: 'برنامه پیاده‌روی هوازی تدریجی برای مبتدیان و سلامت عمومی.',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate'],
   },
   {
@@ -203,6 +221,7 @@ export const STYLES = [
     description: 'برنامه تدریجی تناوب پیاده‌روی و دویدن برای رسیدن به ۵ کیلومتر.',
     minDays: 3,
     maxDays: 4,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate'],
   },
   {
@@ -212,6 +231,7 @@ export const STYLES = [
     description: 'تمرینات هوازی مداوم با شدتی یکنواخت و ملایم.',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -221,6 +241,7 @@ export const STYLES = [
     description: 'تناوب بین بازه‌های سرعت بالا و بازه‌های ریکاوری.',
     minDays: 2,
     maxDays: 5,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
 
@@ -232,6 +253,7 @@ export const STYLES = [
     description: 'تمرینات کششی ایستا و پویا برای افزایش انعطاف کلی بدن.',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -241,6 +263,7 @@ export const STYLES = [
     description: 'تمرینات اختصاصی روان‌سازی مفاصل و افزایش دامنه حرکتی.',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -250,6 +273,7 @@ export const STYLES = [
     description: 'تمرینات پایه یوگا برای انعطاف، تعادل و تمرکز ذهن و بدن.',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
   {
@@ -259,6 +283,7 @@ export const STYLES = [
     description: 'تمرینات کنترل بدنی و تقویت عضلات عمقی کور.',
     minDays: 2,
     maxDays: 6,
+    recommendedDays: 3,
     levels: ['beginner', 'intermediate', 'advanced'],
   },
 ];

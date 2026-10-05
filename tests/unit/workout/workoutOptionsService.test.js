@@ -34,7 +34,13 @@ describe('WorkoutOptionsService Unit Tests', () => {
       expect(s).toHaveProperty('disciplineId');
       expect(s).toHaveProperty('minDays');
       expect(s).toHaveProperty('maxDays');
+      expect(s).toHaveProperty('recommendedDays');
+      expect(Number.isInteger(s.recommendedDays)).toBe(true);
       expect(Array.isArray(s.levels)).toBe(true);
+      expect(s.minDays).toBeGreaterThanOrEqual(options.minDaysPerWeek);
+      expect(s.recommendedDays).toBeGreaterThanOrEqual(s.minDays);
+      expect(s.maxDays).toBeGreaterThanOrEqual(s.recommendedDays);
+      expect(s.maxDays).toBeLessThanOrEqual(options.maxDaysPerWeek);
     });
 
     options.goals.forEach((g) => {
