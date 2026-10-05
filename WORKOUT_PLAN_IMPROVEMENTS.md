@@ -24,8 +24,8 @@
 | B12 | Flexible day ranges per style + `recommendedDays` | none (old app benefits immediately) | ☑ |
 | B13 | Remove `elite`, merge into `advanced` (config, data, seeds, metadata) | none; FA5 in Flutter | ☑ |
 | B14 | Workout prompt rewrite | none | ☑ |
-| B15 | AI client + validator hardening | none | ☐ |
-| B16 | Catalog consistency audit, docs, Postman, final integration | all | ☐ |
+| B15 | AI client + validator hardening | none | ☑ |
+| B16 | Catalog consistency audit, docs, Postman, final integration | all | ☑ |
 
 Deployment order: **deploy backend first, then release the Flutter update.**
 
