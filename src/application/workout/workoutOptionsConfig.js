@@ -347,11 +347,6 @@ export const LEVELS = [
     label: 'پیشرفته',
     description: 'بیش از ۲ سال سابقه',
   },
-  {
-    id: 'elite',
-    label: 'حرفه‌ای',
-    description: 'ورزشکار حرفه‌ای و باسابقه',
-  },
 ];
 
 export const MIN_SESSION_MINUTES = 10;

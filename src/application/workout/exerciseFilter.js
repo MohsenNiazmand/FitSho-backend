@@ -23,7 +23,6 @@ export const LEVEL_HIERARCHY = {
   beginner: 1,
   intermediate: 2,
   advanced: 3,
-  elite: 4,
 };
 
 export const ALWAYS_AVAILABLE_EQUIPMENT = new Set(['none', 'bodyweight']);

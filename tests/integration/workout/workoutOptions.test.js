@@ -86,7 +86,11 @@ describe('GET /api/v1/workout-profile/options', () => {
     expect(data.minSessionMinutes).toBe(10);
     expect(data.maxSessionMinutes).toBe(180);
 
-    // Revision 2: levels have description field
+    // Revision 2 & Phase B13: levels has exactly 3 items and description field
+    expect(data.levels).toHaveLength(3);
+    const levelIds = data.levels.map((l) => l.id);
+    expect(levelIds).toEqual(['beginner', 'intermediate', 'advanced']);
+    expect(levelIds).not.toContain('elite');
     data.levels.forEach((lvl) => {
       expect(typeof lvl.description).toBe('string');
       expect(lvl.description.length).toBeGreaterThan(0);

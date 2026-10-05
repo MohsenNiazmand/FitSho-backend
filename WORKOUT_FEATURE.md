@@ -129,7 +129,11 @@ The plan `profileSnapshot` stores `disciplines`, `styles`, `primaryGoal`, `secon
 
 - Update `docs/flutter-client-integration.md`, README feature/endpoint/error documentation, and Postman workout requests/examples for `sessions`, `sessionId`, `primaryGoal`, `secondaryGoal`, `injuryAreas`, `medicalConditions`, level `description`, and custom duration bounds.
 - Add integration coverage for options shape, profile save/read with revised fields, active plan/history session shape, session-based swap, and generation refusal for medical referral. Ensure old fixtures are migrated or updated.
-- Run workout unit tests, workout integration tests (Redis/Postgres available as needed), then full `npm test`; report environment blockers rather than marking tests passed without execution.
+## Revision phase B13 — Remove elite level and merge into advanced ☑
+
+- The `elite` level was removed from `workoutOptionsConfig.js`, `LEVEL_HIERARCHY`, metadata, and exercise seeds. All exercises previously requiring `elite` are now accessible at `advanced`.
+- `GET /workout-profile/options` returns exactly three levels: `beginner`, `intermediate`, `advanced`.
+- Data migration maps `Exercise.levels`, `WorkoutProfile.level`, and `WorkoutPlan.profileSnapshot` from `elite` to `advanced`.
 
 ### Backend completion guardrails
 

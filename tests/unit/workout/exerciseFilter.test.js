@@ -21,7 +21,7 @@ describe('exerciseFilter - Comprehensive Acceptance & Unit Tests', () => {
       secondaryMuscles: ['arms'],
       equipment: ['bodyweight'],
       locations: ['gym', 'home'],
-      levels: ['beginner', 'intermediate', 'advanced', 'elite'],
+      levels: ['beginner', 'intermediate', 'advanced'],
       disciplines: ['fitness'],
       contraindications: [],
     },
@@ -77,7 +77,7 @@ describe('exerciseFilter - Comprehensive Acceptance & Unit Tests', () => {
       secondaryMuscles: ['legs', 'glutes'],
       equipment: ['barbell'],
       locations: ['gym'],
-      levels: ['intermediate', 'advanced', 'elite'],
+      levels: ['intermediate', 'advanced'],
       disciplines: ['bodybuilding'],
       contraindications: ['lower_back'],
     },
@@ -107,6 +107,20 @@ describe('exerciseFilter - Comprehensive Acceptance & Unit Tests', () => {
       locations: ['gym', 'home'],
       levels: ['beginner', 'intermediate'],
       disciplines: ['corrective'],
+      contraindications: [],
+    },
+    // 8. Skill movement with advanced only (former elite-only)
+    {
+      key: 'muscle_up',
+      name: 'ماسل آپ',
+      category: 'strength',
+      pattern: 'pull',
+      primaryMuscle: 'back',
+      secondaryMuscles: ['arms', 'chest'],
+      equipment: ['bodyweight'],
+      locations: ['gym', 'home'],
+      levels: ['advanced'],
+      disciplines: ['fitness'],
       contraindications: [],
     },
   ];
@@ -176,6 +190,26 @@ describe('exerciseFilter - Comprehensive Acceptance & Unit Tests', () => {
 
       const keys = result.map((e) => e.id);
       expect(keys).not.toContain('barbell_deadlift'); // contraindication: lower_back
+    });
+
+    test('Phase B13: Advanced level user receives advanced-only exercises (former elite-only)', async () => {
+      const advancedResult = await filterCatalog({
+        disciplines: ['fitness'],
+        level: 'advanced',
+        location: 'home',
+        equipment: [],
+      });
+      const advancedKeys = advancedResult.map((e) => e.id);
+      expect(advancedKeys).toContain('muscle_up');
+
+      const intermediateResult = await filterCatalog({
+        disciplines: ['fitness'],
+        level: 'intermediate',
+        location: 'home',
+        equipment: [],
+      });
+      const intermediateKeys = intermediateResult.map((e) => e.id);
+      expect(intermediateKeys).not.toContain('muscle_up');
     });
 
     test('Point 7: EmptyExercisePoolError (422) is thrown when pool is empty', async () => {

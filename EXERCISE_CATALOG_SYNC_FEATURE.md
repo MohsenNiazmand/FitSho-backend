@@ -69,7 +69,7 @@
 - **ریشه مشکل:** `prisma/seedMetadata.js` مقادیر قدیمی `workout_type` را داشت، متادیتایی برای `location` و `discipline` ارائه نمی‌داد، بین اهداف (`weight_loss` در متادیتا در برابر `fat_loss` در کانفیگ، `rehabilitation` در برابر `pain_relief/posture_correction`) ناهماهنگی بود، و از همه مهم‌تر هرگز مقدار `AppMetadataVersion.version` را افزایش نمی‌داد؛ در نتیجه کلاینت‌ها همیشه نسخه کش‌شده را استفاده می‌کردند.
 - **راهکار:**
   - افزودن دسته‌های متادیتای `location` (`gym`, `home`) و `discipline` (همان ۵ رشته استاندارد).
-  - هماهنگ‌سازی کامل `goal` و افزودن سطح `elite` به سطوح ورزشی.
+  - هماهنگ‌سازی کامل `goal` و تنظیم سطوح ورزشی (سطح `elite` در فاز B13 به دلیل عدم پشتیبانی در کلاینت حذف و با `advanced` ادغام گردید).
   - اعمال خودکار افزایش نسخه در پایان سید متادیتا:
   ```javascript
   await prisma.appMetadataVersion.upsert({

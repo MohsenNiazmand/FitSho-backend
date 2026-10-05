@@ -22,7 +22,7 @@
 | Phase | Title | Flutter dependency | Status |
 |-------|-------|--------------------|--------|
 | B12 | Flexible day ranges per style + `recommendedDays` | none (old app benefits immediately) | ☑ |
-| B13 | Remove `elite`, merge into `advanced` (config, data, seeds, metadata) | none; FA5 in Flutter | ☐ |
+| B13 | Remove `elite`, merge into `advanced` (config, data, seeds, metadata) | none; FA5 in Flutter | ☑ |
 | B14 | Workout prompt rewrite | none | ☐ |
 | B15 | AI client + validator hardening | none | ☐ |
 | B16 | Catalog consistency audit, docs, Postman, final integration | all | ☐ |
@@ -106,11 +106,11 @@ field to the options payload so clients can highlight the ideal choice.
 - Seed-data guard test (above); migration fixture test if the repo has a pattern for it.
 
 **Checklist**
-- [ ] Config + hierarchy
-- [ ] Seeds rewritten (grep shows zero `elite` in `prisma/` and `src/`)
-- [ ] Data migration written and verified on a copy of dev data
-- [ ] Admin validation + panel label
-- [ ] Tests/docs updated
+- [x] Config + hierarchy
+- [x] Seeds rewritten (grep shows zero `elite` in `prisma/` and `src/`)
+- [x] Data migration written and verified on a copy of dev data
+- [x] Admin validation + panel label
+- [x] Tests/docs updated
 
 **Commit message**
 ```

@@ -349,5 +349,21 @@ describe('UpdateWorkoutProfileUseCase — Revision 2 contract', () => {
       expect(result.daysPerWeek).toBe(5);
     });
   });
+
+  // ────────────────────────────────────────────────────────────
+  // Phase B13: Remove elite level
+  // ────────────────────────────────────────────────────────────
+
+  describe('Phase B13: remove elite level', () => {
+    test('profile with level: elite is rejected with Invalid fitness level', async () => {
+      await expect(
+        useCase.execute('user_1', {
+          ...basePayload,
+          level: 'elite',
+        })
+      ).rejects.toThrow(/Invalid fitness level/);
+    });
+  });
 });
+
 

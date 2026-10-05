@@ -1,6 +1,20 @@
 import defaultPrisma from '../../infrastructure/database/prisma.js';
 import { ConflictError, NotFoundError, ValidationError } from '../../domain/errors/AppError.js';
 
+export const ALLOWED_EXERCISE_LEVELS = ['beginner', 'intermediate', 'advanced'];
+
+function validateLevels(levels) {
+  if (levels === undefined || levels === null) return;
+  if (!Array.isArray(levels)) {
+    throw new ValidationError('Exercise levels must be an array');
+  }
+  for (const lvl of levels) {
+    if (!ALLOWED_EXERCISE_LEVELS.includes(lvl)) {
+      throw new ValidationError(`Invalid exercise level: ${lvl}`);
+    }
+  }
+}
+
 export class AdminExerciseService {
   constructor(prisma = defaultPrisma) {
     this.prisma = prisma;
@@ -132,6 +146,8 @@ export class AdminExerciseService {
       throw new ConflictError(`Exercise with key '${normalizedKey}' already exists`);
     }
 
+    validateLevels(data.levels);
+
     const exercise = await this.prisma.exercise.create({
       data: {
         key: normalizedKey,
@@ -187,7 +203,10 @@ export class AdminExerciseService {
     if (data.secondaryMuscles !== undefined) updatePayload.secondaryMuscles = data.secondaryMuscles;
     if (data.equipment !== undefined) updatePayload.equipment = data.equipment;
     if (data.locations !== undefined) updatePayload.locations = data.locations;
-    if (data.levels !== undefined) updatePayload.levels = data.levels;
+    if (data.levels !== undefined) {
+      validateLevels(data.levels);
+      updatePayload.levels = data.levels;
+    }
     if (data.disciplines !== undefined) updatePayload.disciplines = data.disciplines;
     if (data.contraindications !== undefined) updatePayload.contraindications = data.contraindications;
     if (data.cue !== undefined) updatePayload.cue = data.cue;
