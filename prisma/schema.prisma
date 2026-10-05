@@ -130,6 +130,7 @@ model UsageQuota {
   createdAt                   DateTime  @default(now())
 }
 
+
 model WorkoutProfile {
   id                           String    @id @default(uuid())
   userId                       String    @unique
