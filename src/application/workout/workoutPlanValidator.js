@@ -39,20 +39,49 @@ export function validateAndNormalizeWorkoutPlan({ rawPlan, workoutProfile, allow
     const warmup = _normalizeExerciseList(rawSession.warmup, allowedMap, usedIds);
     const cooldown = _normalizeExerciseList(rawSession.cooldown, allowedMap, usedIds);
 
-    if (main.length < 2) {
+    const minMainCount = workoutProfile.sessionMinutes >= 30 ? 3 : 2;
+    if (main.length < minMainCount) {
       throw new ExternalServiceError('AI response does not match the expected workout schema');
     }
 
-    const durationMin = _toNumber(rawSession.durationMin, workoutProfile.sessionMinutes);
-    if (durationMin < 1 || durationMin > workoutProfile.sessionMinutes) {
+    const rawFocus = Array.isArray(rawSession.focus) ? rawSession.focus : [];
+    const focus = rawFocus.filter((f) => typeof f === 'string' && f.trim().length > 0);
+    if (focus.length === 0) {
       throw new ExternalServiceError('AI response does not match the expected workout schema');
+    }
+
+    const totalEstimatedSec = [...warmup, ...main, ...cooldown].reduce(
+      (sum, item) => sum + _calculateEstimatedExerciseSeconds(item),
+      0
+    );
+    const estimatedDurationMin = Math.max(1, Math.round(totalEstimatedSec / 60));
+    const maxAllowedDurationMin = Math.round(workoutProfile.sessionMinutes * 1.15);
+
+    if (estimatedDurationMin > maxAllowedDurationMin) {
+      console.warn(
+        `[workoutPlanValidator] Session ${sessionId} estimated duration (${estimatedDurationMin}m) exceeds limit (${workoutProfile.sessionMinutes}m * 1.15 = ${maxAllowedDurationMin}m)`
+      );
+      throw new ExternalServiceError('AI response does not match the expected workout schema');
+    }
+
+    const rawDurationMin = _toNumber(rawSession.durationMin, estimatedDurationMin);
+    if (rawDurationMin < 1 || rawDurationMin > maxAllowedDurationMin) {
+      throw new ExternalServiceError('AI response does not match the expected workout schema');
+    }
+
+    let durationMin = rawDurationMin;
+    if (rawDurationMin > workoutProfile.sessionMinutes || estimatedDurationMin > workoutProfile.sessionMinutes) {
+      console.warn(
+        `[workoutPlanValidator] Session ${sessionId} duration slightly exceeds sessionMinutes (${workoutProfile.sessionMinutes}m): raw=${rawDurationMin}m, estimated=${estimatedDurationMin}m. Clamping durationMin to estimate.`
+      );
+      durationMin = estimatedDurationMin;
     }
 
     normalizedSessions.push({
       sessionId,
       sessionNumber,
       title: rawSession.title || `جلسه ${sessionNumber}`,
-      focus: Array.isArray(rawSession.focus) ? rawSession.focus : [],
+      focus,
       durationMin,
       warmup,
       main,
@@ -132,4 +161,11 @@ function _toNumber(value, fallback = 0) {
   const parsed = Number(normalized);
 
   return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function _calculateEstimatedExerciseSeconds(item) {
+  const sets = Math.max(1, item.sets || 1);
+  const execSec = item.durationSec && item.durationSec > 0 ? item.durationSec : 40;
+  const restSec = typeof item.restSec === 'number' ? Math.max(0, item.restSec) : 60;
+  return sets * execSec + sets * restSec;
 }

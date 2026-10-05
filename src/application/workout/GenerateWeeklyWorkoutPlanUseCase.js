@@ -1,4 +1,8 @@
-import { MedicalReferralRequiredError, ValidationError } from '../../domain/errors/AppError.js';
+import {
+  MedicalReferralRequiredError,
+  ValidationError,
+  ExternalServiceError,
+} from '../../domain/errors/AppError.js';
 import { WorkoutRateLimitService } from '../rateLimit/WorkoutRateLimitService.js';
 import { WorkoutOptionsService } from './WorkoutOptionsService.js';
 import { WorkoutPlanPromptBuilder } from './WorkoutPlanPromptBuilder.js';
@@ -50,24 +54,46 @@ export class GenerateWeeklyWorkoutPlanUseCase {
       throw new ValidationError('No exercises available matching your profile criteria');
     }
 
-    // 6. Build prompt & call AI client
+    // 6. Build prompt & call AI client with single retry
     const { systemPrompt, userPrompt } = this.workoutPlanPromptBuilder.build({
       dietProfile,
       workoutProfile,
       allowedExercises,
     });
 
-    const rawPlan = await this.workoutPlanAiClient.generate({
-      system: systemPrompt,
-      user: userPrompt,
-    });
+    let normalizedPlan;
+    const MAX_ATTEMPTS = 2;
 
-    // 7. Validate & Normalize
-    const normalizedPlan = validateAndNormalizeWorkoutPlan({
-      rawPlan,
-      workoutProfile,
-      allowedExercises,
-    });
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      try {
+        const rawPlan = await this.workoutPlanAiClient.generate({
+          system: systemPrompt,
+          user: userPrompt,
+          maxRetries: 0,
+        });
+
+        normalizedPlan = validateAndNormalizeWorkoutPlan({
+          rawPlan,
+          workoutProfile,
+          allowedExercises,
+        });
+
+        break;
+      } catch (error) {
+        const isRetryable =
+          error instanceof ExternalServiceError &&
+          error.message !== 'AI API key is not configured';
+
+        if (attempt < MAX_ATTEMPTS && isRetryable) {
+          console.warn(
+            `[GenerateWeeklyWorkoutPlanUseCase] Attempt ${attempt} failed (${error.message}). Retrying once...`
+          );
+          continue;
+        }
+
+        throw error;
+      }
+    }
 
     // 8. Profile Snapshot
     const profileSnapshot = {

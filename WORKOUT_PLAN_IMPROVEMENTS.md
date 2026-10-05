@@ -183,9 +183,9 @@ of two-discipline profiles. Remove the outdated 3-day bro split example.
 - Time-estimate and min-main-count cases; boundaries.
 
 **Checklist**
-- [ ] Configurable `max_tokens` + truncation detection
-- [ ] Single retry with quota safety
-- [ ] Validator additions + tests
+- [x] Configurable `max_tokens` + truncation detection
+- [x] Single retry with quota safety
+- [x] Validator additions + tests
 
 **Commit message**
 ```

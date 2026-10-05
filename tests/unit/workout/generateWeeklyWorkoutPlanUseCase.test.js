@@ -2,6 +2,7 @@ import { jest } from '@jest/globals';
 import prisma from '../../../src/infrastructure/database/prisma.js';
 import { GenerateWeeklyWorkoutPlanUseCase } from '../../../src/application/workout/GenerateWeeklyWorkoutPlanUseCase.js';
 import {
+  ExternalServiceError,
   MedicalReferralRequiredError,
   ValidationError,
 } from '../../../src/domain/errors/AppError.js';
@@ -40,11 +41,13 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
         sessionId: 'session_1',
         sessionNumber: 1,
         title: 'جلسه ۱',
+        focus: ['chest'],
         durationMin: 60,
         warmup: [{ exerciseId: 'arm_circles', sets: 2, reps: '10', restSec: 30, rpe: 5 }],
         main: [
           { exerciseId: 'db_bench_press', sets: 3, reps: '8-10', restSec: 90, rpe: 8 },
           { exerciseId: 'push_up', sets: 3, reps: '12', restSec: 60, rpe: 7 },
+          { exerciseId: 'lat_pulldown', sets: 3, reps: '10', restSec: 60, rpe: 7 },
         ],
         cooldown: [],
       },
@@ -52,11 +55,13 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
         sessionId: 'session_2',
         sessionNumber: 2,
         title: 'جلسه ۲',
+        focus: ['back'],
         durationMin: 60,
         warmup: [{ exerciseId: 'arm_circles', sets: 2, reps: '10', restSec: 30, rpe: 5 }],
         main: [
           { exerciseId: 'lat_pulldown', sets: 3, reps: '10', restSec: 90, rpe: 8 },
           { exerciseId: 'bent_over_db_row', sets: 3, reps: '10', restSec: 60, rpe: 8 },
+          { exerciseId: 'push_up', sets: 3, reps: '10', restSec: 60, rpe: 7 },
         ],
         cooldown: [],
       },
@@ -64,11 +69,13 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
         sessionId: 'session_3',
         sessionNumber: 3,
         title: 'جلسه ۳',
+        focus: ['chest', 'back'],
         durationMin: 60,
         warmup: [{ exerciseId: 'arm_circles', sets: 2, reps: '10', restSec: 30, rpe: 5 }],
         main: [
           { exerciseId: 'db_bench_press', sets: 3, reps: '10', restSec: 90, rpe: 8 },
           { exerciseId: 'lat_pulldown', sets: 3, reps: '10', restSec: 90, rpe: 8 },
+          { exerciseId: 'bent_over_db_row', sets: 3, reps: '10', restSec: 60, rpe: 8 },
         ],
         cooldown: [],
       },
@@ -183,5 +190,33 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
 
     await expect(useCase.execute('user_1')).rejects.toThrow('quota');
     expect(mockAiClient.generate).not.toHaveBeenCalled();
+  });
+
+  test('valid second attempt succeeds and consumes quota once', async () => {
+    mockAiClient.generate
+      .mockRejectedValueOnce(
+        new ExternalServiceError('AI workout plan generation was truncated due to token limit')
+      )
+      .mockResolvedValueOnce(validRawAiPlan);
+
+    const result = await useCase.execute('user_1');
+
+    expect(mockAiClient.generate).toHaveBeenCalledTimes(2);
+    expect(mockRateLimitService.checkAndTrackFullGeneration).toHaveBeenCalledTimes(1);
+    expect(mockWorkoutPlanRepo.archiveActiveByUserId).toHaveBeenCalledTimes(1);
+    expect(mockWorkoutPlanRepo.create).toHaveBeenCalledTimes(1);
+    expect(result).toHaveProperty('id', 'plan_new');
+  });
+
+  test('two failures in AI generation throw ExternalServiceError and never consume quota', async () => {
+    mockAiClient.generate.mockRejectedValue(
+      new ExternalServiceError('AI returned invalid JSON for workout plan')
+    );
+
+    await expect(useCase.execute('user_1')).rejects.toThrow(ExternalServiceError);
+    expect(mockAiClient.generate).toHaveBeenCalledTimes(2);
+    expect(mockRateLimitService.checkAndTrackFullGeneration).not.toHaveBeenCalled();
+    expect(mockWorkoutPlanRepo.archiveActiveByUserId).not.toHaveBeenCalled();
+    expect(mockWorkoutPlanRepo.create).not.toHaveBeenCalled();
   });
 });

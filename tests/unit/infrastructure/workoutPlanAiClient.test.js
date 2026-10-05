@@ -39,4 +39,127 @@ describe('WorkoutPlanAiClient', () => {
       logSpy.mockRestore();
     }
   });
+
+  it('uses configurable workoutMaxTokens and passes it in chat completions request', async () => {
+    const httpClient = {
+      post: jest.fn().mockResolvedValue({
+        data: {
+          choices: [
+            {
+              finish_reason: 'stop',
+              message: { content: JSON.stringify({ sessions: [] }) },
+            },
+          ],
+        },
+      }),
+    };
+
+    const client = new WorkoutPlanAiClient({
+      apiKey: 'test-key',
+      baseURL: 'https://api.test',
+      model: 'test-model',
+      workoutMaxTokens: 14000,
+      httpClient,
+    });
+
+    const result = await client.generate({ system: 'sys', user: 'usr' });
+    expect(result).toEqual({ sessions: [] });
+    expect(httpClient.post).toHaveBeenCalledWith(
+      '/chat/completions',
+      expect.objectContaining({ max_tokens: 14000 }),
+      expect.any(Object)
+    );
+  });
+
+  it('retries once when finish_reason is length and succeeds on second attempt', async () => {
+    const httpClient = {
+      post: jest
+        .fn()
+        .mockResolvedValueOnce({
+          data: {
+            choices: [
+              {
+                finish_reason: 'length',
+                message: { content: '{"sessions": [' },
+              },
+            ],
+          },
+        })
+        .mockResolvedValueOnce({
+          data: {
+            choices: [
+              {
+                finish_reason: 'stop',
+                message: { content: JSON.stringify({ sessions: [{ sessionId: 'session_1' }] }) },
+              },
+            ],
+          },
+        }),
+    };
+
+    const client = new WorkoutPlanAiClient({
+      apiKey: 'test-key',
+      baseURL: 'https://api.test',
+      model: 'test-model',
+      httpClient,
+    });
+
+    const result = await client.generate({ system: 'sys', user: 'usr' });
+    expect(result).toEqual({ sessions: [{ sessionId: 'session_1' }] });
+    expect(httpClient.post).toHaveBeenCalledTimes(2);
+  });
+
+  it('throws ExternalServiceError when both attempts fail due to truncated response (finish_reason: length)', async () => {
+    const httpClient = {
+      post: jest.fn().mockResolvedValue({
+        data: {
+          choices: [
+            {
+              finish_reason: 'length',
+              message: { content: '{"sessions": [' },
+            },
+          ],
+        },
+      }),
+    };
+
+    const client = new WorkoutPlanAiClient({
+      apiKey: 'test-key',
+      baseURL: 'https://api.test',
+      model: 'test-model',
+      httpClient,
+    });
+
+    await expect(client.generate({ system: 'sys', user: 'usr' })).rejects.toThrow(
+      /AI workout plan generation was truncated due to token limit/
+    );
+    expect(httpClient.post).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries once on invalid JSON and throws ExternalServiceError when second attempt also fails', async () => {
+    const httpClient = {
+      post: jest.fn().mockResolvedValue({
+        data: {
+          choices: [
+            {
+              finish_reason: 'stop',
+              message: { content: 'not valid json at all {{<' },
+            },
+          ],
+        },
+      }),
+    };
+
+    const client = new WorkoutPlanAiClient({
+      apiKey: 'test-key',
+      baseURL: 'https://api.test',
+      model: 'test-model',
+      httpClient,
+    });
+
+    await expect(client.generate({ system: 'sys', user: 'usr' })).rejects.toThrow(
+      /AI returned invalid JSON for workout plan/
+    );
+    expect(httpClient.post).toHaveBeenCalledTimes(2);
+  });
 });
