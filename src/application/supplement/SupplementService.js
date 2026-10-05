@@ -83,9 +83,7 @@ export class SupplementService {
       throw new ValidationError('linkedMealSlot is invalid');
     }
 
-    // times is only required when the supplement has no meal to piggyback on —
-    // a supplement pinned to a meal slot is reminded as part of that meal's
-    // own notification instead of getting a separate schedule.
+    // times is only required when the supplement is not linked to a meal slot.
     if (times !== undefined && times !== null && !Array.isArray(times)) {
       throw new ValidationError('times must be an array of HH:mm strings');
     }

@@ -39,6 +39,7 @@ async function resolveAuthenticatedUser(authorizationHeader) {
     deviceId: payload.deviceId,
     mobileNumber: user.mobile,
     name: user.name,
+    role: user.role,
   };
 }
 

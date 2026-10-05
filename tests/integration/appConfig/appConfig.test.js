@@ -28,6 +28,7 @@ describe('GET /api/v1/app-config', () => {
         minSupportedVersion: expect.any(String),
         forceUpdate: expect.any(Boolean),
         updateUrl: expect.anything(),
+        releaseNotes: expect.any(Array),
       },
     });
   });

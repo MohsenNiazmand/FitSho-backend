@@ -17,56 +17,80 @@ export class DietPlanAiClient extends IDietPlanGenerator {
     this.httpClient = httpClient ?? axios.create({ baseURL: this.baseURL });
   }
 
-  async generate({ system, user }) {
+  async generate({ system, user }, maxRetries = 1) {
     if (!this.apiKey) {
       throw new ExternalServiceError('AI API key is not configured');
     }
 
-    try {
-      const response = await this.httpClient.post(
-        '/chat/completions',
-        {
-          model: this.model,
-          messages: [
-            { role: 'system', content: system },
-            { role: 'user', content: user },
-          ],
-          response_format: { type: 'json_object' },
-          temperature: 0.1, // Minimal creativity for strict JSON consistency
-          max_tokens: 8000, // Sufficient overhead for a full 7-day Persian diet JSON
-          stream: false,
-        },
-        {
-          headers: {
-            Authorization: `Bearer ${this.apiKey}`,
-            'Content-Type': 'application/json',
-          },
-        }
-      );
+    let lastError;
 
-      const content = response?.data?.choices?.[0]?.message?.content ?? '';
-      let plan;
-
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
-        plan = extractAndParseJSON(content);
-      } catch {
-        throw new ExternalServiceError('AI returned invalid JSON for diet plan');
+        const response = await this.httpClient.post(
+          '/chat/completions',
+          {
+            model: this.model,
+            messages: [
+              { role: 'system', content: system },
+              { role: 'user', content: user },
+            ],
+            response_format: { type: 'json_object' },
+            temperature: 0.1, // Minimal creativity for strict JSON consistency
+            max_tokens: 8000, // Sufficient overhead for a full 7-day Persian diet JSON
+            stream: false,
+          },
+          {
+            headers: {
+              Authorization: `Bearer ${this.apiKey}`,
+              'Content-Type': 'application/json',
+            },
+          }
+        );
+
+        const content = response?.data?.choices?.[0]?.message?.content ?? '';
+        let plan;
+
+        try {
+          plan = extractAndParseJSON(content);
+        } catch {
+          throw new ExternalServiceError('AI returned invalid JSON for diet plan');
+        }
+
+        plan = this._normalizePlan(plan);
+
+        if (!this._isValidPlan(plan)) {
+          throw new ExternalServiceError('AI response does not match the expected diet plan schema');
+        }
+
+        return plan;
+      } catch (error) {
+        lastError = error;
+
+        if (attempt < maxRetries && error.message !== 'AI API key is not configured') {
+          console.warn(`[DietPlanAiClient] Attempt ${attempt + 1} failed (${error.message}). Retrying...`);
+          continue;
+        }
+
+        if (error instanceof ExternalServiceError) {
+          throw error;
+        }
+
+        const providerMessage = error?.response?.data?.error?.message ?? error?.response?.data?.message;
+        console.error('[DietPlanAiClient] AI request failed', {
+          status: error?.response?.status ?? null,
+          code: error?.code ?? null,
+          model: this.model,
+          providerMessage:
+            typeof providerMessage === 'string'
+              ? providerMessage.replace(/[\r\n\t]/g, ' ').slice(0, 300)
+              : null,
+        });
+
+        throw new ExternalServiceError('Failed to reach AI API for diet plan');
       }
-
-      plan = this._normalizePlan(plan);
-
-      if (!this._isValidPlan(plan)) {
-        throw new ExternalServiceError('AI response does not match the expected diet plan schema');
-      }
-
-      return plan;
-    } catch (error) {
-      if (error instanceof ExternalServiceError) {
-        throw error;
-      }
-
-      throw new ExternalServiceError('Failed to reach AI API for diet plan');
     }
+
+    throw lastError;
   }
 
   _normalizePlan(plan) {

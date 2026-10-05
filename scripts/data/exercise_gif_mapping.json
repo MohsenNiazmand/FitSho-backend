@@ -1,0 +1,778 @@
+{
+  "barbell_bench_press": {
+    "exerciseId": "EIeI8Vf",
+    "exerciseDbName": "barbell bench press"
+  },
+  "incline_barbell_bench_press": {
+    "exerciseId": "3TZduzM",
+    "exerciseDbName": "barbell incline bench press"
+  },
+  "decline_barbell_bench_press": {
+    "exerciseId": "GrO65fd",
+    "exerciseDbName": "barbell decline bench press"
+  },
+  "dumbbell_bench_press": {
+    "exerciseId": "SpYC0Kp",
+    "exerciseDbName": "dumbbell bench press"
+  },
+  "dumbbell_fly": {
+    "exerciseId": "yz9nUhF",
+    "exerciseDbName": "dumbbell fly"
+  },
+  "incline_dumbbell_fly": {
+    "exerciseId": "ESOd5Pl",
+    "exerciseDbName": "dumbbell incline fly"
+  },
+  "machine_chest_press": {
+    "exerciseId": "DOoWcnA",
+    "exerciseDbName": "Machine Chest Press"
+  },
+  "machine_incline_chest_press": {
+    "exerciseId": "jHAnWmT",
+    "exerciseDbName": "Machine Incline Chest Press"
+  },
+  "dumbbell_pullover": {
+    "exerciseId": "9XjtHvS",
+    "exerciseDbName": "dumbbell pullover"
+  },
+  "diamond_push_up": {
+    "exerciseId": "soIB2rj",
+    "exerciseDbName": "diamond push-up"
+  },
+  "incline_push_up": {
+    "exerciseId": "B1EVP9F",
+    "exerciseDbName": "incline push-up"
+  },
+  "decline_push_up": {
+    "exerciseId": "i5cEhka",
+    "exerciseDbName": "decline push-up"
+  },
+  "chest_dip": {
+    "exerciseId": "9WTm7dq",
+    "exerciseDbName": "chest dip"
+  },
+  "bent_over_barbell_row": {
+    "exerciseId": "eZyBC3j",
+    "exerciseDbName": "barbell bent over row"
+  },
+  "seated_cable_row": {
+    "exerciseId": "A3P4O0R",
+    "exerciseDbName": "cable seated row"
+  },
+  "hyperextension": {
+    "exerciseId": "zhMwOwE",
+    "exerciseDbName": "hyperextension"
+  },
+  "straight_arm_cable_pulldown": {
+    "exerciseId": "x69MAlq",
+    "exerciseDbName": "cable straight arm pulldown"
+  },
+  "wide_grip_pull_up": {
+    "exerciseId": "Qqi7bko",
+    "exerciseDbName": "Wide-Grip Pull-Up"
+  },
+  "chin_up": {
+    "exerciseId": "dVeWXf2",
+    "exerciseDbName": "chin-up"
+  },
+  "neutral_grip_pull_up": {
+    "exerciseId": "0V2YQjW",
+    "exerciseDbName": "Pull-Up (Neutral Grip)"
+  },
+  "inverted_row": {
+    "exerciseId": "1YUWDNZ",
+    "exerciseDbName": "inverted row"
+  },
+  "barbell_front_squat": {
+    "exerciseId": "zG0zs85",
+    "exerciseDbName": "barbell front squat"
+  },
+  "jump_squat": {
+    "exerciseId": "LIlE5Tn",
+    "exerciseDbName": "jump squat"
+  },
+  "machine_shoulder_press": {
+    "exerciseId": "67n3r98",
+    "exerciseDbName": "Machine Shoulder Press"
+  },
+  "dumbbell_lateral_raise": {
+    "exerciseId": "DsgkuIt",
+    "exerciseDbName": "dumbbell lateral raise"
+  },
+  "single_arm_cable_lateral_raise": {
+    "exerciseId": "myJeTAe",
+    "exerciseDbName": "Cable Single-Arm Lateral Raise"
+  },
+  "dumbbell_front_raise": {
+    "exerciseId": "3eGE2JC",
+    "exerciseDbName": "dumbbell front raise"
+  },
+  "cable_front_raise": {
+    "exerciseId": "u2X71Np",
+    "exerciseDbName": "cable front raise"
+  },
+  "cable_upright_row": {
+    "exerciseId": "cALKspW",
+    "exerciseDbName": "cable upright row"
+  },
+  "barbell_shrug": {
+    "exerciseId": "dG7tG5y",
+    "exerciseDbName": "barbell shrug"
+  },
+  "dumbbell_shrug": {
+    "exerciseId": "NJzBsGJ",
+    "exerciseDbName": "dumbbell shrug"
+  },
+  "incline_dumbbell_curl": {
+    "exerciseId": "ae9UoXQ",
+    "exerciseDbName": "dumbbell incline curl"
+  },
+  "machine_preacher_curl": {
+    "exerciseId": "b6hQYMb",
+    "exerciseDbName": "Machine Preacher Curl"
+  },
+  "machine_triceps_extension": {
+    "exerciseId": "Ser9eQp",
+    "exerciseDbName": "Machine Triceps Extension"
+  },
+  "sit_up": {
+    "exerciseId": "Bn6TXyO",
+    "exerciseDbName": "sit-up"
+  },
+  "decline_sit_up": {
+    "exerciseId": "QLL2gdc",
+    "exerciseDbName": "decline sit-up"
+  },
+  "dead_bug": {
+    "exerciseId": "iny3m5y",
+    "exerciseDbName": "dead bug"
+  },
+  "hanging_leg_raise": {
+    "exerciseId": "I3tsCnC",
+    "exerciseDbName": "hanging leg raise"
+  },
+  "russian_twist": {
+    "exerciseId": "XVDdcoj",
+    "exerciseDbName": "russian twist"
+  },
+  "jump_rope": {
+    "exerciseId": "e1e76I2",
+    "exerciseDbName": "jump rope"
+  },
+  "upward_facing_dog": {
+    "exerciseId": "01qpYSe",
+    "exerciseDbName": "upward facing dog"
+  },
+  "wall_push_up": {
+    "exerciseId": "LEH9jxP",
+    "exerciseDbName": "push-up (wall)"
+  },
+  "trap_bar_deadlift": {
+    "exerciseId": "jQGwmxN",
+    "exerciseDbName": "trap bar deadlift"
+  },
+  "high_row_machine": {
+    "exerciseId": "nZZZy9m",
+    "exerciseDbName": "Machine High Row"
+  },
+  "weighted_pull_up": {
+    "exerciseId": "HMzLjXx",
+    "exerciseDbName": "weighted pull-up"
+  },
+  "band_assisted_pull_up": {
+    "exerciseId": "r1XNRYB",
+    "exerciseDbName": "band assisted pull-up"
+  },
+  "assisted_pull_up_machine": {
+    "exerciseId": "MaMuGH6",
+    "exerciseDbName": "Machine Assisted Pull-Up"
+  },
+  "scapular_pull_up": {
+    "exerciseId": "uTBt1HV",
+    "exerciseDbName": "scapular pull-up"
+  },
+  "muscle_up": {
+    "exerciseId": "yJUHKTn",
+    "exerciseDbName": "muscle up"
+  },
+  "barbell_glute_bridge": {
+    "exerciseId": "qKBpF7I",
+    "exerciseDbName": "barbell glute bridge"
+  },
+  "single_leg_dumbbell_calf_raise": {
+    "exerciseId": "1kB3Wmk",
+    "exerciseDbName": "dumbbell single leg calf raise"
+  },
+  "cable_hip_adduction": {
+    "exerciseId": "hBGWILP",
+    "exerciseDbName": "cable hip adduction"
+  },
+  "seated_barbell_overhead_press": {
+    "exerciseId": "kTbSH9h",
+    "exerciseDbName": "barbell seated overhead press"
+  },
+  "seated_dumbbell_lateral_raise": {
+    "exerciseId": "hrrS0Ed",
+    "exerciseDbName": "dumbbell seated lateral raise"
+  },
+  "machine_lateral_raise": {
+    "exerciseId": "dRTfGZT",
+    "exerciseDbName": "Machine Lateral Raise"
+  },
+  "ez_bar_curl": {
+    "exerciseId": "6TG6x2w",
+    "exerciseDbName": "EZ-Bar Curl"
+  },
+  "overhead_cable_curl": {
+    "exerciseId": "wDUqY2u",
+    "exerciseDbName": "cable overhead curl"
+  },
+  "reverse_barbell_curl": {
+    "exerciseId": "xNrS20v",
+    "exerciseDbName": "barbell reverse curl"
+  },
+  "reverse_crunch": {
+    "exerciseId": "nCU1Ekp",
+    "exerciseDbName": "reverse crunch"
+  },
+  "bicycle_crunch": {
+    "exerciseId": "1ZFqTDN",
+    "exerciseDbName": "Bicycle Crunch"
+  },
+  "flutter_kicks": {
+    "exerciseId": "UVo2Qs2",
+    "exerciseDbName": "flutter kicks"
+  },
+  "dumbbell_side_bend": {
+    "exerciseId": "IpONWYv",
+    "exerciseDbName": "dumbbell side bend"
+  },
+  "farmers_walk": {
+    "exerciseId": "qPEzJjA",
+    "exerciseDbName": "farmers walk"
+  },
+  "medicine_ball_chest_pass": {
+    "exerciseId": "aDoFKrE",
+    "exerciseDbName": "medicine ball chest pass"
+  },
+  "ankle_circles": {
+    "exerciseId": "uL9CsKm",
+    "exerciseDbName": "ankle circles"
+  },
+  "push_up_plus": {
+    "exerciseId": "pvBMLHA",
+    "exerciseDbName": "push-up plus"
+  },
+  "single_leg_squat": {
+    "exerciseId": "C31LMnP",
+    "exerciseDbName": "Single-Leg Squat"
+  },
+  "seated_piriformis_stretch": {
+    "exerciseId": "QY39eBr",
+    "exerciseDbName": "seated piriformis stretch"
+  },
+  "bear_crawl": {
+    "exerciseId": "0Yz8WdV",
+    "exerciseDbName": "bear crawl"
+  },
+  "inchworm": {
+    "exerciseId": "TV87DNB",
+    "exerciseDbName": "inchworm"
+  },
+  "overhead_triceps_stretch": {
+    "exerciseId": "Z5YStHW",
+    "exerciseDbName": "overhead triceps stretch"
+  },
+  "incline_dumbbell_press": {
+    "exerciseId": "B3Rxp6L",
+    "exerciseDbName": "Dumbbell Incline Bench Press"
+  },
+  "decline_dumbbell_press": {
+    "exerciseId": "DwhEmmE",
+    "exerciseDbName": "dumbbell decline bench press"
+  },
+  "high_cable_crossover": {
+    "exerciseId": "0CXGHya",
+    "exerciseDbName": "Cable Crossover"
+  },
+  "low_cable_crossover": {
+    "exerciseId": "FVmZVhk",
+    "exerciseDbName": "cable low fly"
+  },
+  "mid_cable_crossover": {
+    "exerciseId": "xLYSdtg",
+    "exerciseDbName": "cable middle fly"
+  },
+  "peck_deck_fly": {
+    "exerciseId": "v3xmPAR",
+    "exerciseDbName": "Machine Seated Fly"
+  },
+  "smith_machine_bench_press": {
+    "exerciseId": "trqKQv2",
+    "exerciseDbName": "smith bench press"
+  },
+  "standard_push_up": {
+    "exerciseId": "I4hDWkc",
+    "exerciseDbName": "push-up"
+  },
+  "wide_grip_push_up": {
+    "exerciseId": "JmMVpR3",
+    "exerciseDbName": "wide hand push up"
+  },
+  "conventional_deadlift": {
+    "exerciseId": "ila4NZS",
+    "exerciseDbName": "barbell deadlift"
+  },
+  "sumo_deadlift": {
+    "exerciseId": "KgI0tqW",
+    "exerciseDbName": "barbell sumo deadlift"
+  },
+  "reverse_grip_barbell_row": {
+    "exerciseId": "SzX3uzM",
+    "exerciseDbName": "Barbell Reverse-Grip Bent Over Row"
+  },
+  "single_arm_dumbbell_row": {
+    "exerciseId": "C0MA9bC",
+    "exerciseDbName": "Dumbbell Single-Arm Bent-Over Row"
+  },
+  "reverse_grip_lat_pulldown": {
+    "exerciseId": "AwAIlSo",
+    "exerciseDbName": "Reverse-Grip Machine Lat Pulldown"
+  },
+  "v_bar_pulldown": {
+    "exerciseId": "4c9BhzB",
+    "exerciseDbName": "cable lateral pulldown with v-bar"
+  },
+  "t_bar_row": {
+    "exerciseId": "aaXr7ld",
+    "exerciseDbName": "Machine T Bar Row"
+  },
+  "barbell_back_squat": {
+    "exerciseId": "iYzB0Cz",
+    "exerciseDbName": "Barbell Full Squat"
+  },
+  "goblet_squat": {
+    "exerciseId": "yn8yg1r",
+    "exerciseDbName": "dumbbell goblet squat"
+  },
+  "leg_press": {
+    "exerciseId": "10Z2DXU",
+    "exerciseDbName": "sled 45° leg press"
+  },
+  "romanian_deadlift": {
+    "exerciseId": "o6LqKKP",
+    "exerciseDbName": "barbell romanian deadlift"
+  },
+  "stiff_legged_deadlift": {
+    "exerciseId": "hrVQWvE",
+    "exerciseDbName": "Barbell Straight-Leg Deadlift"
+  },
+  "reverse_lunge": {
+    "exerciseId": "SSsBDwB",
+    "exerciseDbName": "dumbbell rear lunge"
+  },
+  "hack_squat": {
+    "exerciseId": "Qa55kX1",
+    "exerciseDbName": "sled hack squat"
+  },
+  "leg_extension": {
+    "exerciseId": "my33uHU",
+    "exerciseDbName": "Machine Leg Extension"
+  },
+  "seated_leg_curl": {
+    "exerciseId": "Zg3XY7P",
+    "exerciseDbName": "Machine Seated Leg Curl"
+  },
+  "lying_leg_curl": {
+    "exerciseId": "17lJ1kr",
+    "exerciseDbName": "Machine Lying Leg Curl"
+  },
+  "good_morning": {
+    "exerciseId": "XlZ4lAC",
+    "exerciseDbName": "barbell good morning"
+  },
+  "standing_calf_raise": {
+    "exerciseId": "ykUOVze",
+    "exerciseDbName": "Machine Standing Calf Raise"
+  },
+  "seated_calf_raise": {
+    "exerciseId": "bOOdeyc",
+    "exerciseDbName": "Machine Seated Calf Raise"
+  },
+  "hip_adduction_machine": {
+    "exerciseId": "oHsrypV",
+    "exerciseDbName": "Machine Seated Hip Adduction"
+  },
+  "hip_abduction_machine": {
+    "exerciseId": "CHpahtl",
+    "exerciseDbName": "Machine Seated Hip Abduction"
+  },
+  "single_leg_glute_bridge": {
+    "exerciseId": "rmEukuS",
+    "exerciseDbName": "single leg bridge with outstretched leg"
+  },
+  "seated_dumbbell_press": {
+    "exerciseId": "znQUdHY",
+    "exerciseDbName": "dumbbell seated shoulder press"
+  },
+  "arnold_press": {
+    "exerciseId": "eOrFCnx",
+    "exerciseDbName": "dumbbell arnold press"
+  },
+  "bent_over_rear_delt_fly": {
+    "exerciseId": "EAs3xL9",
+    "exerciseDbName": "dumbbell reverse fly"
+  },
+  "reverse_pec_deck_fly": {
+    "exerciseId": "myfUsKf",
+    "exerciseDbName": "Machine Seated Reverse Fly"
+  },
+  "upright_row": {
+    "exerciseId": "1oE78pm",
+    "exerciseDbName": "barbell upright row"
+  },
+  "barbell_bicep_curl": {
+    "exerciseId": "25GPyDY",
+    "exerciseDbName": "barbell curl"
+  },
+  "preacher_curl": {
+    "exerciseId": "qOgPVf6",
+    "exerciseDbName": "barbell preacher curl"
+  },
+  "alternating_dumbbell_curl": {
+    "exerciseId": "BU15nH4",
+    "exerciseDbName": "dumbbell alternate biceps curl"
+  },
+  "concentration_curl": {
+    "exerciseId": "gvsWLQw",
+    "exerciseDbName": "dumbbell concentration curl"
+  },
+  "hammer_curl": {
+    "exerciseId": "2NpxjC1",
+    "exerciseDbName": "dumbbell hammer curl"
+  },
+  "cable_bicep_curl": {
+    "exerciseId": "G08RZcQ",
+    "exerciseDbName": "cable curl"
+  },
+  "triceps_rope_pushdown": {
+    "exerciseId": "dU605di",
+    "exerciseDbName": "cable pushdown (with rope attachment)"
+  },
+  "v_bar_triceps_pushdown": {
+    "exerciseId": "9tvVVM9",
+    "exerciseDbName": "cable triceps pushdown (v-bar)"
+  },
+  "skull_crusher": {
+    "exerciseId": "h8LFzo9",
+    "exerciseDbName": "barbell lying triceps extension skull crusher"
+  },
+  "overhead_dumbbell_triceps_extension": {
+    "exerciseId": "kont8Ut",
+    "exerciseDbName": "dumbbell seated triceps extension"
+  },
+  "close_grip_bench_press": {
+    "exerciseId": "J6Dx1Mu",
+    "exerciseDbName": "barbell close-grip bench press"
+  },
+  "dumbbell_triceps_kickback": {
+    "exerciseId": "W6PxUkg",
+    "exerciseDbName": "dumbbell kickback"
+  },
+  "cable_triceps_kickback": {
+    "exerciseId": "HEJ6DIX",
+    "exerciseDbName": "cable kickback"
+  },
+  "bench_dips": {
+    "exerciseId": "9ZGnq1w",
+    "exerciseDbName": "triceps dip (between benches)"
+  },
+  "abdominal_crunch": {
+    "exerciseId": "TFqbd8t",
+    "exerciseDbName": "crunch floor"
+  },
+  "side_plank": {
+    "exerciseId": "RKjH6Lt",
+    "exerciseDbName": "side bridge"
+  },
+  "ab_wheel_rollout": {
+    "exerciseId": "NAgVB3t",
+    "exerciseDbName": "wheel rollout"
+  },
+  "cable_crunch": {
+    "exerciseId": "CUmLRTA",
+    "exerciseDbName": "cable kneeling crunch"
+  },
+  "standard_mountain_climbers": {
+    "exerciseId": "RJgzwny",
+    "exerciseDbName": "mountain climber"
+  },
+  "pelvic_tilts": {
+    "exerciseId": "NKJ8o6x",
+    "exerciseDbName": "pelvic tilt"
+  },
+  "glute_bridge_hold": {
+    "exerciseId": "u0cNiij",
+    "exerciseDbName": "low glute bridge on floor"
+  },
+  "bodyweight_glute_bridge": {
+    "exerciseId": "u0cNiij",
+    "exerciseDbName": "low glute bridge on floor"
+  },
+  "marching_glute_bridge": {
+    "exerciseId": "GibBPPg",
+    "exerciseDbName": "glute bridge march"
+  },
+  "standing_hamstring_stretch": {
+    "exerciseId": "99rWm7w",
+    "exerciseDbName": "hamstring stretch"
+  },
+  "wall_calf_stretch": {
+    "exerciseId": "m0tCHqc",
+    "exerciseDbName": "calf stretch with hands against wall"
+  },
+  "elliptical_trainer": {
+    "exerciseId": "PCUYOMs",
+    "exerciseDbName": "walk elliptical cross trainer"
+  },
+  "stair_climber": {
+    "exerciseId": "j9Q5crt",
+    "exerciseDbName": "walking on stepmill"
+  },
+  "burpees": {
+    "exerciseId": "dK9394r",
+    "exerciseDbName": "burpee"
+  },
+  "kettlebell_swings": {
+    "exerciseId": "UHJlbu3",
+    "exerciseDbName": "kettlebell swing"
+  },
+  "butterfly_stretch": {
+    "exerciseId": "bWlZvXh",
+    "exerciseDbName": "butterfly yoga pose"
+  },
+  "smith_machine_incline_press": {
+    "exerciseId": "5v7KYld",
+    "exerciseDbName": "smith incline bench press"
+  },
+  "resistance_band_chest_press": {
+    "exerciseId": "4x5Okof",
+    "exerciseDbName": "Band Seated Chest Press"
+  },
+  "plyometric_push_up": {
+    "exerciseId": "Snj1wSv",
+    "exerciseDbName": "plyo push up"
+  },
+  "knee_push_up": {
+    "exerciseId": "ZOuKWir",
+    "exerciseDbName": "Kneeling Push-Up"
+  },
+  "rack_pull": {
+    "exerciseId": "za9Ni4z",
+    "exerciseDbName": "barbell rack pull"
+  },
+  "pendlay_row": {
+    "exerciseId": "r0z6xzQ",
+    "exerciseDbName": "barbell pendlay row"
+  },
+  "chest_supported_dumbbell_row": {
+    "exerciseId": "7vG5o25",
+    "exerciseDbName": "dumbbell incline row"
+  },
+  "single_arm_lat_pulldown": {
+    "exerciseId": "U5INZY6",
+    "exerciseDbName": "Cable Single-Arm Pulldown"
+  },
+  "wide_grip_cable_row": {
+    "exerciseId": "qcY50ZD",
+    "exerciseDbName": "cable seated wide-grip row"
+  },
+  "smith_machine_squat": {
+    "exerciseId": "jFtipLl",
+    "exerciseDbName": "smith squat"
+  },
+  "single_leg_dumbbell_rdl": {
+    "exerciseId": "gKozT8X",
+    "exerciseDbName": "dumbbell single leg deadlift"
+  },
+  "weighted_step_up": {
+    "exerciseId": "aXtJhlg",
+    "exerciseDbName": "dumbbell step-up"
+  },
+  "cable_pull_through": {
+    "exerciseId": "OM46QHm",
+    "exerciseDbName": "cable pull through (with rope)"
+  },
+  "seated_banded_hip_abduction": {
+    "exerciseId": "0xDpB4L",
+    "exerciseDbName": "Band Seated Hip Abduction"
+  },
+  "monster_walk_band": {
+    "exerciseId": "O95afRA",
+    "exerciseDbName": "monster walk"
+  },
+  "bodyweight_squat": {
+    "exerciseId": "6YUfHPL",
+    "exerciseDbName": "quads (bodyweight squat)"
+  },
+  "static_split_squat": {
+    "exerciseId": "9E25EOx",
+    "exerciseDbName": "split squats"
+  },
+  "bodyweight_split_squat": {
+    "exerciseId": "9E25EOx",
+    "exerciseDbName": "split squats"
+  },
+  "pistol_squat": {
+    "exerciseId": "nqs5HGV",
+    "exerciseDbName": "Single Leg Squat (Pistol)"
+  },
+  "standing_dumbbell_press": {
+    "exerciseId": "A6wtbuL",
+    "exerciseDbName": "dumbbell standing overhead press"
+  },
+  "smith_machine_shoulder_press": {
+    "exerciseId": "903mzG8",
+    "exerciseDbName": "smith shoulder press"
+  },
+  "kettlebell_overhead_press": {
+    "exerciseId": "kuXhl0o",
+    "exerciseDbName": "Single-Arm Kettlebell Overhead Press"
+  },
+  "push_press": {
+    "exerciseId": "FS63wTN",
+    "exerciseDbName": "dumbbell push press"
+  },
+  "rear_delt_row": {
+    "exerciseId": "EKXOMEh",
+    "exerciseDbName": "dumbbell rear delt row (shoulder)"
+  },
+  "prone_incline_y_raise": {
+    "exerciseId": "PbzNu7c",
+    "exerciseDbName": "dumbbell incline y-raise"
+  },
+  "wall_handstand_push_up": {
+    "exerciseId": "rQxwMxO",
+    "exerciseDbName": "handstand push-up"
+  },
+  "spider_curl": {
+    "exerciseId": "2kattbR",
+    "exerciseDbName": "EZ-Bar Spider Curl"
+  },
+  "cross_body_hammer_curl": {
+    "exerciseId": "HDYiZcY",
+    "exerciseDbName": "dumbbell cross body hammer curl"
+  },
+  "cable_rope_hammer_curl": {
+    "exerciseId": "HPlPoQA",
+    "exerciseDbName": "cable hammer curl (with rope)"
+  },
+  "resistance_band_curl": {
+    "exerciseId": "3omWx6P",
+    "exerciseDbName": "band alternating biceps curl"
+  },
+  "straight_bar_triceps_pushdown": {
+    "exerciseId": "3ZflifB",
+    "exerciseDbName": "cable pushdown"
+  },
+  "single_arm_cable_pushdown": {
+    "exerciseId": "qRZ5S1N",
+    "exerciseDbName": "Cable Single-Arm Triceps Pushdown"
+  },
+  "overhead_cable_triceps_extension": {
+    "exerciseId": "1xHyxys",
+    "exerciseDbName": "Cable High Pulley Overhead Triceps Extension"
+  },
+  "machine_dip": {
+    "exerciseId": "BRImeP8",
+    "exerciseDbName": "Machine Seated Dip"
+  },
+  "wrist_curl": {
+    "exerciseId": "6kSxYnw",
+    "exerciseDbName": "barbell wrist curl"
+  },
+  "reverse_wrist_curl": {
+    "exerciseId": "BLCvwr2",
+    "exerciseDbName": "dumbbell reverse wrist curl"
+  },
+  "wrist_roller": {
+    "exerciseId": "bd5b860",
+    "exerciseDbName": "wrist rollerer"
+  },
+  "ab_crunch_machine": {
+    "exerciseId": "eXFXCY0",
+    "exerciseDbName": "Machine Seated Crunch"
+  },
+  "heel_touches": {
+    "exerciseId": "qaZVsGk",
+    "exerciseDbName": "alternate heel touchers"
+  },
+  "lying_leg_raise": {
+    "exerciseId": "WhuFnR7",
+    "exerciseDbName": "lying leg raise flat bench"
+  },
+  "captains_chair_leg_raise": {
+    "exerciseId": "weoDEpH",
+    "exerciseDbName": "Captains Chair Straight-Leg Raise"
+  },
+  "l_sit_hold": {
+    "exerciseId": "UpWmA5E",
+    "exerciseDbName": "l-sit on floor"
+  },
+  "weighted_plank": {
+    "exerciseId": "VBAWRPG",
+    "exerciseDbName": "weighted front plank"
+  },
+  "pallof_press": {
+    "exerciseId": "9pa4H5m",
+    "exerciseDbName": "band horizontal pallof press"
+  },
+  "turkish_get_up": {
+    "exerciseId": "Ha7SZ3y",
+    "exerciseDbName": "Kettlebell Turkish Get-Up (Squat Style)"
+  },
+  "overhead_carry": {
+    "exerciseId": "mWBtgmb",
+    "exerciseDbName": "dumbbell single arm overhead carry"
+  },
+  "medicine_ball_slam": {
+    "exerciseId": "oHg8eop",
+    "exerciseDbName": "medicine ball overhead slam"
+  },
+  "overhead_medicine_ball_throw": {
+    "exerciseId": "PsVS1QP",
+    "exerciseDbName": "medicine ball catch and overhead throw"
+  },
+  "sphinx_pose": {
+    "exerciseId": "DIVyqrU",
+    "exerciseDbName": "sphinx"
+  },
+  "worlds_greatest_stretch": {
+    "exerciseId": "DFGXwZr",
+    "exerciseDbName": "world greatest stretch"
+  },
+  "ski_erg": {
+    "exerciseId": "vpQaQkH",
+    "exerciseDbName": "ski ergometer"
+  },
+  "battle_ropes": {
+    "exerciseId": "hVzPY5j",
+    "exerciseDbName": "Battling Ropes"
+  },
+  "incline_treadmill_walk": {
+    "exerciseId": "rjiM4L3",
+    "exerciseDbName": "walking on incline treadmill"
+  },
+  "arm_ergometer": {
+    "exerciseId": "pAIWRGu",
+    "exerciseDbName": "hands bike"
+  },
+  "side_lying_hip_abduction": {
+    "exerciseId": "7WaDzyL",
+    "exerciseDbName": "side hip abduction"
+  },
+  "side_plank_hip_abduction": {
+    "exerciseId": "VO2qeJg",
+    "exerciseDbName": "Side Plank Hip Abduction"
+  }
+}

@@ -16,6 +16,13 @@ export class UserRepository {
     });
   }
 
+  async findByIdWithProfiles(id) {
+    return prisma.user.findUnique({
+      where: { id },
+      include: { dietProfile: true, workoutProfile: true },
+    });
+  }
+
   async create(mobile) {
     return prisma.user.create({ data: { mobile } });
   }

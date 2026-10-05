@@ -19,6 +19,12 @@ export class UnauthorizedError extends AppError {
   }
 }
 
+export class ForbiddenError extends AppError {
+  constructor(message = 'Forbidden') {
+    super(message, 403, 'FORBIDDEN');
+  }
+}
+
 export class InvalidOtpError extends AppError {
   constructor(message = 'Invalid OTP code') {
     super(message, 400, 'INVALID_OTP');
@@ -58,5 +64,25 @@ export class RateLimitExceededError extends AppError {
 export class NonPersianTextError extends AppError {
   constructor(message = 'فقط حروف فارسی مجاز است. عدد فارسی یا انگلیسی مشکلی ندارد.') {
     super(message, 422, 'NON_PERSIAN_TEXT');
+  }
+}
+
+export class MedicalReferralRequiredError extends AppError {
+  constructor(
+    message = 'به دلیل وجود درد شدید یا عارضه خاص پزشکی، جهت دریافت برنامه تمرینی لازم است ابتدا با پزشک یا فیزیوتراپیست مشورت نمایید.'
+  ) {
+    super(message, 422, 'MEDICAL_REFERRAL_REQUIRED');
+  }
+}
+
+export class NoAlternativeExerciseError extends AppError {
+  constructor(message = 'حرکت جایگزین مناسبی برای این تمرین یافت نشد.') {
+    super(message, 422, 'NO_ALTERNATIVE_EXERCISE');
+  }
+}
+
+export class EmptyExercisePoolError extends AppError {
+  constructor(message = 'تعداد حرکات مجاز بر اساس محدودیت‌های انتخابی برای تولید برنامه کافی نیست.') {
+    super(message, 422, 'EMPTY_EXERCISE_POOL');
   }
 }

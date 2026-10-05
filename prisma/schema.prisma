@@ -9,17 +9,21 @@ datasource db {
 }
 
 model User {
-  id           String        @id @default(uuid())
-  mobile       String        @unique
-  name         String?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  sessions     Session[]
-  dietProfile  DietProfile?
-  dietPlans    DietPlan[]
-  mealLogs     MealLog[]
-  fcmTokens    FcmToken[]
-  supplements  Supplement[]
+  id             String          @id @default(uuid())
+  mobile         String          @unique
+  name           String?
+  password       String?
+  role           String          @default("USER")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  sessions       Session[]
+  dietProfile    DietProfile?
+  workoutProfile WorkoutProfile?
+  dietPlans      DietPlan[]
+  workoutPlans   WorkoutPlan[]
+  mealLogs       MealLog[]
+  fcmTokens      FcmToken[]
+  supplements    Supplement[]
 }
 
 model DietProfile {
@@ -112,14 +116,101 @@ model Otp {
   createdAt DateTime @default(now())
 }
 
-
-
 model UsageQuota {
-  mobile                   String    @id
-  fullDietGenerationsCount Int       @default(0)
-  lastFullDietGenerationAt DateTime?
-  dailyMealSwapsCount      Int       @default(0)
-  lastMealSwapAt           DateTime?
-  updatedAt                DateTime  @updatedAt
-  createdAt                DateTime  @default(now())
+  mobile                      String    @id
+  fullDietGenerationsCount    Int       @default(0)
+  lastFullDietGenerationAt    DateTime?
+  dailyMealSwapsCount         Int       @default(0)
+  lastMealSwapAt              DateTime?
+  fullWorkoutGenerationsCount Int       @default(0)
+  lastFullWorkoutGenerationAt DateTime?
+  dailyExerciseSwapsCount     Int       @default(0)
+  lastExerciseSwapAt          DateTime?
+  updatedAt                   DateTime  @updatedAt
+  createdAt                   DateTime  @default(now())
+}
+
+
+model WorkoutProfile {
+  id                           String    @id @default(uuid())
+  userId                       String    @unique
+  user                         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  disciplines                  String[]
+  styles                       Json
+  primaryGoal                  String
+  secondaryGoal                String?
+  level                        String
+  daysPerWeek                  Int
+  sessionMinutes               Int
+  location                     String
+  equipment                    String[]
+  injuryAreas                  String[]
+  medicalConditions            String[]
+  injuryNotes                  String?
+  painLevel                    Int       @default(0)
+  fullWorkoutGenerationsCount  Int       @default(0)
+  lastFullWorkoutGenerationAt  DateTime?
+  dailyExerciseSwapsCount      Int       @default(0)
+  lastExerciseSwapAt           DateTime?
+  createdAt                    DateTime  @default(now())
+  updatedAt                    DateTime  @updatedAt
+}
+
+model WorkoutPlan {
+  id              String   @id @default(uuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status          String   @default("active")
+  profileSnapshot Json
+  summary         String?
+  notes           Json
+  sessions        Json
+  createdAt       DateTime @default(now())
+
+  @@index([userId, status])
+}
+
+model Exercise {
+  id                String   @id @default(uuid())
+  key               String   @unique
+  name              String
+  category          String
+  pattern           String
+  primaryMuscle     String
+  secondaryMuscles  String[]
+  equipment         String[]
+  locations         String[]
+  levels            String[]
+  disciplines       String[]
+  contraindications String[]
+  cue               String?
+  gifUrl            String?
+  videoUrl          String?
+  isActive          Boolean  @default(true)
+  isCustomized      Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model AppMetadataItem {
+  id        String   @id @default(uuid())
+  type      String
+  key       String
+  labelFa   String
+  labelEn   String
+  icon      String?
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  metadata  Json?    @default("{}")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([type, key])
+  @@index([type, isActive, order])
+}
+
+model AppMetadataVersion {
+  id        String   @id @default(uuid())
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
 }

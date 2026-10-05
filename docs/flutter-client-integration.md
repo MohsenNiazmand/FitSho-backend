@@ -128,7 +128,7 @@ The backend rejects Latin letters in free-text fields (`job`, `goalNotes`, `alle
 
 ## My Diet ("رژیم من") module
 
-The primary feature: personalized weekly diet plans, meal reminders, and supplements.
+The primary feature: personalized weekly diet plans, meal tracking, and supplements.
 
 ### Flow
 
@@ -284,18 +284,13 @@ Response:
 
 Unregister on logout / token refresh: `DELETE /api/v1/notifications/tokens/:token`.
 
-Notification payload `data.type`:
-
-- `meal_reminder` — fields: `slot`, `day`, `linkedSupplementIds` (comma-separated ids of supplements pinned to this slot, `""` if none — see below)
-- `supplement_reminder` — fields: `supplementId` (only fired for supplements with their own `times`)
-
-Tap notification → open My Diet tab and show that meal/supplement. Reminders are deduplicated server-side per minute, so the client does not need to guard against duplicate pushes.
+Push notifications are handled via Firebase Cloud Messaging for general alerts. Reminders for meals and supplements are managed locally on the device by the Flutter app.
 
 ### Supplements — `POST /api/v1/supplements`
 
 A supplement needs **either** its own `times` **or** a `linkedMealSlot` — at least one is required.
 
-Independent schedule (own reminder, unrelated to any meal):
+Independent schedule (specific times):
 
 ```json
 {
@@ -306,7 +301,7 @@ Independent schedule (own reminder, unrelated to any meal):
 }
 ```
 
-Pinned to a meal, no separate time — it's mentioned inside that meal's own notification (e.g. `"همراه با: کراتین (۵ گرم)"` appended to the lunch reminder body) instead of sending its own push:
+Linked to a meal slot:
 
 ```json
 {
@@ -318,7 +313,7 @@ Pinned to a meal, no separate time — it's mentioned inside that meal's own not
 }
 ```
 
-`times` may be `[]` or omitted when `linkedMealSlot` is set; `linkedMealSlot` must be one of the 5 meal slot keys when present. `PATCH /api/v1/supplements/:id` accepts a partial body of the same shape (e.g. `{ "isActive": false }` to pause reminders without deleting).
+`times` may be `[]` or omitted when `linkedMealSlot` is set; `linkedMealSlot` must be one of the 5 meal slot keys when present. `PATCH /api/v1/supplements/:id` accepts a partial body of the same shape (e.g. `{ "isActive": false }` to deactivate without deleting).
 
 ### Firebase setup (Flutter side)
 
@@ -329,3 +324,28 @@ Pinned to a meal, no separate time — it's mentioned inside that meal's own not
 5. Handle foreground/background notification taps, routing by `data.type`.
 
 Backend env required for push to work: `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY`.
+
+## Workout Plan ("تمرین") module
+
+AI-generated workout plans (N sessions per week, no weekday binding) with safety screening, custom equipment/location filters, exercise catalog, and exercise swapping.
+
+### Flow
+1. Load options: `GET /api/v1/workout-profile/options` (disciplines, styles, goals, levels, locations, equipment, injuries).
+2. Save profile: `PUT /api/v1/workout-profile` (precondition: DietProfile must exist).
+3. Get current profile: `GET /api/v1/workout-profile`.
+4. Generate AI workout plan: `POST /api/v1/workout-plans/generate`.
+5. Get active workout plan: `GET /api/v1/workout-plans`.
+6. Swap exercise: `POST /api/v1/workout-plans/:id/swap-exercise` with `{ "sessionId": "session_1", "itemId": "uuid" }`.
+7. View history: `GET /api/v1/workout-plans/history?page=1&limit=10`.
+8. Delete plan: `DELETE /api/v1/workout-plans/:id`.
+
+### Error Codes for Workout Feature
+
+| HTTP | code | When |
+|------|------|------|
+| 400 | — | Missing DietProfile or WorkoutProfile / invalid payload |
+| 422 | `MEDICAL_REFERRAL_REQUIRED` | Pain level >= 7 or referral injury selected |
+| 422 | `NO_ALTERNATIVE_EXERCISE` | No candidate exercise found for swap |
+| 429 | `RATE_LIMIT_EXCEEDED` | 3 full generations / 7 days or 5 swaps / Tehran day exceeded |
+| 502 | — | AI provider failure or invalid AI output |
+
