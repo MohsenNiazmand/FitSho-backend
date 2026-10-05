@@ -146,6 +146,38 @@ describe('GenerateWeeklyDietPlanUseCase', () => {
     expect(result.id).toBe('plan-1');
   });
 
+  it('triggers retry on soft variety issues, but accepts plan after retry if soft issue persists (never throws 502)', async () => {
+    // Plan with soft issue: duplicate titles across Saturday and Sunday
+    const softIssuePlan = {
+      dailyCalorieTarget: 2000,
+      days: validWeeklyPlan.days.map((day, idx) => {
+        if (idx === 0 || idx === 1) {
+          return {
+            ...day,
+            meals: {
+              ...day.meals,
+              lunch: { ...day.meals.lunch, title: 'خوراک مرغ تکراری' },
+            },
+          };
+        }
+        return day;
+      }),
+    };
+
+    const { useCase, dietPlanGenerator, dietPlanRepository } = makeGenerateUseCase();
+    dietPlanGenerator.generate
+      .mockResolvedValueOnce(softIssuePlan)
+      .mockResolvedValueOnce(softIssuePlan);
+
+    const result = await useCase.execute('user-1');
+
+    expect(dietPlanGenerator.generate).toHaveBeenCalledTimes(2);
+    const retryCallArg = dietPlanGenerator.generate.mock.calls[1][0];
+    expect(retryCallArg.user).toContain('تکرار نام غذا در طول هفته');
+    expect(dietPlanRepository.create).toHaveBeenCalledTimes(1);
+    expect(result.id).toBe('plan-1');
+  });
+
   it('throws ExternalServiceError when both first and retry plans fail validation and cannot be scaled', async () => {
     // 5 meals * 100 kcal = 500 kcal (factor 4.0 > 1.3, scaling rejected)
     const severelyInvalidPlan = {

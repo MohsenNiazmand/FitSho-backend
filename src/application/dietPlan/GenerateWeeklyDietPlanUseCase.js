@@ -2,7 +2,7 @@ import { ValidationError, NotFoundError, ExternalServiceError } from '../../doma
 import { DietPlanPromptBuilder } from './DietPlanPromptBuilder.js';
 import { formatDietPlanForApi } from './formatDietPlanForApi.js';
 import { GenerationRateLimitService } from '../rateLimit/GenerationRateLimitService.js';
-import { validateDietPlanNumbers } from './dietPlanValidator.js';
+import { validateDietPlanNumbers, validateDietPlanVariety } from './dietPlanValidator.js';
 import { applyDietPlanScalingFallback } from './dietPlanNormalizer.js';
 
 export class GenerateWeeklyDietPlanUseCase {
@@ -26,26 +26,38 @@ export class GenerateWeeklyDietPlanUseCase {
     const prompt = this.promptBuilder.build(profile);
     let generated = await this.dietPlanGenerator.generate(prompt);
 
-    let validation = validateDietPlanNumbers({ plan: generated, profile });
-    if (!validation.ok) {
-      const retryUser = `${prompt.user}\n\nنکات اصلاحی برای رفع مشکلات تلاش قبلی:\n${validation.issues.map((i) => `- ${i}`).join('\n')}\nلطفاً تمام موارد فوق را دقیقاً اصلاح و برنامه کامل ۷ روزه را مجدداً با فرمت JSON تولید کنید.`;
+    let numberValidation = validateDietPlanNumbers({ plan: generated, profile });
+    let varietyValidation = validateDietPlanVariety(generated);
+    const initialIssues = [...numberValidation.issues, ...varietyValidation.issues];
+
+    if (initialIssues.length > 0) {
+      const retryUser = `${prompt.user}\n\nنکات اصلاحی برای رفع مشکلات تلاش قبلی:\n${initialIssues.map((i) => `- ${i}`).join('\n')}\nلطفاً تمام موارد فوق را دقیقاً اصلاح و برنامه کامل ۷ روزه را مجدداً با فرمت JSON تولید کنید.`;
 
       generated = await this.dietPlanGenerator.generate({
         system: prompt.system,
         user: retryUser,
       });
 
-      validation = validateDietPlanNumbers({ plan: generated, profile });
-      if (!validation.ok) {
+      // After retry: only HARD number checks can fail generation.
+      numberValidation = validateDietPlanNumbers({ plan: generated, profile });
+      if (!numberValidation.ok) {
         // Fall back to D2 proportional scaling
         generated = applyDietPlanScalingFallback({ plan: generated, profile });
-        validation = validateDietPlanNumbers({ plan: generated, profile });
+        numberValidation = validateDietPlanNumbers({ plan: generated, profile });
 
-        if (!validation.ok) {
+        if (!numberValidation.ok) {
           throw new ExternalServiceError(
-            `Generated diet plan failed validation: ${validation.issues.join('; ')}`
+            `Generated diet plan failed validation: ${numberValidation.issues.join('; ')}`
           );
         }
+      }
+
+      // Soft variety checks after retry: log only, never throw 502
+      varietyValidation = validateDietPlanVariety(generated);
+      if (!varietyValidation.ok && typeof console.warn === 'function') {
+        console.warn(
+          `[GenerateWeeklyDietPlanUseCase] Soft variety/unit warnings after retry:\n${varietyValidation.issues.join('\n')}`
+        );
       }
     }
 

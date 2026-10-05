@@ -162,9 +162,9 @@ Keep the word lists in a small config file (`dietVarietyConfig.js`) so they can 
 - Each rule triggers on a crafted plan; a clean plan produces no issue; soft failures never throw after the retry.
 
 **Checklist**
-- [ ] Config + checks
-- [ ] Retry-once integration (soft)
-- [ ] Tests green
+- [x] Config + checks
+- [x] Retry-once integration (soft)
+- [x] Tests green
 
 **Commit message**
 ```
