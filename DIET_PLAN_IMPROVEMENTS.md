@@ -42,7 +42,7 @@ meal calories to be derived from macros instead of fitted to the target.
 |-------|-------|--------|
 | P0 | Prompt rewrite | ☑ |
 | D1 | Server-side plan validation + single retry | ☑ |
-| D2 | Derive meal calories from macros; scaling fallback | ☐ |
+| D2 | Derive meal calories from macros; scaling fallback | ☑ |
 | D3 | Consume diet generation quota only after a valid plan | ☐ |
 | D4 | Variety and unit checks (soft validation) | ☐ |
 | D5 | Meal swap consistency | ☐ |
@@ -100,9 +100,9 @@ issues before failing, instead of storing plans that miss the target.
 - Amount rounding and unit exceptions; idempotence (normalizing twice changes nothing).
 
 **Checklist**
-- [ ] Macro-derived calories
-- [ ] Scaling fallback with clamps and unit rules
-- [ ] Tests green
+- [x] Macro-derived calories
+- [x] Scaling fallback with clamps and unit rules
+- [x] Tests green
 
 **Commit message**
 ```

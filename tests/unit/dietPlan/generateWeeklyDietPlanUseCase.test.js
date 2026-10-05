@@ -114,22 +114,60 @@ describe('GenerateWeeklyDietPlanUseCase', () => {
     expect(result.id).toBe('plan-1');
   });
 
-  it('throws ExternalServiceError when both first and retry plans fail validation', async () => {
-    const invalidPlan = {
+  it('saves plan via scaling fallback when second attempt has an off-target day within scaling limits', async () => {
+    // -18% off target (factor 1.22 is within 0.75-1.3)
+    const slightlyOffPlan = {
       dailyCalorieTarget: 2000,
-      days: validWeeklyPlan.days.map((day) => ({
-        ...day,
-        meals: {
-          ...day.meals,
-          dinner: { ...day.meals.dinner, calories: 10, proteinG: 1, carbsG: 1, fatG: 0 },
-        },
-      })),
+      days: validWeeklyPlan.days.map((day) => {
+        const meals = {};
+        for (const slot of Object.keys(day.meals)) {
+          meals[slot] = {
+            ...day.meals[slot],
+            proteinG: 21,
+            carbsG: 43,
+            fatG: 8,
+            calories: 328, // 5 * 328 = 1640 kcal (-18%)
+          };
+        }
+        return { ...day, meals };
+      }),
     };
 
     const { useCase, dietPlanGenerator, dietPlanRepository } = makeGenerateUseCase();
     dietPlanGenerator.generate
-      .mockResolvedValueOnce(invalidPlan)
-      .mockResolvedValueOnce(invalidPlan);
+      .mockResolvedValueOnce(slightlyOffPlan)
+      .mockResolvedValueOnce(slightlyOffPlan);
+
+    const result = await useCase.execute('user-1');
+
+    expect(dietPlanGenerator.generate).toHaveBeenCalledTimes(2);
+    expect(dietPlanRepository.create).toHaveBeenCalledTimes(1);
+    expect(result.id).toBe('plan-1');
+  });
+
+  it('throws ExternalServiceError when both first and retry plans fail validation and cannot be scaled', async () => {
+    // 5 meals * 100 kcal = 500 kcal (factor 4.0 > 1.3, scaling rejected)
+    const severelyInvalidPlan = {
+      dailyCalorieTarget: 2000,
+      days: validWeeklyPlan.days.map((day) => {
+        const meals = {};
+        for (const slot of Object.keys(day.meals)) {
+          meals[slot] = {
+            ...day.meals[slot],
+            proteinG: 5,
+            carbsG: 10,
+            fatG: 2,
+            calories: 100,
+          };
+        }
+        return { ...day, meals };
+      }),
+    };
+
+    const { useCase, dietPlanGenerator, dietPlanRepository } = makeGenerateUseCase();
+    dietPlanGenerator.generate
+      .mockResolvedValueOnce(severelyInvalidPlan)
+      .mockResolvedValueOnce(severelyInvalidPlan);
 
     await expect(useCase.execute('user-1')).rejects.toThrow(ExternalServiceError);
     expect(dietPlanGenerator.generate).toHaveBeenCalledTimes(2);

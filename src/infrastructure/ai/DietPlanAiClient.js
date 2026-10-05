@@ -129,6 +129,19 @@ export class DietPlanAiClient extends IDietPlanGenerator {
             }
           });
         }
+        // Phase D2: Recompute calories = round(4*proteinG + 4*carbsG + 9*fatG)
+        const p = Number(meal.proteinG) || 0;
+        const c = Number(meal.carbsG) || 0;
+        const f = Number(meal.fatG) || 0;
+        const derivedCalories = Math.round(4 * p + 4 * c + 9 * f);
+        if (Number.isFinite(meal.calories) && meal.calories !== derivedCalories) {
+          if (typeof console.debug === 'function') {
+            console.debug(
+              `[DietPlanAiClient] Meal "${meal.title}" calories adjusted: stated=${meal.calories}, derived=${derivedCalories}`
+            );
+          }
+        }
+        meal.calories = derivedCalories;
       }
     }
 

@@ -3,6 +3,7 @@ import { DietPlanPromptBuilder } from './DietPlanPromptBuilder.js';
 import { formatDietPlanForApi } from './formatDietPlanForApi.js';
 import { GenerationRateLimitService } from '../rateLimit/GenerationRateLimitService.js';
 import { validateDietPlanNumbers } from './dietPlanValidator.js';
+import { applyDietPlanScalingFallback } from './dietPlanNormalizer.js';
 
 export class GenerateWeeklyDietPlanUseCase {
   constructor(dietProfileRepository, dietPlanRepository, dietPlanGenerator, promptBuilder, rateLimitService) {
@@ -39,9 +40,15 @@ export class GenerateWeeklyDietPlanUseCase {
 
       validation = validateDietPlanNumbers({ plan: generated, profile });
       if (!validation.ok) {
-        throw new ExternalServiceError(
-          `Generated diet plan failed validation: ${validation.issues.join('; ')}`
-        );
+        // Fall back to D2 proportional scaling
+        generated = applyDietPlanScalingFallback({ plan: generated, profile });
+        validation = validateDietPlanNumbers({ plan: generated, profile });
+
+        if (!validation.ok) {
+          throw new ExternalServiceError(
+            `Generated diet plan failed validation: ${validation.issues.join('; ')}`
+          );
+        }
       }
     }
 
