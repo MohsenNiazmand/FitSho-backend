@@ -1,7 +1,8 @@
-import { ValidationError, NotFoundError } from '../../domain/errors/AppError.js';
+import { ValidationError, NotFoundError, ExternalServiceError } from '../../domain/errors/AppError.js';
 import { DietPlanPromptBuilder } from './DietPlanPromptBuilder.js';
 import { formatDietPlanForApi } from './formatDietPlanForApi.js';
 import { GenerationRateLimitService } from '../rateLimit/GenerationRateLimitService.js';
+import { validateDietPlanNumbers } from './dietPlanValidator.js';
 
 export class GenerateWeeklyDietPlanUseCase {
   constructor(dietProfileRepository, dietPlanRepository, dietPlanGenerator, promptBuilder, rateLimitService) {
@@ -25,7 +26,24 @@ export class GenerateWeeklyDietPlanUseCase {
     );
 
     const prompt = this.promptBuilder.build(profile);
-    const generated = await this.dietPlanGenerator.generate(prompt);
+    let generated = await this.dietPlanGenerator.generate(prompt);
+
+    let validation = validateDietPlanNumbers({ plan: generated, profile });
+    if (!validation.ok) {
+      const retryUser = `${prompt.user}\n\nنکات اصلاحی برای رفع مشکلات تلاش قبلی:\n${validation.issues.map((i) => `- ${i}`).join('\n')}\nلطفاً تمام موارد فوق را دقیقاً اصلاح و برنامه کامل ۷ روزه را مجدداً با فرمت JSON تولید کنید.`;
+
+      generated = await this.dietPlanGenerator.generate({
+        system: prompt.system,
+        user: retryUser,
+      });
+
+      validation = validateDietPlanNumbers({ plan: generated, profile });
+      if (!validation.ok) {
+        throw new ExternalServiceError(
+          `Generated diet plan failed validation: ${validation.issues.join('; ')}`
+        );
+      }
+    }
 
     // Only touch the existing active plan once generation has succeeded, so a
     // failed AI call or invalid response never leaves the user without an

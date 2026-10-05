@@ -41,7 +41,7 @@ meal calories to be derived from macros instead of fitted to the target.
 | Phase | Title | Status |
 |-------|-------|--------|
 | P0 | Prompt rewrite | ☑ |
-| D1 | Server-side plan validation + single retry | ☐ |
+| D1 | Server-side plan validation + single retry | ☑ |
 | D2 | Derive meal calories from macros; scaling fallback | ☐ |
 | D3 | Consume diet generation quota only after a valid plan | ☐ |
 | D4 | Variety and unit checks (soft validation) | ☐ |
@@ -69,9 +69,9 @@ meal calories to be derived from macros instead of fitted to the target.
 - Use case: first response invalid, second valid → saved once; both invalid → scaling path / 502; AI client called at most twice.
 
 **Checklist**
-- [ ] Shared constants/targets module (floor + protein range)
-- [ ] Validator + retry in use case
-- [ ] Tests green
+- [x] Shared constants/targets module (floor + protein range)
+- [x] Validator + retry in use case
+- [x] Tests green
 
 **Commit message**
 ```

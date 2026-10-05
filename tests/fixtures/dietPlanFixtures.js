@@ -5,11 +5,11 @@ function makeMeal(title) {
   return {
     title,
     description: 'توضیح',
-    ingredients: [{ name: 'برنج', amount: '۱ پیمانه' }],
+    ingredients: [{ name: 'برنج پخته', amount: 150, unit: 'گرم' }],
     calories: 400,
-    proteinG: 20,
-    carbsG: 50,
-    fatG: 10,
+    proteinG: 26,
+    carbsG: 48,
+    fatG: 11,
   };
 }
 
@@ -36,6 +36,7 @@ export const validDietProfile = {
   gender: 'male',
   job: 'مهندس',
   goal: 'weight_loss',
+  dailyCalorieTarget: 2000,
   goalNotes: null,
   activityLevel: 'moderate',
   doesExercise: false,

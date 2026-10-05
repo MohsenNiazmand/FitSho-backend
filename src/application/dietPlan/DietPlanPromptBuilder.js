@@ -20,8 +20,14 @@ const MEAL_SCHEMA_TEMPLATE = {
   fatG: 'number'
 };
 
-// Share of the daily calories per slot (sums to 100 when all slots are enabled).
-// When only some slots are enabled the shares are re-normalized.
+import {
+  calculateProteinRange,
+  getSafetyFloor,
+  MAX_PROTEIN_CALORIE_SHARE,
+  MIN_FAT_CALORIE_SHARE,
+  MAX_FAT_CALORIE_SHARE,
+} from './dietNutritionTargets.js';
+
 const SLOT_CALORIE_SHARE = {
   breakfast: 25,
   morning_snack: 10,
@@ -29,21 +35,6 @@ const SLOT_CALORIE_SHARE = {
   afternoon_snack: 10,
   dinner: 25,
 };
-
-// Protein targets in grams per kg of reference body weight.
-const PROTEIN_G_PER_KG = {
-  weight_loss: [1.6, 2.0],
-  muscle_gain: [1.8, 2.2],
-  weight_gain: [1.4, 1.8],
-  fitness_active: [1.6, 2.0],
-  fitness_inactive: [1.2, 1.6],
-  maintenance_active: [1.4, 1.8],
-  maintenance_inactive: [1.2, 1.5],
-};
-
-const MAX_PROTEIN_CALORIE_SHARE = 0.35;
-const MIN_FAT_CALORIE_SHARE = 0.2;
-const MAX_FAT_CALORIE_SHARE = 0.3;
 
 export class DietPlanPromptBuilder {
   constructor(dietProfileOptionsService = new DietProfileOptionsService()) {
@@ -185,48 +176,13 @@ export class DietPlanPromptBuilder {
   }
 
   _calculateProteinRange(profile, bmi, dailyCalories) {
-    const weightKg = Number(profile.weightKg);
-    if (!weightKg || weightKg <= 0) return null;
-
-    // For BMI >= 30 use an adjusted body weight so the target is not inflated by fat mass.
-    let referenceWeight = weightKg;
-    const heightM = Number(profile.heightCm) / 100;
-    if (bmi && bmi >= 30 && heightM > 0) {
-      const idealWeight = 25 * heightM * heightM;
-      referenceWeight = idealWeight + 0.25 * (weightKg - idealWeight);
-    }
-
-    let key;
-    switch (profile.goal) {
-      case 'weight_loss':
-      case 'muscle_gain':
-      case 'weight_gain':
-        key = profile.goal;
-        break;
-      case 'fitness':
-        key = profile.doesExercise ? 'fitness_active' : 'fitness_inactive';
-        break;
-      default:
-        key = profile.doesExercise ? 'maintenance_active' : 'maintenance_inactive';
-    }
-
-    const [minPerKg, maxPerKg] = PROTEIN_G_PER_KG[key];
-    let minG = Math.round(referenceWeight * minPerKg);
-    let maxG = Math.round(referenceWeight * maxPerKg);
-
-    if (dailyCalories) {
-      const proteinCap = Math.floor((dailyCalories * MAX_PROTEIN_CALORIE_SHARE) / 4);
-      maxG = Math.min(maxG, proteinCap);
-      minG = Math.min(minG, maxG);
-    }
-
-    return { minG, maxG };
+    return calculateProteinRange(profile, bmi, dailyCalories);
   }
 
   _needsCautiousApproach(profile, bmi) {
     if (Number(profile.age) >= 50) return true;
     if (bmi && bmi >= 35) return true;
-    const floor = profile.gender === 'male' ? 1500 : 1200;
+    const floor = getSafetyFloor(profile.gender);
     return Boolean(profile.dailyCalorieTarget && profile.dailyCalorieTarget <= floor + 100);
   }
 

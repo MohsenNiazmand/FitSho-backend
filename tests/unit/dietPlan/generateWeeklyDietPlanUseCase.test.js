@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { ValidationError, NotFoundError } from '../../../src/domain/errors/AppError.js';
+import { ValidationError, NotFoundError, ExternalServiceError } from '../../../src/domain/errors/AppError.js';
 import { DietPlanPromptBuilder } from '../../../src/application/dietPlan/DietPlanPromptBuilder.js';
 import {
   GenerateWeeklyDietPlanUseCase,
@@ -81,6 +81,59 @@ describe('GenerateWeeklyDietPlanUseCase', () => {
     const { useCase } = makeGenerateUseCase({ profile: null });
 
     await expect(useCase.execute('user-1')).rejects.toThrow(ValidationError);
+  });
+
+  it('retries once when first generated plan is invalid and saves if second is valid', async () => {
+    const invalidPlan = {
+      dailyCalorieTarget: 2000,
+      days: validWeeklyPlan.days.map((day, idx) => {
+        if (idx === 0) {
+          return {
+            ...day,
+            meals: {
+              ...day.meals,
+              dinner: { ...day.meals.dinner, calories: 10, proteinG: 1, carbsG: 1, fatG: 0 },
+            },
+          };
+        }
+        return day;
+      }),
+    };
+
+    const { useCase, dietPlanGenerator, dietPlanRepository } = makeGenerateUseCase();
+    dietPlanGenerator.generate
+      .mockResolvedValueOnce(invalidPlan)
+      .mockResolvedValueOnce(validWeeklyPlan);
+
+    const result = await useCase.execute('user-1');
+
+    expect(dietPlanGenerator.generate).toHaveBeenCalledTimes(2);
+    const retryCallArg = dietPlanGenerator.generate.mock.calls[1][0];
+    expect(retryCallArg.user).toContain('نکات اصلاحی برای رفع مشکلات تلاش قبلی');
+    expect(dietPlanRepository.create).toHaveBeenCalledTimes(1);
+    expect(result.id).toBe('plan-1');
+  });
+
+  it('throws ExternalServiceError when both first and retry plans fail validation', async () => {
+    const invalidPlan = {
+      dailyCalorieTarget: 2000,
+      days: validWeeklyPlan.days.map((day) => ({
+        ...day,
+        meals: {
+          ...day.meals,
+          dinner: { ...day.meals.dinner, calories: 10, proteinG: 1, carbsG: 1, fatG: 0 },
+        },
+      })),
+    };
+
+    const { useCase, dietPlanGenerator, dietPlanRepository } = makeGenerateUseCase();
+    dietPlanGenerator.generate
+      .mockResolvedValueOnce(invalidPlan)
+      .mockResolvedValueOnce(invalidPlan);
+
+    await expect(useCase.execute('user-1')).rejects.toThrow(ExternalServiceError);
+    expect(dietPlanGenerator.generate).toHaveBeenCalledTimes(2);
+    expect(dietPlanRepository.create).not.toHaveBeenCalled();
   });
 });
 
