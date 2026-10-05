@@ -21,10 +21,7 @@ export class GenerateWeeklyDietPlanUseCase {
       throw new ValidationError('Complete your diet profile before generating a weekly plan');
     }
 
-    const remainingAfter = await this.rateLimitService.checkAndTrackFullGeneration(
-      profile,
-      this.dietProfileRepository
-    );
+    this.rateLimitService.assertFullGenerationAllowed(profile);
 
     const prompt = this.promptBuilder.build(profile);
     let generated = await this.dietPlanGenerator.generate(prompt);
@@ -63,6 +60,11 @@ export class GenerateWeeklyDietPlanUseCase {
       dailyCalorieTarget: generated.dailyCalorieTarget,
       days: generated.days,
     });
+
+    const remainingAfter = await this.rateLimitService.checkAndTrackFullGeneration(
+      profile,
+      this.dietProfileRepository
+    );
 
     return {
       ...formatDietPlanForApi(saved),

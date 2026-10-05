@@ -30,10 +30,7 @@ export class SwapMealUseCase {
       throw new ValidationError('Complete your diet profile before swapping meals');
     }
 
-    const remainingAfter = await this.rateLimitService.checkAndTrackMealSwap(
-      profile,
-      this.dietProfileRepository
-    );
+    this.rateLimitService.assertMealSwapAllowed(profile);
 
     const prompt = this.promptBuilder.build({
       targetMacros: { calories, proteinG, carbsG, fatG },
@@ -44,6 +41,11 @@ export class SwapMealUseCase {
     });
 
     const meal = await this.mealGenerator.generate(prompt);
+
+    const remainingAfter = await this.rateLimitService.checkAndTrackMealSwap(
+      profile,
+      this.dietProfileRepository
+    );
 
     return { meal, remaining_meal_swaps: remainingAfter };
   }

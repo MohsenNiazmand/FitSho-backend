@@ -32,6 +32,7 @@ function makeGenerateUseCase({ profile = validDietProfile, generatedPlan = valid
     build: jest.fn().mockReturnValue({ system: 'sys', user: 'usr' }),
   };
   const rateLimitService = {
+    assertFullGenerationAllowed: jest.fn(),
     checkAndTrackFullGeneration: jest.fn().mockResolvedValue(2),
   };
 
@@ -172,6 +173,34 @@ describe('GenerateWeeklyDietPlanUseCase', () => {
     await expect(useCase.execute('user-1')).rejects.toThrow(ExternalServiceError);
     expect(dietPlanGenerator.generate).toHaveBeenCalledTimes(2);
     expect(dietPlanRepository.create).not.toHaveBeenCalled();
+  });
+
+  it('does not consume quota when the AI fails', async () => {
+    const { useCase, dietPlanGenerator, rateLimitService } = makeGenerateUseCase();
+    dietPlanGenerator.generate.mockRejectedValue(new Error('AI failure'));
+
+    await expect(useCase.execute('user-1')).rejects.toThrow('AI failure');
+    expect(rateLimitService.assertFullGenerationAllowed).toHaveBeenCalledTimes(1);
+    expect(rateLimitService.checkAndTrackFullGeneration).not.toHaveBeenCalled();
+  });
+
+  it('does not call the AI when full generation quota is already exhausted', async () => {
+    const { useCase, dietPlanGenerator, rateLimitService } = makeGenerateUseCase();
+    rateLimitService.assertFullGenerationAllowed.mockImplementation(() => {
+      throw new Error('Quota reached');
+    });
+
+    await expect(useCase.execute('user-1')).rejects.toThrow('Quota reached');
+    expect(dietPlanGenerator.generate).not.toHaveBeenCalled();
+    expect(rateLimitService.checkAndTrackFullGeneration).not.toHaveBeenCalled();
+  });
+
+  it('does not consume quota if saving the plan in repository fails after AI succeeded', async () => {
+    const { useCase, dietPlanRepository, rateLimitService } = makeGenerateUseCase();
+    dietPlanRepository.create.mockRejectedValue(new Error('DB failure'));
+
+    await expect(useCase.execute('user-1')).rejects.toThrow('DB failure');
+    expect(rateLimitService.checkAndTrackFullGeneration).not.toHaveBeenCalled();
   });
 });
 

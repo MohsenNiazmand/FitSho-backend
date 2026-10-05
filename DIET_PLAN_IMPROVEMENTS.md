@@ -43,7 +43,7 @@ meal calories to be derived from macros instead of fitted to the target.
 | P0 | Prompt rewrite | ☑ |
 | D1 | Server-side plan validation + single retry | ☑ |
 | D2 | Derive meal calories from macros; scaling fallback | ☑ |
-| D3 | Consume diet generation quota only after a valid plan | ☐ |
+| D3 | Consume diet generation quota only after a valid plan | ☑ |
 | D4 | Variety and unit checks (soft validation) | ☐ |
 | D5 | Meal swap consistency | ☐ |
 | D6 | Evaluation script, docs and final integration | ☐ |
@@ -131,9 +131,9 @@ day misses the calorie target within safe limits.
 - AI failure → quota unchanged; invalid plan after retries → quota unchanged; success → count +1; fourth generation in the window still rejected; expired window resets.
 
 **Checklist**
-- [ ] `assertFullGenerationAllowed`
-- [ ] Order changed in generate (and swap, if affected)
-- [ ] Tests green
+- [x] `assertFullGenerationAllowed`
+- [x] Order changed in generate (and swap, if affected)
+- [x] Tests green
 
 **Commit message**
 ```
