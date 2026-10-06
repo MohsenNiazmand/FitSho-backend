@@ -160,4 +160,33 @@ describe('SwapExerciseUseCase Unit Tests', () => {
     ).rejects.toThrow(NotFoundError);
     expect(mockRateLimitService.checkAndTrackExerciseSwap).not.toHaveBeenCalled();
   });
+
+  test('SwapExerciseUseCase cannot swap into a high-impact exercise for a caution profile', async () => {
+    mockProfileRepo.findByUserId.mockResolvedValue({
+      ...mockProfile,
+      injuryAreas: ['knee'],
+    });
+
+    const highImpactCandidate = {
+      key: 'jump_bench',
+      id: 'jump_bench',
+      name: 'جامپ پرس',
+      primaryMuscle: 'chest',
+      category: 'plyometric',
+      pattern: 'horizontal_push',
+      disciplines: ['bodybuilding'],
+      levels: ['beginner', 'intermediate'],
+      locations: ['gym'],
+      equipment: ['bench'],
+      isActive: true,
+      contraindications: [],
+    };
+
+    jest.spyOn(prisma.exercise, 'findMany').mockResolvedValue([highImpactCandidate, oldExercise]);
+
+    await expect(
+      useCase.execute('user_1', 'plan_1', { sessionId: 'session_1', itemId: 'item_1' })
+    ).rejects.toThrow(NoAlternativeExerciseError);
+  });
 });
+

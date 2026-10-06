@@ -27,6 +27,13 @@ export const LEVEL_HIERARCHY = {
 
 export const ALWAYS_AVAILABLE_EQUIPMENT = new Set(['none', 'bodyweight']);
 export const WARMUP_CATEGORIES = new Set(['mobility']);
+import {
+  classifyImpact,
+  getExtraContraindications,
+  isDeepKneeFlexion,
+  detectLowerLimbCaution,
+} from './workoutSafetyRules.js';
+
 export const COOLDOWN_CATEGORIES = new Set(['flexibility']);
 
 export async function filterCatalog({
@@ -36,6 +43,8 @@ export async function filterCatalog({
   equipment = [],
   injuryAreas = [],
   injuries = [],
+  injuryNotes = '',
+  painLevel = 0,
   sample = false,
 } = {}) {
   const userDisciplines = Array.isArray(disciplines) ? disciplines : [];
@@ -53,6 +62,11 @@ export async function filterCatalog({
     ),
   ];
 
+  const cautionMode = detectLowerLimbCaution({
+    injuryAreas: activeInjuryAreas,
+    injuryNotes,
+  });
+
   const userLevelRank = LEVEL_HIERARCHY[level] ?? 1;
 
   // 1. Fetch all active exercises from DB
@@ -60,8 +74,8 @@ export async function filterCatalog({
     where: { isActive: true },
   });
 
-  // 2. Filter using business rules
-  const allowed = allExercises.filter((exercise) => {
+  // 2. Filter using business rules + extra contraindications
+  const baseAllowed = allExercises.filter((exercise) => {
     // 1. Discipline check: mobility is universal warmup, flexibility is universal cooldown;
     // otherwise discipline must match userDisciplines.
     const isUniversalWarmup = WARMUP_CATEGORIES.has(exercise.category);
@@ -105,10 +119,15 @@ export async function filterCatalog({
       }
     }
 
-    // 5. Injuries / Contraindications check
+    // 5. Injuries / Contraindications check (DB tags + code-level extra contraindications)
+    const extraContra = getExtraContraindications(exercise.key, { painLevel });
+    const allContraindications = [
+      ...(exercise.contraindications || []),
+      ...extraContra,
+    ];
+
     if (
-      exercise.contraindications &&
-      exercise.contraindications.some((inj) => expandedInjuries.includes(inj))
+      allContraindications.some((inj) => expandedInjuries.includes(inj))
     ) {
       return false;
     }
@@ -116,7 +135,38 @@ export async function filterCatalog({
     return true;
   });
 
-  // 3. Role-based bucketing
+  // 3. Apply caution mode safety filter (removes high impact and deep-flexion knee exercises)
+  let allowed = baseAllowed;
+  if (cautionMode) {
+    const safeCandidates = baseAllowed.filter((exercise) => {
+      const impact = classifyImpact(exercise);
+      if (impact === 'high') {
+        return false;
+      }
+      if (isDeepKneeFlexion(exercise)) {
+        return false;
+      }
+      return true;
+    });
+
+    const safeMains = safeCandidates.filter(
+      (e) => !WARMUP_CATEGORIES.has(e.category) && !COOLDOWN_CATEGORIES.has(e.category)
+    );
+
+    // Graceful fallback if caution mode empties the pool or removes all mains
+    if (safeCandidates.length === 0 || safeMains.length === 0) {
+      console.warn(
+        `[exerciseFilter] Caution mode left empty main pool (${safeMains.length}/${safeCandidates.length}). Falling back to least-impact exercises.`
+      );
+      // Fall back to low/moderate impact without deep knee flexion, or least available impact
+      const nonHigh = baseAllowed.filter((e) => classifyImpact(e) !== 'high');
+      allowed = nonHigh.length > 0 ? nonHigh : baseAllowed;
+    } else {
+      allowed = safeCandidates;
+    }
+  }
+
+  // 4. Role-based bucketing
   const warmups = allowed.filter((e) => WARMUP_CATEGORIES.has(e.category));
   const cooldowns = allowed.filter((e) => COOLDOWN_CATEGORIES.has(e.category));
   const mains = allowed.filter(
@@ -138,7 +188,7 @@ export async function filterCatalog({
       ]
     : [...warmups, ...mains, ...cooldowns];
 
-  return finalSample.map((e) => ({
+  const result = finalSample.map((e) => ({
     id: e.key,
     name: e.name,
     category: e.category,
@@ -147,4 +197,7 @@ export async function filterCatalog({
     gifUrl: e.gifUrl,
     videoUrl: e.videoUrl,
   }));
+  result.cautionMode = cautionMode;
+
+  return result;
 }

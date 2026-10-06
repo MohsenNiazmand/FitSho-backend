@@ -320,5 +320,78 @@ describe('exerciseFilter - Comprehensive Acceptance & Unit Tests', () => {
       expect(keys).toContain('dumbbell_fly');
     });
   });
+
+  describe('Phase W0 - Code-level Safety Layer & Caution Mode Acceptance Criteria', () => {
+    beforeEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    test('Knee+hip profile never gets high-impact movements, but keeps low-impact cardio and mobility', async () => {
+      const result = await filterCatalog({
+        disciplines: ['fitness', 'cardio'],
+        level: 'beginner',
+        location: 'gym',
+        injuryAreas: ['knee', 'hip'],
+      });
+
+      expect(result.cautionMode).toBe(true);
+      const keys = result.map((e) => e.id);
+
+      // High-impact or under-tagged movements must NEVER appear
+      expect(keys).not.toContain('standard_mountain_climbers');
+      expect(keys).not.toContain('crossbody_mountain_climbers');
+      expect(keys).not.toContain('shadow_boxing');
+      expect(keys).not.toContain('jump_squat');
+      expect(keys).not.toContain('burpees');
+      expect(keys).not.toContain('high_knees');
+      expect(keys).not.toContain('jump_rope');
+
+      // Low-impact cardio and mobility must remain available
+      expect(keys).toContain('brisk_walking');
+      expect(keys).toContain('elliptical_trainer');
+      expect(keys).toContain('stationary_cycling_rom');
+    });
+
+    test('Free-text notes with surgery and lower-limb keywords trigger caution mode even with empty injuryAreas', async () => {
+      const resultWithSurgery = await filterCatalog({
+        disciplines: ['fitness'],
+        level: 'beginner',
+        location: 'home',
+        injuryAreas: [],
+        injuryNotes: 'توی ران و ساق پا پلاتین بوده جراحی کردم',
+      });
+
+      expect(resultWithSurgery.cautionMode).toBe(true);
+      const keysWithSurgery = resultWithSurgery.map((e) => e.id);
+      expect(keysWithSurgery).not.toContain('standard_mountain_climbers');
+      expect(keysWithSurgery).not.toContain('burpees');
+
+      const resultWithoutInjury = await filterCatalog({
+        disciplines: ['fitness'],
+        level: 'beginner',
+        location: 'home',
+        injuryAreas: [],
+        injuryNotes: 'خواب کافی ندارم و کمی خسته‌ام',
+      });
+
+      expect(resultWithoutInjury.cautionMode).toBe(false);
+    });
+
+    test('A user without injuries keeps the full pool (regression)', async () => {
+      const healthyResult = await filterCatalog({
+        disciplines: ['fitness'],
+        level: 'intermediate',
+        location: 'gym',
+        injuryAreas: [],
+      });
+
+      expect(healthyResult.cautionMode).toBe(false);
+      const keys = healthyResult.map((e) => e.id);
+      // High-impact movements should still be present for healthy users
+      expect(keys).toContain('standard_mountain_climbers');
+      expect(keys).toContain('shadow_boxing');
+    });
+  });
 });
+
 
