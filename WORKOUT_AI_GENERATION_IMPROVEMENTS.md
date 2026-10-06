@@ -62,7 +62,7 @@ Verified findings (✔ = confirmed in the data, ✎ = the first draft of this fi
 | Phase | Title | Main files | Status |
 |---|---|---|---|
 | **W0** | Safety layer in code (impact, lower-limb, notes) | `workoutSafetyRules.js`, `exerciseFilter.js` | ☑ |
-| **W1** | Style pools + weekly skeleton + shortlists | `workoutStyleConfig.js`, `workoutWeeklySkeleton.js` | ☐ |
+| **W1** | Style pools + weekly skeleton + shortlists | `workoutStyleConfig.js`, `workoutWeeklySkeleton.js` | ☑ |
 | **W2** | Prompt builder overhaul | `WorkoutPlanPromptBuilder.js` | ☐ |
 | **W3** | Deep validator and true time model | `workoutPlanValidator.js`, `workoutTimeEstimator.js` | ☐ |
 | **W4** | Retry loop, fallback completion, AI client config | `GenerateWeeklyWorkoutPlanUseCase.js`, `WorkoutPlanAiClient.js`, `aiConfig.js` | ☐ |
@@ -148,9 +148,9 @@ or shadow boxing movements in generated plans or swaps.
 - 200 random seeds: repetition policy and counts hold for every style × level × location combination that has a pool.
 
 **Checklist**
-- [ ] Style config (pools, templates, counts, policy)
-- [ ] Skeleton with shortlists + formatter
-- [ ] Tests green
+- [x] Style config (pools, templates, counts, policy)
+- [x] Skeleton with shortlists + formatter
+- [x] Tests green
 
 **Commit message**
 ```
