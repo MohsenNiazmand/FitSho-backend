@@ -1,0 +1,732 @@
+{
+  "profile": {
+    "id": "57ada035-af62-448d-adbb-2080d98da37d",
+    "userId": "74016205-2c75-48f2-b109-18e69e5f87e3",
+    "disciplines": [
+      "flexibility",
+      "cardio"
+    ],
+    "styles": {
+      "cardio": "liss",
+      "flexibility": "yoga_basic"
+    },
+    "primaryGoal": "general_fitness",
+    "secondaryGoal": "posture_correction",
+    "level": "intermediate",
+    "daysPerWeek": 4,
+    "sessionMinutes": 60,
+    "location": "gym",
+    "equipment": [],
+    "injuryAreas": [],
+    "medicalConditions": [],
+    "injuryNotes": null,
+    "painLevel": 0,
+    "createdAt": "2026-10-06T10:52:07.155Z",
+    "updatedAt": "2026-10-06T11:11:04.238Z",
+    "shouldRegeneratePlan": false
+  },
+  "plan": {
+    "id": "20001f5a-d58b-4902-b5e6-2a2b65aab4f8",
+    "userId": "74016205-2c75-48f2-b109-18e69e5f87e3",
+    "status": "active",
+    "profileSnapshot": {
+      "level": "intermediate",
+      "styles": {
+        "cardio": "liss",
+        "flexibility": "yoga_basic"
+      },
+      "location": "gym",
+      "equipment": [],
+      "painLevel": 0,
+      "daysPerWeek": 4,
+      "disciplines": [
+        "flexibility",
+        "cardio"
+      ],
+      "injuryAreas": [],
+      "primaryGoal": "general_fitness",
+      "secondaryGoal": "posture_correction",
+      "sessionMinutes": 60,
+      "medicalConditions": []
+    },
+    "summary": "برنامه ترکیبی ۴ جلسه‌ای در هفته شامل ۲ جلسه LISS (هوازی تداومی) و ۲ جلسه یوگا پایه، با تمرکز بر آمادگی جسمانی، سلامت قلب و اصلاح پاسچر. هر جلسه ۶۰ دقیقه با گرم‌کردن پویا، بخش اصلی و سردکردن کششی طراحی شده است.",
+    "notes": {
+      "safety": [
+        "قبل از شروع هر جلسه، ۵ دقیقه گرم‌کردن عمومی و حرکات پویا انجام دهید.",
+        "در صورت احساس درد در مفاصل یا عضلات، تمرین را متوقف کرده و با متخصص مشورت کنید.",
+        "در تمرینات هوازی، ضربان قلب را در محدوده ۶۰-۷۰٪ حداکثر (زون ۲) نگه دارید.",
+        "در حرکات یوگا، از قفل کردن مفاصل و فشار بیش از حد به ستون فقرات خودداری کنید.",
+        "آب کافی قبل، حین و بعد از تمرین بنوشید.",
+        "بعد از تمرینات LISS، حرکات کششی ایستا را حتماً انجام دهید."
+      ],
+      "progression": "هفته ۱: تثبیت تکنیک و آشنایی با حرکات. هفته ۲: افزایش ۵-۱۰٪ به مدت یا شدت (RPE) در بخش‌های هوازی و اضافه کردن ۱-۲ تکرار در حرکات یوگا. هفته ۳: افزایش ۱۰-۱۵٪ به حجم کل (زمان یا تکرار) با حفظ فرم. هفته ۴: تثبیت و ریکاوری فعال با کاهش ۲۰٪ حجم و تمرکز بر کیفیت حرکت."
+    },
+    "sessions": [
+      {
+        "main": [
+          {
+            "rpe": 6,
+            "name": "پیاده‌روی سریع (Brisk Walking)",
+            "reps": null,
+            "sets": 1,
+            "notes": "پیاده‌روی سریع با شیب ملایم، ضربان قلب در زون ۲",
+            "gifUrl": null,
+            "itemId": "b8ed5197-7e7f-47b6-a2c6-60d8074d93ce",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "brisk_walking",
+            "durationSec": 1800
+          },
+          {
+            "rpe": 5,
+            "name": "دوچرخه ثابت برای دامنه حرکتی (Stationary Cycling for ROM)",
+            "reps": null,
+            "sets": 1,
+            "notes": "دوچرخه ثابت با مقاومت سبک برای دامنه حرکتی",
+            "gifUrl": null,
+            "itemId": "f2f4eccc-0b93-4ef4-8061-2fd582a53dd6",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "stationary_cycling_rom",
+            "durationSec": 600
+          },
+          {
+            "rpe": 5,
+            "name": "چرخش ایستاده تنه (Standing Trunk Rotation)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "چرخش آرام تنه بدون حرکت لگن",
+            "gifUrl": null,
+            "itemId": "44e15c2d-6309-4329-a8a6-232a8b1ff6c2",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "standing_trunk_rotation",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "فرشته روی دیوار (Wall Angels)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "کتف‌ها را به دیوار بچسبانید",
+            "gifUrl": null,
+            "itemId": "e0fdb61d-a24d-4184-80fe-5b48937fcf73",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "wall_angels",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "سگ پرنده (Bird Dog)",
+            "reps": "8-10",
+            "sets": 2,
+            "notes": "ثبات مرکزی و تعادل",
+            "gifUrl": null,
+            "itemId": "56d2f4f1-1939-40d7-9d98-3cd853ca2987",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "bird_dog",
+            "durationSec": null
+          }
+        ],
+        "focus": [
+          "cardio",
+          "mobility"
+        ],
+        "title": "LISS و تحرک‌پذیری پایه",
+        "warmup": [
+          {
+            "rpe": 4,
+            "name": "گربه-گاو (Cat-Cow Stretch)",
+            "reps": "8-10",
+            "sets": 2,
+            "notes": "حرکت آرام و کنترل‌شده همراه با تنفس",
+            "gifUrl": null,
+            "itemId": "5cdf3205-9e6b-48fe-9269-cd65c0ed6f86",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "cat_cow_stretch",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "چرخش‌های کنترل‌شده مفصل ران (Hip CARs)",
+            "reps": "5-6",
+            "sets": 2,
+            "notes": "چرخش کامل مفصل ران بدون درد",
+            "gifUrl": null,
+            "itemId": "70e5428d-3e49-4638-9fbe-b0f74f698e39",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "hip_cars",
+            "durationSec": null
+          },
+          {
+            "rpe": 4,
+            "name": "دایره بازو (Arm Circles)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "دایره‌های کوچک تا بزرگ",
+            "gifUrl": null,
+            "itemId": "65217bed-527a-4168-b0bc-7874b941f106",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "arm_circles",
+            "durationSec": null
+          }
+        ],
+        "cooldown": [
+          {
+            "rpe": 3,
+            "name": "کشش همسترینگ ایستاده (Standing Hamstring Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش ملایم همسترینگ",
+            "gifUrl": "https://static.exercisedb.dev/media/99rWm7w.gif",
+            "itemId": "bd9d98a3-7f4d-495f-b72e-13261cfbcfbe",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "standing_hamstring_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 3,
+            "name": "کشش سینه در چارچوب در (Doorway Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش سینه در چارچوب در",
+            "gifUrl": null,
+            "itemId": "9830f942-eb33-4830-8ae7-f4f401798e9b",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "doorway_pectoral_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 2,
+            "name": "وضعیت کودک (Child’s Pose)",
+            "reps": null,
+            "sets": 1,
+            "notes": "ریکاوری و کشش ستون فقرات",
+            "gifUrl": null,
+            "itemId": "4f6dc80f-89b7-48a9-9867-920aef2f367b",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "childs_pose",
+            "durationSec": 60
+          }
+        ],
+        "sessionId": "session_1",
+        "durationMin": 60,
+        "sessionNumber": 1
+      },
+      {
+        "main": [
+          {
+            "rpe": 5,
+            "name": "وضعیت درخت (Tree Pose)",
+            "reps": null,
+            "sets": 3,
+            "notes": "تعادل روی یک پا، تمرکز بر نقطه ثابت",
+            "gifUrl": null,
+            "itemId": "2f9438fa-8d88-4a63-a444-8cf1ea5385e8",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "tree_pose",
+            "durationSec": 30
+          },
+          {
+            "rpe": 6,
+            "name": "وضعیت جنگجو (Warrior Pose)",
+            "reps": null,
+            "sets": 3,
+            "notes": "لانج عمیق، دست‌ها بالا",
+            "gifUrl": null,
+            "itemId": "04434962-96a8-4c5f-a525-73ef695f42f1",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "warrior_pose",
+            "durationSec": 30
+          },
+          {
+            "rpe": 6,
+            "name": "وضعیت جنگجو ۲ (Warrior II)",
+            "reps": null,
+            "sets": 3,
+            "notes": "باز کردن قفسه سینه و لگن",
+            "gifUrl": null,
+            "itemId": "f7a9fb1e-e350-4911-83c9-c415b61bef68",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "warrior_two_pose",
+            "durationSec": 30
+          },
+          {
+            "rpe": 6,
+            "name": "وضعیت صندلی (Chair Pose)",
+            "reps": null,
+            "sets": 3,
+            "notes": "نشستن روی پاشنه، زانوها خم",
+            "gifUrl": null,
+            "itemId": "a9b71940-d665-43b3-9027-e1aaaba79da5",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "chair_pose",
+            "durationSec": 20
+          },
+          {
+            "rpe": 7,
+            "name": "وضعیت قایق (Boat Pose)",
+            "reps": null,
+            "sets": 3,
+            "notes": "تعادل روی نشیمنگاه، شکم را سفت کنید",
+            "gifUrl": null,
+            "itemId": "3c40c00f-4384-4112-b0a4-9e51c8091eef",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "boat_pose",
+            "durationSec": 20
+          },
+          {
+            "rpe": 5,
+            "name": "وضعیت سگ رو به پایین (Downward-Facing Dog)",
+            "reps": null,
+            "sets": 3,
+            "notes": "کشش کل بدن، پاشنه‌ها به سمت زمین",
+            "gifUrl": null,
+            "itemId": "1e878859-0a16-4b39-947d-7f3142935628",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "downward_facing_dog",
+            "durationSec": 30
+          }
+        ],
+        "focus": [
+          "flexibility",
+          "balance"
+        ],
+        "title": "یوگا پایه و تعادل",
+        "warmup": [
+          {
+            "rpe": 5,
+            "name": "سلام بر خورشید (Sun Salutation)",
+            "reps": "4-6",
+            "sets": 2,
+            "notes": "حرکات هماهنگ با تنفس",
+            "gifUrl": null,
+            "itemId": "656ef5f8-8d52-4348-ada1-394aec74362d",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "sun_salutation",
+            "durationSec": null
+          },
+          {
+            "rpe": 4,
+            "name": "گربه-گاو (Cat-Cow Stretch)",
+            "reps": "8-10",
+            "sets": 2,
+            "notes": "گرم کردن ستون فقرات",
+            "gifUrl": null,
+            "itemId": "d4a3e226-2ac5-474d-87a4-edcec947ae95",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "cat_cow_stretch",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "تاب پا جلو-عقب (Leg Swings Front/Back)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "تاب پا با کنترل",
+            "gifUrl": null,
+            "itemId": "64be4e53-8119-494d-8d0f-8fe69173d786",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "leg_swings_front_back",
+            "durationSec": null
+          }
+        ],
+        "cooldown": [
+          {
+            "rpe": 3,
+            "name": "وضعیت کودک شاد (Happy Baby Pose)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش ملایم لگن و کمر",
+            "gifUrl": null,
+            "itemId": "f9d54081-c10f-4303-880f-38e7df4c943d",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "happy_baby_pose",
+            "durationSec": 30
+          },
+          {
+            "rpe": 3,
+            "name": "چرخش ستون فقرات خوابیده (Supine Spinal Twist)",
+            "reps": null,
+            "sets": 1,
+            "notes": "چرخش ستون فقرات",
+            "gifUrl": null,
+            "itemId": "ee2b753e-e1d3-44da-99f3-35a3707f23bb",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "supine_spinal_twist",
+            "durationSec": 30
+          },
+          {
+            "rpe": 1,
+            "name": "وضعیت جسد (Savasana)",
+            "reps": null,
+            "sets": 1,
+            "notes": "آرام‌سازی نهایی",
+            "gifUrl": null,
+            "itemId": "b0d0abe7-00c2-4e83-9f21-10e3a82f8958",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "corpse_pose",
+            "durationSec": 60
+          }
+        ],
+        "sessionId": "session_2",
+        "durationMin": 60,
+        "sessionNumber": 2
+      },
+      {
+        "main": [
+          {
+            "rpe": 6,
+            "name": "پیاده‌روی شیب‌دار ۱۲-۳-۳۰ (Incline Treadmill Walk)",
+            "reps": null,
+            "sets": 1,
+            "notes": "پیاده‌روی شیب‌دار با سرعت ثابت",
+            "gifUrl": "https://static.exercisedb.dev/media/rjiM4L3.gif",
+            "itemId": "05477060-29e4-403c-8a34-c25d81c4e8c6",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "incline_treadmill_walk",
+            "durationSec": 1800
+          },
+          {
+            "rpe": 5,
+            "name": "الپتیکال / اسکی فضایی (Elliptical Trainer)",
+            "reps": null,
+            "sets": 1,
+            "notes": "حرکات نرم و مداوم",
+            "gifUrl": "https://static.exercisedb.dev/media/PCUYOMs.gif",
+            "itemId": "ce211c85-3c35-4689-860c-ecb205696876",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "elliptical_trainer",
+            "durationSec": 600
+          },
+          {
+            "rpe": 5,
+            "name": "فرشته برفی معکوس روی شکم (Prone Reverse Snow Angel)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "تقویت عضلات پشت و اصلاح قوس کمر",
+            "gifUrl": null,
+            "itemId": "4bcff753-41f5-450b-92d5-012f4cb70235",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "prone_reverse_snow_angel",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "فرشته روی دیوار (Wall Angels)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "اصلاح پاسچر شانه‌ها",
+            "gifUrl": null,
+            "itemId": "9e1d4478-b6bd-4a6c-a132-8303da8f1f18",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "wall_angels",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "سگ پرنده (Bird Dog)",
+            "reps": "8-10",
+            "sets": 2,
+            "notes": "ثبات مرکزی و تعادل",
+            "gifUrl": null,
+            "itemId": "eea2bb18-c2da-48c2-9fd7-2bd4a3c06009",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "bird_dog",
+            "durationSec": null
+          }
+        ],
+        "focus": [
+          "cardio",
+          "posture"
+        ],
+        "title": "LISS و اصلاح پاسچر",
+        "warmup": [
+          {
+            "rpe": 4,
+            "name": "اسلاید دیواری بازو (Wall Slide)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "کتف‌ها را به دیوار بچسبانید",
+            "gifUrl": null,
+            "itemId": "880ffc26-b01c-4529-b125-b9153213cd35",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "wall_slide",
+            "durationSec": null
+          },
+          {
+            "rpe": 4,
+            "name": "چرخش لگن خوابیده (Pelvic Tilts)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "حرکت لگن برای فعال‌سازی مرکزی",
+            "gifUrl": "https://static.exercisedb.dev/media/NKJ8o6x.gif",
+            "itemId": "180eeeb5-f582-46dc-b9d3-0c0b48a4de10",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "pelvic_tilts",
+            "durationSec": null
+          },
+          {
+            "rpe": 3,
+            "name": "الفبای مچ پا (Ankle Alphabets)",
+            "reps": "5-6",
+            "sets": 2,
+            "notes": "حرکات مچ پا برای گرم کردن",
+            "gifUrl": null,
+            "itemId": "cb139bfa-b656-4ddd-a3c0-a889b68699b3",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "ankle_alphabets",
+            "durationSec": null
+          }
+        ],
+        "cooldown": [
+          {
+            "rpe": 3,
+            "name": "کشش ساق رو به دیوار (Wall Calf Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش ساق پا",
+            "gifUrl": "https://static.exercisedb.dev/media/m0tCHqc.gif",
+            "itemId": "c4737f0a-c5b4-4fdf-9fbc-9e7c562829ef",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "wall_calf_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 3,
+            "name": "کشش سینه‌ای گوشه دیوار (Corner Pec Minor Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش سینه و اصلاح شانه‌های گرد",
+            "gifUrl": null,
+            "itemId": "11702f8f-8ce8-409b-bab4-4fc942143fd5",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "corner_pec_minor_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 2,
+            "name": "وضعیت پاها روی دیوار (Legs-Up-the-Wall)",
+            "reps": null,
+            "sets": 1,
+            "notes": "ریکاوری پاها و کاهش تنش",
+            "gifUrl": null,
+            "itemId": "79807657-d691-47cb-b76a-30bc76329565",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "legs_up_the_wall",
+            "durationSec": 60
+          }
+        ],
+        "sessionId": "session_3",
+        "durationMin": 60,
+        "sessionNumber": 3
+      },
+      {
+        "main": [
+          {
+            "rpe": 5,
+            "name": "وضعیت مثلث (Triangle Pose)",
+            "reps": null,
+            "sets": 3,
+            "notes": "کشش جانبی تنه و پاها",
+            "gifUrl": null,
+            "itemId": "0ade97a3-be86-4ed1-acc6-aadf7b4ee9f4",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "triangle_pose",
+            "durationSec": 30
+          },
+          {
+            "rpe": 6,
+            "name": "وضعیت زاویه جانبی (Extended Side Angle)",
+            "reps": null,
+            "sets": 3,
+            "notes": "کشش عمیق‌تر پهلو و لگن",
+            "gifUrl": null,
+            "itemId": "44ec1a3b-d53a-43f0-8b8c-f0a942bb8555",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "extended_side_angle_pose",
+            "durationSec": 30
+          },
+          {
+            "rpe": 6,
+            "name": "وضعیت گارلند / اسکات عمیق (Garland Pose)",
+            "reps": null,
+            "sets": 3,
+            "notes": "اسکات عمیق، کشش لگن و مچ پا",
+            "gifUrl": null,
+            "itemId": "ecc46951-f630-4563-96ad-d463a5327a99",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "garland_pose",
+            "durationSec": 30
+          },
+          {
+            "rpe": 6,
+            "name": "وضعیت کبوتر (Pigeon Pose)",
+            "reps": null,
+            "sets": 3,
+            "notes": "کشش عمیق باسن و لگن",
+            "gifUrl": null,
+            "itemId": "b6f86882-5433-4189-b0fd-1b6db06d65eb",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "pigeon_pose",
+            "durationSec": 30
+          },
+          {
+            "rpe": 5,
+            "name": "کشش همسترینگ نشسته (Seated Hamstring Stretch)",
+            "reps": null,
+            "sets": 3,
+            "notes": "کشش همسترینگ نشسته",
+            "gifUrl": null,
+            "itemId": "619b31e4-fdc7-41d6-aeeb-62a494035283",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "seated_hamstring_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 6,
+            "name": "وضعیت پل (Bridge Pose)",
+            "reps": null,
+            "sets": 3,
+            "notes": "تقویت باسن و کشش سینه",
+            "gifUrl": null,
+            "itemId": "94437be5-39ab-4f62-8641-a0b39614e23f",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "bridge_pose",
+            "durationSec": 30
+          }
+        ],
+        "focus": [
+          "flexibility",
+          "mobility"
+        ],
+        "title": "یوگا پایه و انعطاف‌پذیری",
+        "warmup": [
+          {
+            "rpe": 5,
+            "name": "سلام بر خورشید (Sun Salutation)",
+            "reps": "4-6",
+            "sets": 2,
+            "notes": "حرکات هماهنگ با تنفس",
+            "gifUrl": null,
+            "itemId": "2f07299c-6652-4f39-8301-f3980eb5fe23",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "sun_salutation",
+            "durationSec": null
+          },
+          {
+            "rpe": 4,
+            "name": "گربه-گاو (Cat-Cow Stretch)",
+            "reps": "8-10",
+            "sets": 2,
+            "notes": "گرم کردن ستون فقرات",
+            "gifUrl": null,
+            "itemId": "06b58e41-9174-4205-adef-25742abc71e3",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "cat_cow_stretch",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "تاب پا جانبی (Leg Swings Lateral)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "تاب جانبی پا با کنترل",
+            "gifUrl": null,
+            "itemId": "c287c0fe-ea60-43f0-9e96-d12285ea8ee4",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "leg_swings_lateral",
+            "durationSec": null
+          }
+        ],
+        "cooldown": [
+          {
+            "rpe": 3,
+            "name": "وضعیت کودک شاد (Happy Baby Pose)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش ملایم لگن و کمر",
+            "gifUrl": null,
+            "itemId": "f9d54081-c10f-4303-880f-38e7df4c943d",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "happy_baby_pose",
+            "durationSec": 30
+          },
+          {
+            "rpe": 3,
+            "name": "چرخش ستون فقرات خوابیده (Supine Spinal Twist)",
+            "reps": null,
+            "sets": 1,
+            "notes": "چرخش ستون فقرات",
+            "gifUrl": null,
+            "itemId": "ee2b753e-e1d3-44da-99f3-35a3707f23bb",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "supine_spinal_twist",
+            "durationSec": 30
+          },
+          {
+            "rpe": 1,
+            "name": "وضعیت جسد (Savasana)",
+            "reps": null,
+            "sets": 1,
+            "notes": "آرام‌سازی نهایی",
+            "gifUrl": null,
+            "itemId": "b0d0abe7-00c2-4e83-9f21-10e3a82f8958",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "corpse_pose",
+            "durationSec": 60
+          }
+        ],
+        "sessionId": "session_4",
+        "durationMin": 60,
+        "sessionNumber": 4
+      }
+    ],
+    "createdAt": "2026-10-06T11:11:16.947Z",
+    "remaining_full_generations": 0,
+    "remaining_exercise_swaps": 5
+  }
+}

@@ -1,0 +1,622 @@
+{
+  "profile": {
+    "id": "57ada035-af62-448d-adbb-2080d98da37d",
+    "userId": "74016205-2c75-48f2-b109-18e69e5f87e3",
+    "disciplines": [
+      "bodybuilding"
+    ],
+    "styles": {
+      "bodybuilding": "bro_split"
+    },
+    "primaryGoal": "muscle_gain",
+    "secondaryGoal": "general_fitness",
+    "level": "advanced",
+    "daysPerWeek": 3,
+    "sessionMinutes": 90,
+    "location": "gym",
+    "equipment": [],
+    "injuryAreas": [],
+    "medicalConditions": [],
+    "injuryNotes": null,
+    "painLevel": 0,
+    "createdAt": "2026-10-06T10:52:07.155Z",
+    "updatedAt": "2026-10-06T10:52:07.155Z",
+    "shouldRegeneratePlan": false
+  },
+  "plan": {
+    "id": "06b83f3b-a19b-46be-bd54-0decdc8a7494",
+    "userId": "74016205-2c75-48f2-b109-18e69e5f87e3",
+    "status": "active",
+    "profileSnapshot": {
+      "level": "advanced",
+      "styles": {
+        "bodybuilding": "bro_split"
+      },
+      "location": "gym",
+      "equipment": [],
+      "painLevel": 0,
+      "daysPerWeek": 3,
+      "disciplines": [
+        "bodybuilding"
+      ],
+      "injuryAreas": [],
+      "primaryGoal": "muscle_gain",
+      "secondaryGoal": "general_fitness",
+      "sessionMinutes": 90,
+      "medicalConditions": []
+    },
+    "summary": "برنامه تفکیکی سه‌روزه برای بدنساز پیشرفته با هدف هیپرتروفی و آمادگی جسمانی. جلسه اول سینه و پشت‌بازو، جلسه دوم پشت و جلوبازو، جلسه سوم پا و سرشانه. حجم هر گروه عضلانی در محدوده ۱۴ تا ۲۰ ست سخت در هفته، RPE ۷.۵ تا ۹، استراحت ۶۰ تا ۹۰ ثانیه و پیشرفت تدریجی در ۴ هفته.",
+    "notes": {
+      "safety": [
+        "پیش از هر جلسه ۵ تا ۱۰ دقیقه گرم‌کردن عمومی و اختصاصی انجام دهید.",
+        "در حرکات پرس سینه و سرشانه از یار کمکی یا قفل‌های ایمنی استفاده کنید.",
+        "در ددلیفت و اسکات کمر را در وضعیت نوترال حفظ کرده و از گرد شدن آن جلوگیری کنید.",
+        "در صورت احساس درد تیز مفاصل، حرکت را متوقف کرده و با وزنه سبک‌تر یا دامنه محدودتر ادامه دهید.",
+        "بین جلسات حداقل ۴۸ ساعت استراحت برای هر گروه عضلانی رعایت شود.",
+        "آب کافی و تغذیه پروتئینی مناسب برای ریکاوری و رشد عضلانی مصرف کنید.",
+        "خواب ۷ تا ۹ ساعت شبانه برای بهینه‌سازی سنتز پروتئین عضلانی ضروری است."
+      ],
+      "progression": "هفته ۱: تثبیت تکنیک و انتخاب وزنه‌ای که در تکرارهای هدف با RPE ۷.۵ قابل اجرا باشد. هفته ۲: افزایش ۲.۵ تا ۵ درصد وزنه در حرکات اصلی و حفظ تکرارها. هفته ۳: افزودن یک ست به حرکات اصلی (در صورت ریکاوری کامل) یا افزایش ۵ درصد وزنه. هفته ۴: هفته اوج با RPE ۹ در آخرین ست هر حرکت اصلی و سپس هفته پنجم به عنوان دلود (کاهش حجم ۴۰ درصد) برای ریکاوری."
+    },
+    "sessions": [
+      {
+        "main": [
+          {
+            "rpe": 8,
+            "name": "پرس سینه هالتر (Barbell Bench Press)",
+            "reps": "6-8",
+            "sets": 4,
+            "notes": "پرس سینه هالتر با گرفتن کمی بازتر از عرض شانه، آرنج ۴۵ درجه",
+            "gifUrl": "https://static.exercisedb.dev/media/EIeI8Vf.gif",
+            "itemId": "f6407398-12f6-47db-ba7b-6a3e04381ffa",
+            "restSec": 90,
+            "videoUrl": null,
+            "exerciseId": "barbell_bench_press",
+            "durationSec": null
+          },
+          {
+            "rpe": 8,
+            "name": "پرس بالا سینه دمبل (Incline Dumbbell Press)",
+            "reps": "8-10",
+            "sets": 4,
+            "notes": "پرس بالا سینه دمبل با شیب ۳۰ درجه، تمرکز بر کشش سینه",
+            "gifUrl": "https://static.exercisedb.dev/media/B3Rxp6L.gif",
+            "itemId": "0f963926-715b-4e16-977c-f6e017a1d86f",
+            "restSec": 90,
+            "videoUrl": null,
+            "exerciseId": "incline_dumbbell_press",
+            "durationSec": null
+          },
+          {
+            "rpe": 7.5,
+            "name": "قفسه سینه دمبل (Dumbbell Fly)",
+            "reps": "10-12",
+            "sets": 3,
+            "notes": "قفسه سینه دمبل با آرنج کمی خم، دامنه کامل بدون قفل کردن",
+            "gifUrl": "https://static.exercisedb.dev/media/yz9nUhF.gif",
+            "itemId": "5036e8b0-5a5b-45f7-ba2e-53d2023ff2c3",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "dumbbell_fly",
+            "durationSec": null
+          },
+          {
+            "rpe": 8,
+            "name": "پرس سینه دست جمع (Close-Grip Bench Press)",
+            "reps": "8-10",
+            "sets": 4,
+            "notes": "پرس سینه دست جمع با فاصله ۳۰ سانتی‌متر برای درگیری بیشتر پشت‌بازو",
+            "gifUrl": "https://static.exercisedb.dev/media/J6Dx1Mu.gif",
+            "itemId": "3e4a38e1-b07a-42bc-af37-8f01cdd00488",
+            "restSec": 90,
+            "videoUrl": null,
+            "exerciseId": "close_grip_bench_press",
+            "durationSec": null
+          },
+          {
+            "rpe": 7.5,
+            "name": "پشت بازو سیم‌کش با طناب (Triceps Rope Pushdown)",
+            "reps": "10-12",
+            "sets": 3,
+            "notes": "پشت بازو سیم‌کش با طناب، در انتهای حرکت دست‌ها را از هم باز کنید",
+            "gifUrl": "https://static.exercisedb.dev/media/dU605di.gif",
+            "itemId": "1b984371-689c-4307-ba31-549a32f61405",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "triceps_rope_pushdown",
+            "durationSec": null
+          },
+          {
+            "rpe": 7.5,
+            "name": "پشت بازو دمبل تک سرپا/نشسته (Overhead Dumbbell Triceps Extension)",
+            "reps": "10-12",
+            "sets": 3,
+            "notes": "پشت بازو دمبل بالای سر نشسته، آرنج ثابت و نزدیک سر",
+            "gifUrl": "https://static.exercisedb.dev/media/kont8Ut.gif",
+            "itemId": "e8bcab01-f1dd-48aa-b6b2-53f8b3caa7fe",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "overhead_dumbbell_triceps_extension",
+            "durationSec": null
+          },
+          {
+            "rpe": 7.5,
+            "name": "دیپ پشت بازو روی نیمکت (Bench Dips)",
+            "reps": "10-12",
+            "sets": 3,
+            "notes": "دیپ پشت بازو روی نیمکت با دامنه کنترل‌شده، شانه‌ها پایین",
+            "gifUrl": "https://static.exercisedb.dev/media/9ZGnq1w.gif",
+            "itemId": "51c950ba-d4e3-48dd-aeaf-01442b30b28b",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "bench_dips",
+            "durationSec": null
+          }
+        ],
+        "focus": [
+          "chest",
+          "arms"
+        ],
+        "title": "سینه و پشت‌بازو (Chest & Triceps)",
+        "warmup": [
+          {
+            "rpe": 5,
+            "name": "دایره بازو (Arm Circles)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "دایره‌های بازو در دو جهت برای گرم کردن مفصل شانه",
+            "gifUrl": null,
+            "itemId": "b8cfe240-9247-486e-a60d-6c7078d777b4",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "arm_circles",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "اسلاید دیواری بازو (Wall Slide)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "اسلاید دیواری برای فعال‌سازی عضلات ثبات‌دهنده کتف",
+            "gifUrl": null,
+            "itemId": "73bd45ea-1dc3-4293-8bb9-9f08df598fac",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "wall_slide",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "شولدر دیس‌لوکیت با کش (Band Shoulder Dislocates)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "حرکت کنترل‌شده با کش سبک برای افزایش دامنه شانه",
+            "gifUrl": null,
+            "itemId": "54f4a79d-77b6-41e7-ba63-816f691c7025",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "band_shoulder_dislocates",
+            "durationSec": null
+          }
+        ],
+        "cooldown": [
+          {
+            "rpe": 4,
+            "name": "کشش سینه در چارچوب در (Doorway Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش سینه در چارچوب در، ۳۰ ثانیه هر سمت",
+            "gifUrl": null,
+            "itemId": "280240f9-6373-4d0c-a707-319108bfb760",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "doorway_pectoral_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 4,
+            "name": "کشش پشت بازو بالای سر (Overhead Triceps Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش پشت بازو بالای سر، ۳۰ ثانیه هر دست",
+            "gifUrl": "https://static.exercisedb.dev/media/Z5YStHW.gif",
+            "itemId": "6ad85066-d519-45a8-aa1a-98c91ce0527d",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "overhead_triceps_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 4,
+            "name": "کشش ضربدری شانه (Cross-Body Shoulder Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش ضربدری شانه، ۳۰ ثانیه هر سمت",
+            "gifUrl": null,
+            "itemId": "6ef9adae-1b8f-4753-99d2-52440f36e566",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "cross_body_shoulder_stretch",
+            "durationSec": 30
+          }
+        ],
+        "sessionId": "session_1",
+        "durationMin": 90,
+        "sessionNumber": 1
+      },
+      {
+        "main": [
+          {
+            "rpe": 8.5,
+            "name": "ددلیفت سنتی (Conventional Deadlift)",
+            "reps": "5-6",
+            "sets": 4,
+            "notes": "ددلیفت سنتی با کمر صاف و هالتر نزدیک بدن، نفس‌گیری صحیح",
+            "gifUrl": "https://static.exercisedb.dev/media/ila4NZS.gif",
+            "itemId": "5a204a2c-b714-44a1-a042-263953f05704",
+            "restSec": 120,
+            "videoUrl": null,
+            "exerciseId": "conventional_deadlift",
+            "durationSec": null
+          },
+          {
+            "rpe": 8,
+            "name": "زیربغل هالتر خم (Bent Over Barbell Row)",
+            "reps": "8-10",
+            "sets": 4,
+            "notes": "زیربغل هالتر خم با زاویه تنه ۴۵ درجه، کشیدن به سمت ناف",
+            "gifUrl": "https://static.exercisedb.dev/media/eZyBC3j.gif",
+            "itemId": "769a0000-b1ad-429a-9b43-52e0150f069b",
+            "restSec": 90,
+            "videoUrl": null,
+            "exerciseId": "bent_over_barbell_row",
+            "durationSec": null
+          },
+          {
+            "rpe": 8,
+            "name": "لت سیم‌کش از جلو دست باز (Wide Grip Lat Pulldown)",
+            "reps": "8-10",
+            "sets": 4,
+            "notes": "لت سیم‌کش دست باز، سینه بالا و کشیدن میله به سمت قفسه سینه",
+            "gifUrl": null,
+            "itemId": "640e159f-c87f-48a8-a3bf-b595800d8570",
+            "restSec": 90,
+            "videoUrl": null,
+            "exerciseId": "wide_grip_lat_pulldown",
+            "durationSec": null
+          },
+          {
+            "rpe": 7.5,
+            "name": "قایقی سیم‌کش نشسته (Seated Cable Row)",
+            "reps": "10-12",
+            "sets": 3,
+            "notes": "قایقی سیم‌کش نشسته با دسته V، تمرکز بر انقباض عضلات بین کتفی",
+            "gifUrl": "https://static.exercisedb.dev/media/A3P4O0R.gif",
+            "itemId": "97ef2242-aade-4ce5-8d5c-bbfc62723f7b",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "seated_cable_row",
+            "durationSec": null
+          },
+          {
+            "rpe": 8,
+            "name": "جلوبازو هالتر ایستاده (Barbell Bicep Curl)",
+            "reps": "8-10",
+            "sets": 4,
+            "notes": "جلوبازو هالتر ایستاده، آرنج ثابت و بدون تاب دادن بدن",
+            "gifUrl": "https://static.exercisedb.dev/media/25GPyDY.gif",
+            "itemId": "14bdc89c-8573-4c1a-9a6e-748186dbdccf",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "barbell_bicep_curl",
+            "durationSec": null
+          },
+          {
+            "rpe": 7.5,
+            "name": "جلوبازو دمبل روی میز شیب‌دار (Incline Dumbbell Curl)",
+            "reps": "10-12",
+            "sets": 3,
+            "notes": "جلوبازو دمبل روی میز شیب‌دار برای کشش بیشتر سر بلند بازو",
+            "gifUrl": "https://static.exercisedb.dev/media/ae9UoXQ.gif",
+            "itemId": "8ccbe3bb-9b90-452d-832b-41d4d7f1a6e7",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "incline_dumbbell_curl",
+            "durationSec": null
+          },
+          {
+            "rpe": 7.5,
+            "name": "جلوبازو چکشی (Hammer Curl)",
+            "reps": "10-12",
+            "sets": 3,
+            "notes": "جلوبازو چکشی با دمبل، مچ در وضعیت نوترال",
+            "gifUrl": "https://static.exercisedb.dev/media/2NpxjC1.gif",
+            "itemId": "1c3c59bf-ae0f-4e23-ae7a-0f8c7c6843c1",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "hammer_curl",
+            "durationSec": null
+          }
+        ],
+        "focus": [
+          "back",
+          "arms"
+        ],
+        "title": "پشت، زیربغل و جلوبازو (Back & Biceps)",
+        "warmup": [
+          {
+            "rpe": 5,
+            "name": "گربه-گاو (Cat-Cow Stretch)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "گربه-گاو برای گرم کردن ستون فقرات و کمر",
+            "gifUrl": null,
+            "itemId": "202ac83d-9c55-4bfe-944e-af81d132b083",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "cat_cow_stretch",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "اسکاپولا پول‌آپ (Scapular Pull-up)",
+            "reps": "8-10",
+            "sets": 2,
+            "notes": "اسکاپولا پول‌آپ برای فعال‌‌سازی عضلات پشت و کتف",
+            "gifUrl": "https://static.exercisedb.dev/media/uTBt1HV.gif",
+            "itemId": "39ddc67e-64a7-45d1-a7d7-95c44744ee90",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "scapular_pull_up",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "باند پول اپارت (Band Pull-Apart)",
+            "reps": "12-15",
+            "sets": 2,
+            "notes": "باند پول اپارت برای گرم کردن سرشانه خلفی و بین کتفی",
+            "gifUrl": null,
+            "itemId": "80a7e9b8-0342-4363-92d1-9b98e5550a3d",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "band_pull_apart",
+            "durationSec": null
+          }
+        ],
+        "cooldown": [
+          {
+            "rpe": 4,
+            "name": "کشش زیربغل بالای سر (Overhead Lat Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش زیربغل بالای سر، ۳۰ ثانیه هر سمت",
+            "gifUrl": null,
+            "itemId": "3ecee3af-36bf-4b24-aa2a-628e5a86de27",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "overhead_lat_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 4,
+            "name": "وضعیت کودک (Child’s Pose)",
+            "reps": null,
+            "sets": 1,
+            "notes": "وضعیت کودک برای کشش کمر و آرامش",
+            "gifUrl": null,
+            "itemId": "d62ca55f-718a-426d-bc44-4749bec4a13b",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "childs_pose",
+            "durationSec": 45
+          },
+          {
+            "rpe": 4,
+            "name": "کشش فلکسورهای مچ دست (Wrist Flexor Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش فلکسورهای مچ دست، ۳۰ ثانیه هر دست",
+            "gifUrl": null,
+            "itemId": "47efcaf8-b630-4f96-8ef6-bdc8cc5a966d",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "wrist_flexor_stretch",
+            "durationSec": 30
+          }
+        ],
+        "sessionId": "session_2",
+        "durationMin": 90,
+        "sessionNumber": 2
+      },
+      {
+        "main": [
+          {
+            "rpe": 8.5,
+            "name": "اسکات از پشت هالتر (Barbell Back Squat)",
+            "reps": "6-8",
+            "sets": 4,
+            "notes": "اسکات از پشت هالتر با عمق کامل، زانوها هم‌راستای پنجه پا",
+            "gifUrl": "https://static.exercisedb.dev/media/iYzB0Cz.gif",
+            "itemId": "c8de1ac4-a2b9-44d5-8a9d-11e4cfb1c7e1",
+            "restSec": 120,
+            "videoUrl": null,
+            "exerciseId": "barbell_back_squat",
+            "durationSec": null
+          },
+          {
+            "rpe": 8,
+            "name": "ددلیفت رومانیایی (Romanian Deadlift)",
+            "reps": "8-10",
+            "sets": 4,
+            "notes": "ددلیفت رومانیایی با هالتر، لگن به عقب و کشش همسترینگ",
+            "gifUrl": "https://static.exercisedb.dev/media/o6LqKKP.gif",
+            "itemId": "6344c707-e3b4-47c8-99af-387034759c81",
+            "restSec": 90,
+            "videoUrl": null,
+            "exerciseId": "romanian_deadlift",
+            "durationSec": null
+          },
+          {
+            "rpe": 8,
+            "name": "پرس پا دستگاه (Leg Press)",
+            "reps": "10-12",
+            "sets": 4,
+            "notes": "پرس پا دستگاه با دامنه کامل، بدون قفل کردن زانو",
+            "gifUrl": "https://static.exercisedb.dev/media/10Z2DXU.gif",
+            "itemId": "8ad29358-ed24-4133-a6f7-0e3e47d80bfd",
+            "restSec": 90,
+            "videoUrl": null,
+            "exerciseId": "leg_press",
+            "durationSec": null
+          },
+          {
+            "rpe": 8,
+            "name": "پرس سرشانه دمبل نشسته (Seated Dumbbell Press)",
+            "reps": "8-10",
+            "sets": 4,
+            "notes": "پرس سرشانه دمبل نشسته، آرنج کمی جلوتر از تنه",
+            "gifUrl": "https://static.exercisedb.dev/media/znQUdHY.gif",
+            "itemId": "018ab27f-3d4b-4ee1-82a6-e45aab32df23",
+            "restSec": 90,
+            "videoUrl": null,
+            "exerciseId": "seated_dumbbell_press",
+            "durationSec": null
+          },
+          {
+            "rpe": 7.5,
+            "name": "نشر جانب دمبل (Dumbbell Lateral Raise)",
+            "reps": "10-12",
+            "sets": 4,
+            "notes": "نشر جانب دمبل با آرنج کمی خم، تا سطح شانه بالا بیاورید",
+            "gifUrl": "https://static.exercisedb.dev/media/DsgkuIt.gif",
+            "itemId": "cc8e54b9-a4ba-4e20-b9bd-c1b5e4c7ee90",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "dumbbell_lateral_raise",
+            "durationSec": null
+          },
+          {
+            "rpe": 7.5,
+            "name": "نشر خم دمبل (Bent Over Rear Delt Fly)",
+            "reps": "10-12",
+            "sets": 3,
+            "notes": "نشر خم دمبل برای سرشانه خلفی، تنه موازی زمین",
+            "gifUrl": "https://static.exercisedb.dev/media/EAs3xL9.gif",
+            "itemId": "d0dad5a6-abc2-45d7-aedb-acbcbde7e9b8",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "bent_over_rear_delt_fly",
+            "durationSec": null
+          },
+          {
+            "rpe": 7.5,
+            "name": "ساق پا ایستاده دستگاه (Standing Calf Raise)",
+            "reps": "12-15",
+            "sets": 4,
+            "notes": "ساق پا ایستاده دستگاه با دامنه کامل و توقف در بالا",
+            "gifUrl": "https://static.exercisedb.dev/media/ykUOVze.gif",
+            "itemId": "92dca555-7572-4b6c-a5cd-a540a2c9f07b",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "standing_calf_raise",
+            "durationSec": null
+          }
+        ],
+        "focus": [
+          "legs",
+          "shoulders"
+        ],
+        "title": "پا و سرشانه (Legs & Shoulders)",
+        "warmup": [
+          {
+            "rpe": 5,
+            "name": "تاب پا جلو-عقب (Leg Swings Front/Back)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "تاب پا جلو-عقب برای گرم کردن مفصل ران",
+            "gifUrl": null,
+            "itemId": "9b89124e-819d-400c-9e6a-5ca6b9d81a7a",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "leg_swings_front_back",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "چرخش‌های کنترل‌شده مفصل ران (Hip CARs)",
+            "reps": "8-10",
+            "sets": 2,
+            "notes": "چرخش‌های کنترل‌شده مفصل ران برای افزایش دامنه",
+            "gifUrl": null,
+            "itemId": "f63ed1a9-21ee-48d6-ae8d-cd1f2d879b6a",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "hip_cars",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "دایره بازو (Arm Circles)",
+            "reps": "10-12",
+            "sets": 2,
+            "notes": "دایره بازو برای گرم کردن شانه‌ها",
+            "gifUrl": null,
+            "itemId": "93cb4aed-40c8-4e5e-87f9-c9b3410f156e",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "arm_circles",
+            "durationSec": null
+          }
+        ],
+        "cooldown": [
+          {
+            "rpe": 4,
+            "name": "کشش چهارسر ایستاده (Standing Quad Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش چهارسر ایستاده، ۳۰ ثانیه هر پا",
+            "gifUrl": null,
+            "itemId": "3b810507-39af-4fa8-9702-e341f37c6437",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "standing_quad_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 4,
+            "name": "کشش همسترینگ نشسته (Seated Hamstring Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش همسترینگ نشسته، ۳۰ ثانیه هر پا",
+            "gifUrl": null,
+            "itemId": "4188d4de-cf0f-49c3-b287-a387fef82d74",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "seated_hamstring_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 4,
+            "name": "کشش ضربدری شانه (Cross-Body Shoulder Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "کشش ضربدری شانه، ۳۰ ثانیه هر سمت",
+            "gifUrl": null,
+            "itemId": "505f8175-5969-41c2-8e1c-de7a5de5e537",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "cross_body_shoulder_stretch",
+            "durationSec": 30
+          }
+        ],
+        "sessionId": "session_3",
+        "durationMin": 90,
+        "sessionNumber": 3
+      }
+    ],
+    "createdAt": "2026-10-06T10:53:40.040Z",
+    "remaining_full_generations": 2,
+    "remaining_exercise_swaps": 5
+  }
+}

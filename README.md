@@ -436,15 +436,21 @@ Real output with the allergy note "ماهی" contained shrimp and trout dishes, 
 - **Every generated meal is checked** (title and ingredient names). A violation is a *hard* issue: it triggers the plan-level retry with the violation list, and a plan that still contains an allergen is **never stored** (502, quota not consumed). The meal swap applies the same check (retry once, then fail).
 - Limitations: free text is matched by keywords, so rare spellings or allergens outside the list are not caught; the AI still receives the original note.
 
-### Offline Plan Evaluator
+### Offline Plan Evaluators
 
-An offline evaluation script is available to score any weekly diet plan against a profile without network or database dependencies:
+Offline evaluation scripts are available to score generated plans against profiles without network or database dependencies:
 
+**Diet Plan Evaluator:**
 ```bash
 node scripts/evaluateDietPlan.js tests/fixtures/dietPlanSamples/user1_profile.json tests/fixtures/dietPlanSamples/user1_plan.json
 ```
+Outputs a diagnostic report with day-by-day macro deviations, slot shares, variety warnings, and an overall 0–100 quality score.
 
-It outputs a comprehensive diagnostic report with day-by-day macro deviations, slot shares, variety warnings, and an overall 0–100 quality score.
+**Workout Plan Evaluator:**
+```bash
+node scripts/evaluateWorkoutPlan.js tests/fixtures/workoutPlanSamples/test1_bodybuilding_90min.json
+```
+Outputs a diagnostic report with session-by-session realistic duration estimates, time budget fill % (70–110%), skeleton muscle/slot coverage, impact safety under injury caution mode, banned mains, session clones, duplicate titles, and an overall 0–100 quality score.
 
 ---
 
@@ -504,6 +510,7 @@ cp .env.example .env
 | `SMS_IR_VERIFY_PARAMETER_NAME` | No | Template parameter name (default `Code`) |
 | `AI_PROVIDER` / `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` / `AI_TEMPERATURE` | Yes* | Diet/workout plan AI provider config |
 | `AI_WORKOUT_MAX_TOKENS` | No | Max completion tokens for workout plan AI generation (default `12000`) |
+| `AI_WORKOUT_TEMPERATURE` | No | Sampling temperature for workout plan AI generation (default `0.3`) |
 | `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` | Yes* | Fallback for `AI_API_KEY` / `AI_BASE_URL` |
 | `FIREBASE_PROJECT_ID` | Yes | Firebase Admin service account project |
 | `FIREBASE_CLIENT_EMAIL` | Yes | Firebase Admin service account email |

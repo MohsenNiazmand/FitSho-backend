@@ -465,3 +465,43 @@ Tests: unit (candidate selection, exclusion of duplicates/contraindications), in
 - **Deploy order**: Deploy backend release before releasing the new Flutter client.
 - **Migrations**: Liara / production automatically executes `npx prisma migrate deploy` on startup. The migration `20261005120000_remove_elite_level` runs safely in an isolated transaction.
 - **Seeds**: Never run seeds on production. The SQL migration is the authoritative mutation for existing production records.
+
+---
+
+## Revision 4 — Intelligent Generation Pipeline & Deep Safety Validator (Phases W0–W5) ☑
+
+### 1. Safety & Caution Mode (W0)
+- `detectLowerLimbCaution(profile)` detects knee/hip/ankle/foot injury areas and parses free-form Persian `injuryNotes` for surgery or orthopedic implant keywords (e.g. `پلاتین`, `جراحی`, `مینیسک`).
+- In caution mode, high-impact exercises (plyometrics, box jumps, standard mountain climbers, shadow boxing) are excluded from the allowed catalog.
+- `extraContraindications` adds dynamic contraindications without modifying DB seeds.
+
+### 2. Deterministic Weekly Skeleton (W1)
+- `buildWeeklyWorkoutSkeleton(profile, catalog)` resolves split templates (`bro_split`, `full_body`, `upper_lower`, `push_pull_legs`) and alternates multi-discipline sessions without duplicate title seeds.
+- Pre-allocates candidate exercise shortlists and sets/rest volume levers by duration.
+- Enforces style-specific banned mains (e.g. walking in HIIT, rehab bike in LISS).
+
+### 3. Binding Blueprint Prompt (W2)
+- Replaced flat catalog with session blueprints and compact fallback exercise pools.
+- Explicit realistic time-budget formula and 70% floor rule stated in Persian instructions.
+- Style execution rules for yoga (45–90s holds, per-side counted), HIIT (work:rest circuits), and LISS (continuous aerobic block).
+
+### 4. Deep Validator & Time Model (W3)
+- Realistic time model: `repsAvg * 3.5 + 8` seconds execution + rest + 60s gym transition overhead per main exercise (+20s for cardio/bodyweight).
+- Unilateral poses double duration (`isUnilateralMovement`).
+- `durationMin` is always overwritten with the realistic estimate.
+- Hard checks: 70% floor (65% for yoga/mobility), 110% ceiling, skeleton slot coverage, no high-impact under caution mode, clone check across sessions.
+
+### 5. Resilient Generation & Fallback Completion (W4)
+- Plan-level retry once only when hard issues or duplicate titles occur, appending exact Persian issues to the prompt.
+- Keeps an acceptable first plan if retry fails or errors out.
+- Code-level fallback completion (`applyWorkoutPlanFallbackCompletion`): auto-completes underfilled plans (50–70% time fill) from skeleton shortlists rather than failing with 502, while never auto-completing safety violations.
+- Transient network error retries (exponential backoff) and configurable `AI_WORKOUT_TEMPERATURE`.
+
+### 6. Offline Plan Evaluator (W5)
+- Pure offline evaluator (`scripts/evaluateWorkoutPlan.js`) outputs 0–100 quality scores:
+  - Time fill (20 pts)
+  - Skeleton & slot coverage (25 pts)
+  - Injury & impact safety (25 pts)
+  - Variety & uniqueness (15 pts)
+  - Style fit & structure (15 pts)
+- Regression test suite (`tests/unit/workout/evaluateWorkoutPlan.test.js`) runs against fixtures derived from production generation samples.

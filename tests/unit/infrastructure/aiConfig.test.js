@@ -6,6 +6,7 @@ const ENV_KEYS = [
   'AI_API_KEY',
   'AI_MODEL',
   'AI_TEMPERATURE',
+  'AI_WORKOUT_TEMPERATURE',
   'AI_WORKOUT_MAX_TOKENS',
   'DEEPSEEK_API_KEY',
   'DEEPSEEK_BASE_URL',
@@ -45,6 +46,7 @@ describe('getAiConfig', () => {
       model: 'gpt-4o-mini',
       temperature: 0.3,
       workoutMaxTokens: 12000,
+      workoutTemperature: 0.3,
     });
   });
 
@@ -58,6 +60,12 @@ describe('getAiConfig', () => {
     process.env.AI_TEMPERATURE = 'not-a-number';
 
     expect(getAiConfig().temperature).toBe(0.3);
+  });
+
+  it('reads AI_WORKOUT_TEMPERATURE when set to a valid number', () => {
+    process.env.AI_WORKOUT_TEMPERATURE = '0.4';
+
+    expect(getAiConfig().workoutTemperature).toBe(0.4);
   });
 
   it('reads AI_WORKOUT_MAX_TOKENS when set and caps at provider max (16384)', () => {
@@ -80,6 +88,7 @@ describe('getAiConfig', () => {
       model: 'deepseek-chat',
       temperature: 0.3,
       workoutMaxTokens: 12000,
+      workoutTemperature: 0.3,
     });
   });
 
@@ -91,6 +100,7 @@ describe('getAiConfig', () => {
       model: 'deepseek-chat',
       temperature: 0.3,
       workoutMaxTokens: 12000,
+      workoutTemperature: 0.3,
     });
   });
 });

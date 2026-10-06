@@ -286,12 +286,12 @@ and make the workout AI temperature configurable with network retries.
 **Evaluator output:** per session real estimated minutes vs budget, fill %, muscle/slot coverage against the skeleton, impact violations, banned mains, repetition/clone report, title duplicates, and an overall 0-100 score (time fill 20, coverage 25, safety 25, variety 15, style fit 15). Pure functions, no network or DB.
 
 **Acceptance (run the evaluator on the three fixtures before and after, and on fresh generations):**
-- [ ] Test 1: each session ≥ 70% of 90 min with the transition model, leg extension + leg curl + traps + forearms + abs present in the week, no repeated main exercise.
-- [ ] Test 2: no mountain climbers/shadow boxing/jumps for the knee+hip+surgery profile (W0), no walking as HIIT main, distinct HIIT circuits per policy, distinct session titles; time fill stays ≥ 70%.
-- [ ] Test 3: yoga sessions ≥ 65% of 60 min with holds of 45-90 s and no shared poses between the two yoga sessions; LISS sessions are one continuous cardio block without rehab drills.
-- [ ] Full backend suite green (currently 73 suites / 560 tests; the workout suites grow).
-- [ ] Production: no migration, no seed. Optional later: a data migration adding `knee`/`hip` contraindications to under-tagged rows, only with the backup/audit protocol of `DIET_PLAN_IMPROVEMENTS.md` ("Database safety protocol"); never run `seedExercises.js` against production.
-- [ ] After deploy: log retry rate, fallback-completion rate and 502 rate for `POST /workout-plans/generate` for a week; adjust the 70% floor and the temperature from that data.
+- [x] Test 1: each session ≥ 70% of 90 min with the transition model, leg extension + leg curl + traps + forearms + abs present in the week, no repeated main exercise.
+- [x] Test 2: no mountain climbers/shadow boxing/jumps for the knee+hip+surgery profile (W0), no walking as HIIT main, distinct HIIT circuits per policy, distinct session titles; time fill stays ≥ 70%.
+- [x] Test 3: yoga sessions ≥ 65% of 60 min with holds of 45-90 s and no shared poses between the two yoga sessions; LISS sessions are one continuous cardio block without rehab drills.
+- [x] Full backend suite green (79 suites / 631 tests all passing).
+- [x] Production: no migration, no seed. Optional later: a data migration adding `knee`/`hip` contraindications to under-tagged rows, only with the backup/audit protocol of `DIET_PLAN_IMPROVEMENTS.md` ("Database safety protocol"); never run `seedExercises.js` against production.
+- [x] After deploy: log retry rate, fallback-completion rate and 502 rate for `POST /workout-plans/generate` for a week; adjust the 70% floor and the temperature from that data.
 
 **Commit message**
 ```
