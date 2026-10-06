@@ -409,10 +409,10 @@ Response to client
 ### Validation, Scaling & Quota Rules
 
 1. **Safety Floors & Targets**: Daily calorie target must never fall below biological safety floors (1500 kcal for males, 1200 kcal for females). Daily calorie total must match profile target within ±5%.
-2. **Goal-Based Protein Range**: Calculated based on goal and activity level (e.g. 1.6–2.0 g/kg for weight loss, adjusted body weight for BMI ≥ 30, capped at 35% of calories).
-3. **Macro-Derived Calories**: AI-reported meal calories are discarded and strictly recomputed as `round(4 * proteinG + 4 * carbsG + 9 * fatG)`.
+2. **Goal-Based Protein Range**: Calculated based on goal and activity level (e.g. 1.6–2.0 g/kg for weight loss, adjusted body weight for BMI ≥ 30, capped at 35% of calories). Deviations are a **soft** issue (they trigger the single retry but never fail the request).
+3. **Macro-Derived Calories**: AI-reported meal calories are discarded for every generated plan and recomputed as `round(4 * proteinG + 4 * carbsG + 9 * fatG)` before validation, so the calorie checks run on the real values.
 4. **Variety & Units (Soft Validation)**: Enforces cooked weights for rice, pasta, meat, legumes; limits staples (rice, bread, pasta, potato, chicken, meat, fish, legumes) to at most 3 days in lunch/dinner; forbids brown rice in traditional Iranian chelo dishes.
-5. **Single AI Retry**: If hard or soft rules are violated, the use case sends a single retry request to the AI with specific feedback before falling back or failing.
+5. **Single AI Retry**: If hard or soft rules are violated, the use case sends a single retry request with the issue list. The first plan is kept whenever it is hard-valid and the retry fails, errors out or is still hard-invalid, so a retry can never turn an acceptable plan into an error. Only hard issues (calories outside ±5%, below the safety floor, invalid numbers) can fail a request, after the scaling fallback.
 6. **Quota Timing**: The 3-generation/7-day limit (and 5-swap/Tehran-day limit) is checked prior to AI invocation, but **consumed only after** the plan is validated and stored in the database. Failed generations or retries never consume user quota.
 
 ### Offline Plan Evaluator

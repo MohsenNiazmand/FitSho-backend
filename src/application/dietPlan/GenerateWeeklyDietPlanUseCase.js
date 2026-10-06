@@ -3,7 +3,7 @@ import { DietPlanPromptBuilder } from './DietPlanPromptBuilder.js';
 import { formatDietPlanForApi } from './formatDietPlanForApi.js';
 import { GenerationRateLimitService } from '../rateLimit/GenerationRateLimitService.js';
 import { validateDietPlanNumbers, validateDietPlanVariety } from './dietPlanValidator.js';
-import { applyDietPlanScalingFallback } from './dietPlanNormalizer.js';
+import { applyDietPlanScalingFallback, recomputePlanCalories } from './dietPlanNormalizer.js';
 
 export class GenerateWeeklyDietPlanUseCase {
   constructor(dietProfileRepository, dietPlanRepository, dietPlanGenerator, promptBuilder, rateLimitService) {
@@ -24,41 +24,11 @@ export class GenerateWeeklyDietPlanUseCase {
     this.rateLimitService.assertFullGenerationAllowed(profile);
 
     const prompt = this.promptBuilder.build(profile);
-    let generated = await this.dietPlanGenerator.generate(prompt);
+    const firstAttempt = this._prepareAttempt(await this.dietPlanGenerator.generate(prompt), profile);
 
-    let numberValidation = validateDietPlanNumbers({ plan: generated, profile });
-    let varietyValidation = validateDietPlanVariety(generated);
-    const initialIssues = [...numberValidation.issues, ...varietyValidation.issues];
-
-    if (initialIssues.length > 0) {
-      const retryUser = `${prompt.user}\n\nنکات اصلاحی برای رفع مشکلات تلاش قبلی:\n${initialIssues.map((i) => `- ${i}`).join('\n')}\nلطفاً تمام موارد فوق را دقیقاً اصلاح و برنامه کامل ۷ روزه را مجدداً با فرمت JSON تولید کنید.`;
-
-      generated = await this.dietPlanGenerator.generate({
-        system: prompt.system,
-        user: retryUser,
-      });
-
-      // After retry: only HARD number checks can fail generation.
-      numberValidation = validateDietPlanNumbers({ plan: generated, profile });
-      if (!numberValidation.ok) {
-        // Fall back to D2 proportional scaling
-        generated = applyDietPlanScalingFallback({ plan: generated, profile });
-        numberValidation = validateDietPlanNumbers({ plan: generated, profile });
-
-        if (!numberValidation.ok) {
-          throw new ExternalServiceError(
-            `Generated diet plan failed validation: ${numberValidation.issues.join('; ')}`
-          );
-        }
-      }
-
-      // Soft variety checks after retry: log only, never throw 502
-      varietyValidation = validateDietPlanVariety(generated);
-      if (!varietyValidation.ok && typeof console.warn === 'function') {
-        console.warn(
-          `[GenerateWeeklyDietPlanUseCase] Soft variety/unit warnings after retry:\n${varietyValidation.issues.join('\n')}`
-        );
-      }
+    let generated = firstAttempt.plan;
+    if (firstAttempt.issues.length > 0) {
+      generated = await this._retryOnce({ prompt, profile, firstAttempt });
     }
 
     // Only touch the existing active plan once generation has succeeded, so a
@@ -82,6 +52,77 @@ export class GenerateWeeklyDietPlanUseCase {
       ...formatDietPlanForApi(saved),
       remaining_full_generations: remainingAfter,
     };
+  }
+
+  /**
+   * Normalizes a generated plan (calories derived from macros) and validates it.
+   * Hard issues are calorie/safety problems; soft issues are variety and protein hints.
+   */
+  _prepareAttempt(rawPlan, profile) {
+    // Work on a copy: normalization and scaling mutate meals in place.
+    const plan = rawPlan && typeof rawPlan === 'object' ? structuredClone(rawPlan) : rawPlan;
+    recomputePlanCalories(plan);
+    const numbers = validateDietPlanNumbers({ plan, profile });
+    const variety = validateDietPlanVariety(plan);
+    return {
+      plan,
+      hardOk: numbers.ok,
+      hardIssues: numbers.hardIssues,
+      issues: [...numbers.issues, ...variety.issues],
+    };
+  }
+
+  /**
+   * Single retry with the issue list. The first attempt is kept whenever it is
+   * hard-valid and the retry fails or is worse, so a retry can never turn an
+   * acceptable plan into an error.
+   */
+  async _retryOnce({ prompt, profile, firstAttempt }) {
+    const retryUser = `${prompt.user}\n\nنکات اصلاحی برای رفع مشکلات تلاش قبلی:\n${firstAttempt.issues
+      .map((i) => `- ${i}`)
+      .join('\n')}\nلطفاً تمام موارد فوق را دقیقاً اصلاح و برنامه کامل ۷ روزه را مجدداً با فرمت JSON تولید کنید.`;
+
+    let retryAttempt = null;
+    let retryError = null;
+    try {
+      const retryPlan = await this.dietPlanGenerator.generate({ system: prompt.system, user: retryUser });
+      retryAttempt = this._prepareAttempt(retryPlan, profile);
+      if (!retryAttempt.hardOk) {
+        applyDietPlanScalingFallback({ plan: retryAttempt.plan, profile });
+        retryAttempt = this._prepareAttempt(retryAttempt.plan, profile);
+      }
+    } catch (error) {
+      retryError = error;
+    }
+
+    if (retryAttempt?.hardOk) {
+      if (retryAttempt.issues.length > 0) {
+        console.warn(
+          `[GenerateWeeklyDietPlanUseCase] Soft warnings after retry:\n${retryAttempt.issues.join('\n')}`
+        );
+      }
+      return retryAttempt.plan;
+    }
+
+    // Retry failed or is still hard-invalid: prefer the first attempt if it was acceptable.
+    if (firstAttempt.hardOk) {
+      console.warn(
+        `[GenerateWeeklyDietPlanUseCase] Retry ${
+          retryError ? `failed (${retryError.message})` : 'did not fix hard issues'
+        }; keeping the first plan.`
+      );
+      return firstAttempt.plan;
+    }
+
+    // Neither attempt is hard-valid: try scaling the first plan before giving up.
+    applyDietPlanScalingFallback({ plan: firstAttempt.plan, profile });
+    const scaledFirst = this._prepareAttempt(firstAttempt.plan, profile);
+    if (scaledFirst.hardOk) return scaledFirst.plan;
+
+    if (retryError) throw retryError;
+    throw new ExternalServiceError(
+      `Generated diet plan failed validation: ${(retryAttempt?.hardIssues ?? firstAttempt.hardIssues).join('; ')}`
+    );
   }
 }
 

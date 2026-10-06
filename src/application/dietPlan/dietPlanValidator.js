@@ -10,23 +10,22 @@ import { DIET_VARIETY_CONFIG } from './dietVarietyConfig.js';
  * @param {Object} params
  * @param {Object} params.plan - Normalized weekly diet plan from AI or cache
  * @param {Object} params.profile - User diet profile containing target, gender, weight, etc.
- * @returns {{ ok: boolean, issues: string[] }}
+ * @returns {{ ok: boolean, issues: string[], hardIssues: string[], softIssues: string[] }}
+ *   `ok` reflects hard issues only (calories, safety floor, invalid values);
+ *   protein-range deviations are soft and only appear in `softIssues`/`issues`.
  */
 export function validateDietPlanNumbers({ plan, profile }) {
   const issues = [];
+  const softIssues = [];
 
   if (!plan || typeof plan !== 'object' || !Array.isArray(plan.days) || plan.days.length !== 7) {
-    return {
-      ok: false,
-      issues: ['برنامه غذایی ساختار معتبری ندارد یا ۷ روزه نیست.'],
-    };
+    const structural = ['برنامه غذایی ساختار معتبری ندارد یا ۷ روزه نیست.'];
+    return { ok: false, issues: structural, hardIssues: structural, softIssues: [] };
   }
 
   if (!profile || typeof profile !== 'object') {
-    return {
-      ok: false,
-      issues: ['مشخصات کاربر برای اعتبارسنجی برنامه موجود نیست.'],
-    };
+    const missingProfile = ['مشخصات کاربر برای اعتبارسنجی برنامه موجود نیست.'];
+    return { ok: false, issues: missingProfile, hardIssues: missingProfile, softIssues: [] };
   }
 
   const targetCalories = Number(profile.dailyCalorieTarget);
@@ -93,7 +92,7 @@ export function validateDietPlanNumbers({ plan, profile }) {
       const minProtein = proteinRange.minG * 0.9;
       const maxProtein = proteinRange.maxG * 1.1;
       if (dayProtein < minProtein || dayProtein > maxProtein) {
-        issues.push(
+        softIssues.push(
           `روز ${dayName}: مجموع پروتئین (${Math.round(dayProtein)} گرم) در محدوده هدف (${proteinRange.minG} تا ${proteinRange.maxG} گرم با تلورانس ۱۰٪) قرار ندارد.`
         );
       }
@@ -102,7 +101,9 @@ export function validateDietPlanNumbers({ plan, profile }) {
 
   return {
     ok: issues.length === 0,
-    issues,
+    issues: [...issues, ...softIssues],
+    hardIssues: issues,
+    softIssues,
   };
 }
 

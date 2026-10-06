@@ -68,11 +68,18 @@ describe('GenerateWeeklyDietPlanUseCase', () => {
     expect(promptBuilder.build).toHaveBeenCalledWith(validDietProfile);
     expect(dietPlanGenerator.generate).toHaveBeenCalledWith({ system: 'sys', user: 'usr' });
     expect(dietPlanRepository.archiveActiveByUserId).toHaveBeenCalledWith('user-1');
+    // Stored calories are derived from macros (4P + 4C + 9F); everything else is unchanged.
+    const expectedDays = structuredClone(validWeeklyPlan.days);
+    for (const day of expectedDays) {
+      for (const meal of Object.values(day.meals)) {
+        meal.calories = Math.round(4 * meal.proteinG + 4 * meal.carbsG + 9 * meal.fatG);
+      }
+    }
     expect(dietPlanRepository.create).toHaveBeenCalledWith({
       userId: 'user-1',
       status: 'active',
       dailyCalorieTarget: 2000,
-      days: validWeeklyPlan.days,
+      days: expectedDays,
     });
     expect(result.id).toBe('plan-1');
     expect(result.dailyCalorieTarget).toBe(2000);
@@ -205,6 +212,117 @@ describe('GenerateWeeklyDietPlanUseCase', () => {
     await expect(useCase.execute('user-1')).rejects.toThrow(ExternalServiceError);
     expect(dietPlanGenerator.generate).toHaveBeenCalledTimes(2);
     expect(dietPlanRepository.create).not.toHaveBeenCalled();
+  });
+
+
+  describe('retry safety', () => {
+    const softIssuePlan = {
+      dailyCalorieTarget: 2000,
+      days: validWeeklyPlan.days.map((day, idx) =>
+        idx < 2
+          ? { ...day, meals: { ...day.meals, lunch: { ...day.meals.lunch, title: 'خوراک مرغ تکراری' } } }
+          : day
+      ),
+    };
+
+    const hardInvalidPlan = {
+      dailyCalorieTarget: 2000,
+      days: validWeeklyPlan.days.map((day) => {
+        const meals = {};
+        for (const slot of Object.keys(day.meals)) {
+          meals[slot] = { ...day.meals[slot], proteinG: 5, carbsG: 10, fatG: 2, calories: 100 };
+        }
+        return { ...day, meals };
+      }),
+    };
+
+    it('keeps the first plan when the retry request itself fails', async () => {
+      const { useCase, dietPlanGenerator, dietPlanRepository, rateLimitService } = makeGenerateUseCase();
+      dietPlanGenerator.generate
+        .mockResolvedValueOnce(softIssuePlan)
+        .mockRejectedValueOnce(new ExternalServiceError('Failed to reach AI API'));
+
+      const result = await useCase.execute('user-1');
+
+      expect(dietPlanGenerator.generate).toHaveBeenCalledTimes(2);
+      expect(dietPlanRepository.create).toHaveBeenCalledTimes(1);
+      expect(rateLimitService.checkAndTrackFullGeneration).toHaveBeenCalledTimes(1);
+      expect(result.id).toBe('plan-1');
+    });
+
+    it('keeps the first plan when the retry is hard-invalid and cannot be scaled', async () => {
+      const { useCase, dietPlanGenerator, dietPlanRepository } = makeGenerateUseCase();
+      dietPlanGenerator.generate
+        .mockResolvedValueOnce(softIssuePlan)
+        .mockResolvedValueOnce(hardInvalidPlan);
+
+      await useCase.execute('user-1');
+
+      const storedDays = dietPlanRepository.create.mock.calls[0][0].days;
+      expect(storedDays[0].meals.lunch.title).toBe('خوراک مرغ تکراری');
+      expect(dietPlanRepository.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('rethrows the retry error when the first plan was hard-invalid too', async () => {
+      const { useCase, dietPlanGenerator, dietPlanRepository } = makeGenerateUseCase();
+      dietPlanGenerator.generate
+        .mockResolvedValueOnce(hardInvalidPlan)
+        .mockRejectedValueOnce(new ExternalServiceError('Failed to reach AI API'));
+
+      await expect(useCase.execute('user-1')).rejects.toThrow('Failed to reach AI API');
+      expect(dietPlanRepository.create).not.toHaveBeenCalled();
+    });
+
+    it('never fails the request because of protein-range deviations alone', async () => {
+      const lowProteinPlan = {
+        dailyCalorieTarget: 2000,
+        days: validWeeklyPlan.days.map((day) => {
+          const meals = {};
+          for (const slot of Object.keys(day.meals)) {
+            const m = day.meals[slot];
+            // same calories, protein replaced by carbs (4 kcal/g both)
+            meals[slot] = { ...m, carbsG: m.carbsG + m.proteinG - 5, proteinG: 5 };
+          }
+          return { ...day, meals };
+        }),
+      };
+      const { useCase, dietPlanGenerator, dietPlanRepository } = makeGenerateUseCase();
+      dietPlanGenerator.generate.mockResolvedValue(lowProteinPlan);
+
+      await useCase.execute('user-1');
+
+      expect(dietPlanGenerator.generate.mock.calls.length).toBeLessThanOrEqual(2);
+      expect(dietPlanRepository.create).toHaveBeenCalledTimes(1);
+    });
+
+    it('stores meal calories derived from macros instead of the AI-stated numbers', async () => {
+      const inflatedPlan = {
+        dailyCalorieTarget: 2000,
+        days: validWeeklyPlan.days.map((day) => ({
+          ...day,
+          meals: { ...day.meals, dinner: { ...day.meals.dinner, calories: day.meals.dinner.calories + 1 } },
+        })),
+      };
+      const { useCase, dietPlanGenerator, dietPlanRepository } = makeGenerateUseCase();
+      dietPlanGenerator.generate.mockResolvedValue(inflatedPlan);
+
+      await useCase.execute('user-1');
+
+      const dinner = dietPlanRepository.create.mock.calls[0][0].days[0].meals.dinner;
+      expect(dinner.calories).toBe(
+        Math.round(4 * dinner.proteinG + 4 * dinner.carbsG + 9 * dinner.fatG)
+      );
+    });
+
+    it('does not mutate the plan object returned by the generator', async () => {
+      const { useCase, dietPlanGenerator } = makeGenerateUseCase();
+      const original = structuredClone(softIssuePlan);
+      dietPlanGenerator.generate.mockResolvedValue(softIssuePlan);
+
+      await useCase.execute('user-1');
+
+      expect(softIssuePlan).toEqual(original);
+    });
   });
 
   it('does not consume quota when the AI fails', async () => {

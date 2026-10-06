@@ -25,6 +25,21 @@ export function recomputeMealCalories(meal) {
 }
 
 /**
+ * Recomputes calories from macros for every meal of every day (in place).
+ */
+export function recomputePlanCalories(plan) {
+  if (!plan || !Array.isArray(plan.days)) return plan;
+  for (const dayEntry of plan.days) {
+    if (!dayEntry?.meals || typeof dayEntry.meals !== 'object') continue;
+    for (const slot of MEAL_SLOT_KEYS) {
+      const meal = dayEntry.meals[slot];
+      if (meal && typeof meal === 'object') recomputeMealCalories(meal);
+    }
+  }
+  return plan;
+}
+
+/**
  * Scales an ingredient amount with domain-specific unit rules:
  * - Spices, spoons (قاشق) and glasses (لیوان) remain unchanged.
  * - Grams (گرم) are rounded to the nearest 5.

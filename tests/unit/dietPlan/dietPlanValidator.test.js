@@ -64,7 +64,7 @@ describe('validateDietPlanNumbers', () => {
     expect(result.issues.some((i) => i.includes('کمتر از حداقل ایمنی مجاز (1500 کیلوکالری)'))).toBe(true);
   });
 
-  it('flags an issue when daily protein is below the goal range', () => {
+  it('reports protein outside the goal range as a soft issue that does not fail validation', () => {
     const plan = clone(validWeeklyPlan);
     // validDietProfile: weight 75kg, weight_loss -> 1.6-2.0 g/kg = 120-150g protein.
     // Set each meal to 10g protein => 5 * 10 = 50g protein (< 120 * 0.9 = 108g)
@@ -77,8 +77,9 @@ describe('validateDietPlanNumbers', () => {
 
     const result = validateDietPlanNumbers({ plan, profile: validDietProfile });
 
-    expect(result.ok).toBe(false);
-    expect(result.issues.some((i) => i.includes('مجموع پروتئین') && i.includes('خارج از محدوده') || i.includes('در محدوده هدف'))).toBe(true);
+    expect(result.softIssues.some((i) => i.includes('مجموع پروتئین'))).toBe(true);
+    expect(result.issues.some((i) => i.includes('مجموع پروتئین'))).toBe(true);
+    expect(result.hardIssues.some((i) => i.includes('مجموع پروتئین'))).toBe(false);
   });
 
   it('flags an issue when meal has zero or negative macros', () => {

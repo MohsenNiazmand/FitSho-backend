@@ -231,6 +231,13 @@ validation, retry and quota behavior.
 
 ---
 
+## Review follow-up (applied after D6 review)
+
+- Retry safety: the first plan is kept when it is hard-valid and the retry fails, errors or is worse (`GenerateWeeklyDietPlanUseCase._retryOnce`).
+- Protein-range deviations are soft issues (never produce a 502); calories/safety floor/invalid values stay hard.
+- Meal calories are recomputed from macros for every generated plan (not only inside scaling); generator output is cloned before normalization.
+- Watch the retry rate after deploy: soft variety issues alone trigger the single retry.
+
 ## Operations
 
 - No migration or seed is required for this work (prompt, validation, services and scripts only). Deploy normally; `prisma migrate deploy` runs with no new migration.
