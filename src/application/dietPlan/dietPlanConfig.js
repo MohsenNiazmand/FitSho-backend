@@ -15,3 +15,13 @@ export const MEAL_SLOT_LABELS = {
   afternoon_snack: 'میان‌وعده عصر',
   dinner: 'شام',
 };
+
+export const DAY_LABELS = {
+  saturday: 'شنبه',
+  sunday: 'یکشنبه',
+  monday: 'دوشنبه',
+  tuesday: 'سه‌شنبه',
+  wednesday: 'چهارشنبه',
+  thursday: 'پنجشنبه',
+  friday: 'جمعه',
+};

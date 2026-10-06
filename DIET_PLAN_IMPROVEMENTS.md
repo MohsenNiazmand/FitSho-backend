@@ -238,6 +238,38 @@ validation, retry and quota behavior.
 - Meal calories are recomputed from macros for every generated plan (not only inside scaling); generator output is cloned before normalization.
 - Watch the retry rate after deploy: soft variety issues alone trigger the single retry.
 
+## Decision: no "پخته" in names (applied after reviewing real output)
+
+The first cooked-weight rule made the AI write "سوسیس مرغ پخته", "کباب ... پخته" in titles/ingredient names and the validator produced false positives (canned tuna, green peas). Replaced by: weights are as-eaten (plated) weights, calories/macros computed on that basis, and the words "پخته"/"خام" are forbidden in `title`/`name`. The validator no longer checks cooked status (D4 rule removed). Optional app-side note for a future release: "weights are for the ready-to-eat food".
+
+## Decision: realistic variety limits and a soft fat check
+
+Real output showed that a flat "3 days per staple" rule cannot be satisfied with 14 main meals a week (every plan failed it, the retry always fired, and request time reached ~31 s). Limits are now per category (rice 4, chicken 4, legumes 4, red meat 3, fish 3, potato 3, eggs 3, pasta 2); bread is no longer a weekly staple and is only limited to 2 meals per day. A soft check flags days with > 35% of calories from fat (prompt target 20-30%, olive oil at most 2 tablespoons per day). Limits live in `dietVarietyConfig.js`.
+
+## Decision: fewer pointless retries, resilient network handling
+
+Real runs showed soft warnings (fat share, staple counts) surviving the retry unchanged, i.e. a wasted second AI call, and a 502 caused by two consecutive `ECONNRESET` TLS failures. Now: only hard number issues or duplicate dish titles trigger the plan-level retry; the AI client retries transient network/5xx/429 errors up to 3 attempts (1 s, 2 s backoff) and invalid JSON once; fat target is 20-35% with a soft flag above 40%; rice and chicken may appear 5 days.
+
+## Decision: weekly staple skeleton built in code
+
+Variety rules written in the prompt were not followed (rice 6-7 of 7 days even with a limit of 5). `dietWeeklySkeleton.js` now chooses the weekly carbohydrate/protein/breakfast-style table deterministically in code (balanced greedy selection with caps, compatibility pairs, same-day and consecutive-day rules, dietary-preference pools) and the prompt makes it mandatory (system rule 9-الف + user table). Tests: `tests/unit/dietPlan/dietWeeklySkeleton.test.js` (200 random seeds for caps and rules, preferences, edge slot configurations, prompt integration).
+
+## Decision: allergies enforced in code (safety)
+
+A user with the allergy note "ماهی" received a plan with shrimp (Sunday lunch) and trout (Friday dinner): the weekly skeleton had assigned fish twice and the model followed the table. Fix: `dietRestrictions.js` (keyword rules for fish and shellfish (separate: an allergy to one does not forbid the other; "seafood" forbids both), egg, dairy, peanut, nuts, sesame, gluten, legumes, chicken, red meat + preference ids), skeleton pools filtered by restrictions, a hard "forbidden" block in the prompt (and in the swap prompt), a HARD post-check of every meal (title + ingredient names) that triggers the retry and prevents storing a violating plan or swap, and fixtures built from the real failing plan (`tests/fixtures/dietPlanSamples/user_fish_allergy_*.json`).
+
+## Decision: more rice
+
+Rice is the Iranian staple, so the skeleton now makes it the most frequent carbohydrate (5-6 of the 14 main meals, at most one rice meal per day, never in both lunch and dinner of the same day) and the validator no longer limits rice by day count (limit 7). Pasta (2 days), potato (3), red meat (3), fish/shrimp (3), chicken (5) and legumes (4) keep their limits.
+
+## Decision: no back-to-back repeats, rice 6-7 meals
+
+A real plan had "chelo chicken" three meals in a row. The skeleton now compares each meal with the previous one in sequence (yesterday's dinner for lunch): same protein is never allowed and the same non-rice carbohydrate neither; rice may repeat with a different protein and has a weekly minimum of 6 meals. The plan-level retry now logs why it happens (hard flag + first issues).
+
+## Decision: familiar Iranian dishes and snack rotation
+
+Real output used mostly generic titles ("چلو مرغ با سس قارچ", "ماکارونی با سس گوشت") and only one khoresh, and duplicate snack titles ("میوه و مغزها") triggered the costly plan retry. The skeleton table now carries per-meal dish suggestions (`dietDishCatalog.js`) and a distinct restriction-safe snack for each snack slot/day; the prompt asks to prefer traditional dishes and allows up to 3 tablespoons of oil per day without stripping oil from khoresh.
+
 ## Operations
 
 - No migration or seed is required for this work (prompt, validation, services and scripts only). Deploy normally; `prisma migrate deploy` runs with no new migration.

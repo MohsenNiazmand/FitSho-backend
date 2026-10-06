@@ -1,5 +1,8 @@
 import { computeBmi } from '../dietProfile/formatDietProfileForApi.js';
 import { calculateProteinRange, getSafetyFloor } from './dietNutritionTargets.js';
+
+// Fat above this share of daily calories is reported as a soft issue (prompt target: 20-35%).
+const MAX_FAT_SHARE_TOLERATED = 0.4;
 import { MEAL_SLOT_KEYS } from '../dietProfile/dietProfileOptionsConfig.js';
 import { DIET_VARIETY_CONFIG } from './dietVarietyConfig.js';
 
@@ -42,6 +45,7 @@ export function validateDietPlanNumbers({ plan, profile }) {
 
     let dayCalories = 0;
     let dayProtein = 0;
+    let dayFat = 0;
 
     for (const slot of MEAL_SLOT_KEYS) {
       const meal = dayEntry.meals[slot];
@@ -68,6 +72,7 @@ export function validateDietPlanNumbers({ plan, profile }) {
 
       dayCalories += Number.isFinite(cal) ? cal : 0;
       dayProtein += Number.isFinite(p) ? p : 0;
+      dayFat += Number.isFinite(f) ? f : 0;
     }
 
     // 1. Check calories against target and safety floor
@@ -84,6 +89,16 @@ export function validateDietPlanNumbers({ plan, profile }) {
             `روز ${dayName}: مجموع کالری (${Math.round(dayCalories)}) با کالری هدف (${targetCalories}) بیش از ۵٪ تفاوت دارد.`
           );
         }
+      }
+    }
+
+    // 1b. Fat share of the day's calories (soft): the prompt asks for 20-30%, flag above 40%
+    if (dayCalories > 0) {
+      const fatShare = (dayFat * 9) / dayCalories;
+      if (fatShare > MAX_FAT_SHARE_TOLERATED) {
+        softIssues.push(
+          `روز ${dayName}: سهم چربی ${Math.round(fatShare * 100)}٪ کالری روز است (هدف ۲۰ تا ۳۵٪). مصرف روغن و چربی را کم کنید و مقدار کربوهیدرات یا پروتئین را بالا ببرید.`
+        );
       }
     }
 
@@ -108,31 +123,35 @@ export function validateDietPlanNumbers({ plan, profile }) {
 }
 
 /**
- * Validates diet plan variety, cooked units, and culinary rules (soft checks).
- * Violations trigger a single AI retry but never cause a 502 on their own.
+ * Validates diet plan variety and culinary rules (soft checks).
+ * Violations never cause a 502 on their own; only duplicate titles trigger a retry.
  *
  * @param {Object} plan - Normalized weekly diet plan
- * @returns {{ ok: boolean, issues: string[] }}
+ * @returns {{ ok: boolean, issues: string[], titleIssues: string[] }}
+ *   `titleIssues` (duplicate dish names) is the only variety issue worth a regeneration.
  */
 export function validateDietPlanVariety(plan) {
   const issues = [];
+  const titleIssues = [];
 
   if (!plan || !Array.isArray(plan.days)) {
-    return { ok: true, issues: [] };
+    return { ok: true, issues: [], titleIssues: [] };
   }
 
-  // 1. Duplicate meal titles within the week
+  // 1. Duplicate main-meal titles within the week
   const seenTitles = new Map();
   for (const dayEntry of plan.days) {
     if (!dayEntry?.meals) continue;
-    for (const slot of MEAL_SLOT_KEYS) {
+    // Snacks ("میوه فصل", "خرما و گردو") naturally repeat over a week and are not worth a retry.
+    for (const slot of ['breakfast', 'lunch', 'dinner']) {
       const meal = dayEntry.meals[slot];
       if (meal?.title && typeof meal.title === 'string') {
         const title = meal.title.trim();
         if (seenTitles.has(title)) {
-          issues.push(
-            `تکرار نام غذا در طول هفته: عنوان "${title}" بیش از یک‌بار استفاده شده است (روز ${seenTitles.get(title)} و روز ${dayEntry.day}).`
-          );
+          const duplicateIssue =
+            `تکرار نام غذا در طول هفته: عنوان "${title}" بیش از یک‌بار استفاده شده است (روز ${seenTitles.get(title)} و روز ${dayEntry.day}).`;
+          issues.push(duplicateIssue);
+          titleIssues.push(duplicateIssue);
         } else {
           seenTitles.set(title, dayEntry.day);
         }
@@ -140,7 +159,7 @@ export function validateDietPlanVariety(plan) {
     }
   }
 
-  // 2. Main staples used in lunch/dinner on more than 3 days
+  // 2. Main staples used in lunch/dinner on more days than their per-category limit
   for (const staple of DIET_VARIETY_CONFIG.staples) {
     let daysUsed = 0;
     for (const dayEntry of plan.days) {
@@ -148,11 +167,15 @@ export function validateDietPlanVariety(plan) {
       const dinner = dayEntry?.meals?.dinner;
       const mealsToCheck = [lunch, dinner].filter(Boolean);
 
+      // Eggs ("تخم‌مرغ") contain the word "مرغ" but are not chicken: strip them before matching.
+      const clean = (text) => String(text ?? '').replace(/تخم[\s\u200c]*(مرغ|بلدرچین|اردک)/g, ' ');
+      // Only the chicken staple needs the egg phrases removed (the egg staple must still see them).
+      const prep = (text) => (staple.id === 'chicken' ? clean(text) : String(text ?? ''));
       const usedInDay = mealsToCheck.some((meal) => {
-        const titleMatch = staple.keywords.some((k) => meal.title?.includes(k));
+        const titleMatch = staple.keywords.some((k) => prep(meal.title).includes(k));
         const ingMatch =
           Array.isArray(meal.ingredients) &&
-          meal.ingredients.some((ing) => staple.keywords.some((k) => ing.name?.includes(k)));
+          meal.ingredients.some((ing) => staple.keywords.some((k) => prep(ing.name).includes(k)));
         return titleMatch || ingMatch;
       });
 
@@ -161,21 +184,21 @@ export function validateDietPlanVariety(plan) {
       }
     }
 
-    if (daysUsed > DIET_VARIETY_CONFIG.maxDaysPerStaple) {
+    const maxDays = staple.maxDays ?? DIET_VARIETY_CONFIG.defaultMaxDaysPerStaple;
+    if (daysUsed > maxDays) {
       issues.push(
-        `محدودیت تنوع هفتگی: ماده اصلی "${staple.label}" در ناهار/شام ${daysUsed} روز تکرار شده است (حداکثر مجاز: ۳ روز).`
+        `محدودیت تنوع هفتگی: ماده اصلی "${staple.label}" در ناهار/شام ${daysUsed} روز تکرار شده است (حداکثر مجاز: ${maxDays} روز).`
       );
     }
   }
 
-  // 3. More than one bread ingredient in a single day
-  // 4. Cooked weight check for grams
-  // 5. Brown rice in traditional chelo dishes
+  // 3. Bread in too many meals of a single day
+  // 4. Brown rice in traditional chelo dishes
   for (const dayEntry of plan.days) {
     const dayName = dayEntry?.day ?? 'نامشخص';
     if (!dayEntry?.meals) continue;
 
-    let breadIngredientsCount = 0;
+    let breadMealsCount = 0;
 
     for (const slot of MEAL_SLOT_KEYS) {
       const meal = dayEntry.meals[slot];
@@ -196,40 +219,24 @@ export function validateDietPlanVariety(plan) {
         }
       }
 
+      if (
+        Array.isArray(meal.ingredients) &&
+        meal.ingredients.some((ing) => typeof ing?.name === 'string' && ing.name.includes('نان'))
+      ) {
+        breadMealsCount++;
+      }
+
       if (Array.isArray(meal.ingredients)) {
         for (const ing of meal.ingredients) {
           if (!ing || typeof ing !== 'object') continue;
 
-          // Rule 3: Bread ingredients in day
-          if (ing.name && ing.name.includes('نان')) {
-            breadIngredientsCount++;
-          }
-
-          // Rule 4: Cooked weights check when in grams
-          const unit = String(ing.unit ?? '').trim().toLowerCase();
-          const isGrams = unit.includes('گرم') || unit.includes('gram') || unit === 'g';
-          if (isGrams && ing.name) {
-            const requiresCooked = DIET_VARIETY_CONFIG.cookedWeightRequiredKeywords.some((k) =>
-              ing.name.includes(k)
-            );
-            if (requiresCooked) {
-              const isCooked = DIET_VARIETY_CONFIG.cookedIndicators.some((c) =>
-                ing.name.includes(c) || unit.includes(c)
-              );
-              if (!isCooked) {
-                issues.push(
-                  `روز ${dayName}، وعده ${slot}: ماده "${ing.name}" بر حسب گرم وزن شده اما وضعیت پخت (مانند «پخته») قید نشده است.`
-                );
-              }
-            }
-          }
         }
       }
     }
 
-    if (breadIngredientsCount > 1) {
+    if (breadMealsCount > DIET_VARIETY_CONFIG.maxBreadMealsPerDay) {
       issues.push(
-        `روز ${dayName}: بیش از یک مورد نان در طول یک روز استفاده شده است (${breadIngredientsCount} بار).`
+        `روز ${dayName}: نان در بیش از ${DIET_VARIETY_CONFIG.maxBreadMealsPerDay} وعده‌ی یک روز استفاده شده است (${breadMealsCount} وعده).`
       );
     }
   }
@@ -237,6 +244,7 @@ export function validateDietPlanVariety(plan) {
   return {
     ok: issues.length === 0,
     issues,
+    titleIssues,
   };
 }
 

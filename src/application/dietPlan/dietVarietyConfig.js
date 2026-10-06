@@ -3,38 +3,25 @@
  */
 
 export const DIET_VARIETY_CONFIG = {
-  // Main staples and main proteins tracked for lunch and dinner (at most 3 days per week)
-  maxDaysPerStaple: 3,
+  // Rice is the Iranian staple: it may appear almost every day (limit 7 = never flagged by day count).
+  // Main staples and main proteins tracked for lunch and dinner. With only 14 main meals a week,
+  // a flat limit of 3 days per category is not satisfiable, so each category has its own limit.
+  defaultMaxDaysPerStaple: 4,
+
+  // Bread is a side item, so it is not tracked as a weekly staple; it is only limited per day.
+  // A day is flagged when bread appears in more than this many meals.
+  maxBreadMealsPerDay: 3,
 
   staples: [
-    { id: 'rice', label: 'برنج', keywords: ['برنج', 'پلو', 'چلو'] },
-    { id: 'bread', label: 'نان', keywords: ['نان'] },
-    { id: 'pasta', label: 'پاستا و ماکارونی', keywords: ['ماکارونی', 'پاستا', 'نودل', 'اسپاگتی'] },
-    { id: 'potato', label: 'سیب‌زمینی', keywords: ['سیب‌زمینی', 'سیب زمینی'] },
-    { id: 'chicken', label: 'مرغ', keywords: ['مرغ', 'جوجه'] },
-    { id: 'meat', label: 'گوشت قرمز', keywords: ['گوشت', 'گوساله', 'گوسفند', 'چرخ‌کرده', 'چرخ کرده', 'استیک', 'کباب'] },
-    { id: 'fish', label: 'ماهی و غذاهای دریایی', keywords: ['ماهی', 'میگو', 'تن ماهی'] },
-    { id: 'egg', label: 'تخم‌مرغ', keywords: ['تخم‌مرغ', 'تخم مرغ'] },
-    { id: 'legumes', label: 'حبوبات', keywords: ['عدس', 'لوبیا', 'نخود', 'لپه'] },
+    { id: 'rice', label: 'برنج', keywords: ['برنج', 'پلو', 'چلو'], maxDays: 7 },
+    { id: 'pasta', label: 'پاستا و ماکارونی', keywords: ['ماکارونی', 'پاستا', 'نودل', 'اسپاگتی'], maxDays: 2 },
+    { id: 'potato', label: 'سیب‌زمینی', keywords: ['سیب‌زمینی', 'سیب زمینی'], maxDays: 3 },
+    { id: 'chicken', label: 'مرغ', keywords: ['مرغ', 'جوجه'], maxDays: 5 },
+    { id: 'meat', label: 'گوشت قرمز', keywords: ['گوشت', 'گوساله', 'گوسفند', 'ماهیچه', 'چرخ‌کرده', 'چرخ کرده', 'استیک'], maxDays: 3 },
+    { id: 'fish', label: 'ماهی و غذاهای دریایی', keywords: ['ماهی', 'میگو', 'تن ماهی'], maxDays: 3 },
+    { id: 'egg', label: 'تخم‌مرغ', keywords: ['تخم‌مرغ', 'تخم مرغ'], maxDays: 3 },
+    { id: 'legumes', label: 'حبوبات', keywords: ['عدس', 'لوبیا', 'نخود', 'لپه'], maxDays: 4 },
   ],
-
-  // Ingredients requiring cooked weight specification when measured in grams
-  cookedWeightRequiredKeywords: [
-    'برنج',
-    'پاستا',
-    'ماکارونی',
-    'عدس',
-    'لوبیا',
-    'نخود',
-    'لپه',
-    'گوشت',
-    'مرغ',
-    'ماهی',
-    'میگو',
-  ],
-
-  // Words that indicate cooked / prepared status
-  cookedIndicators: ['پخته', 'کبابی', 'آب‌پز', 'اب پز', 'آب پز', 'گریل', 'کنسرو', 'بخارپز'],
 
   // Traditional Iranian chelo/polo dishes that should use white/Iranian rice, not brown rice
   cheloDishesKeywords: ['چلو', 'زرشک پلو', 'باقالی پلو', 'کباب', 'خورشت', 'قورمه سبزی', 'قیمه'],

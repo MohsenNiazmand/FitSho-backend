@@ -236,6 +236,31 @@ describe('GenerateWeeklyDietPlanUseCase', () => {
       }),
     };
 
+    it('does not call the AI again for soft issues other than duplicate titles', async () => {
+      const heavyFatPlan = {
+        dailyCalorieTarget: 2000,
+        days: validWeeklyPlan.days.map((day) => {
+          const meals = {};
+          for (const slot of Object.keys(day.meals)) {
+            const m = day.meals[slot];
+            // same calories, shifted from carbs to fat (hard checks still pass)
+            const calories = 4 * m.proteinG + 4 * m.carbsG + 9 * m.fatG;
+            const fatG = Math.round((calories * 0.5) / 9);
+            const carbsG = Math.max(0, Math.round((calories - 4 * m.proteinG - 9 * fatG) / 4));
+            meals[slot] = { ...m, fatG, carbsG, calories: 4 * m.proteinG + 4 * carbsG + 9 * fatG };
+          }
+          return { ...day, meals };
+        }),
+      };
+      const { useCase, dietPlanGenerator, dietPlanRepository } = makeGenerateUseCase();
+      dietPlanGenerator.generate.mockResolvedValue(heavyFatPlan);
+
+      await useCase.execute('user-1');
+
+      expect(dietPlanGenerator.generate).toHaveBeenCalledTimes(1);
+      expect(dietPlanRepository.create).toHaveBeenCalledTimes(1);
+    });
+
     it('keeps the first plan when the retry request itself fails', async () => {
       const { useCase, dietPlanGenerator, dietPlanRepository, rateLimitService } = makeGenerateUseCase();
       dietPlanGenerator.generate

@@ -7,8 +7,11 @@ import { WEEK_DAYS } from '../../application/dietPlan/dietPlanConfig.js';
 import { extractAndParseJSON } from './extractJson.js';
 
 export class DietPlanAiClient extends IDietPlanGenerator {
-  constructor({ apiKey, baseURL, model, httpClient } = {}) {
+  constructor({ apiKey, baseURL, model, httpClient, networkMaxAttempts = 3, retryDelayMs = 1000, sleep } = {}) {
     super();
+    this.networkMaxAttempts = networkMaxAttempts;
+    this.retryDelayMs = retryDelayMs;
+    this.sleep = sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
     const config = getAiConfig();
     this.apiKey = apiKey ?? config.apiKey;
     this.baseURL = baseURL ?? config.baseURL;
@@ -23,8 +26,10 @@ export class DietPlanAiClient extends IDietPlanGenerator {
     }
 
     let lastError;
+    let networkFailures = 0;
+    let contentFailures = 0;
 
-    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    for (;;) {
       try {
         const response = await this.httpClient.post(
           '/chat/completions',
@@ -66,9 +71,28 @@ export class DietPlanAiClient extends IDietPlanGenerator {
       } catch (error) {
         lastError = error;
 
-        if (attempt < maxRetries && error.message !== 'AI API key is not configured') {
-          console.warn(`[DietPlanAiClient] Attempt ${attempt + 1} failed (${error.message}). Retrying...`);
-          continue;
+        if (error.message === 'AI API key is not configured') {
+          throw error;
+        }
+
+        // Transient network/provider failures (e.g. ECONNRESET during TLS): up to
+        // `networkMaxAttempts` attempts in total with a growing delay.
+        if (this._isTransientNetworkError(error)) {
+          networkFailures++;
+          if (networkFailures < this.networkMaxAttempts) {
+            console.warn(
+              `[DietPlanAiClient] Network attempt ${networkFailures} failed (${error.code ?? error.message}). Retrying...`
+            );
+            await this.sleep(this.retryDelayMs * networkFailures);
+            continue;
+          }
+        } else if (error instanceof ExternalServiceError) {
+          // Invalid JSON / schema from the model: a limited number of immediate retries.
+          contentFailures++;
+          if (contentFailures <= maxRetries) {
+            console.warn(`[DietPlanAiClient] Attempt ${contentFailures} failed (${error.message}). Retrying...`);
+            continue;
+          }
         }
 
         if (error instanceof ExternalServiceError) {
@@ -89,8 +113,23 @@ export class DietPlanAiClient extends IDietPlanGenerator {
         throw new ExternalServiceError('Failed to reach AI API for diet plan');
       }
     }
+  }
 
-    throw lastError;
+  _isTransientNetworkError(error) {
+    if (error instanceof ExternalServiceError) return false;
+    const status = error?.response?.status;
+    if (status) return status === 408 || status === 429 || status >= 500;
+    const transientCodes = new Set([
+      'ECONNRESET',
+      'ETIMEDOUT',
+      'ECONNABORTED',
+      'ECONNREFUSED',
+      'EAI_AGAIN',
+      'ENOTFOUND',
+      'EPIPE',
+      'ERR_NETWORK',
+    ]);
+    return transientCodes.has(error?.code) || /socket disconnected|TLS|network/i.test(error?.message ?? '');
   }
 
   _normalizePlan(plan) {

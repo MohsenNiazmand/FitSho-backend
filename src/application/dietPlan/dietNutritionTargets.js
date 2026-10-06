@@ -21,7 +21,7 @@ export const PROTEIN_G_PER_KG = {
 
 export const MAX_PROTEIN_CALORIE_SHARE = 0.35;
 export const MIN_FAT_CALORIE_SHARE = 0.2;
-export const MAX_FAT_CALORIE_SHARE = 0.3;
+export const MAX_FAT_CALORIE_SHARE = 0.35;
 
 export function calculateProteinRange(profile, bmi, dailyCalories) {
   if (!profile) return null;

@@ -82,6 +82,39 @@ describe('validateDietPlanNumbers', () => {
     expect(result.hardIssues.some((i) => i.includes('مجموع پروتئین'))).toBe(false);
   });
 
+  it('reports a day with more than 35% of calories from fat as a soft issue', () => {
+    const plan = clone(validWeeklyPlan);
+    for (const slot of Object.keys(plan.days[2].meals)) {
+      const m = plan.days[2].meals[slot];
+      m.fatG = 40;
+      m.proteinG = 20;
+      m.carbsG = 15;
+      m.calories = 4 * 20 + 4 * 15 + 9 * 40;
+    }
+    const result = validateDietPlanNumbers({ plan, profile: validDietProfile });
+    expect(result.softIssues.some((i) => i.includes('سهم چربی'))).toBe(true);
+    expect(result.hardIssues.some((i) => i.includes('سهم چربی'))).toBe(false);
+  });
+
+  it('tolerates a fat share up to 40% of calories', () => {
+    const plan = clone(validWeeklyPlan);
+    for (const slot of Object.keys(plan.days[2].meals)) {
+      const m = plan.days[2].meals[slot];
+      // ~37% of calories from fat: 20 g P + 40 g C + 22 g F => 80 + 160 + 198 = 438 kcal, fat 45%? keep ~37%
+      m.proteinG = 30;
+      m.carbsG = 50;
+      m.fatG = 22;
+      m.calories = 4 * 30 + 4 * 50 + 9 * 22;
+    }
+    const result = validateDietPlanNumbers({ plan, profile: validDietProfile });
+    expect(result.softIssues.some((i) => i.includes('سهم چربی'))).toBe(false);
+  });
+
+  it('does not report fat share for a normal plan', () => {
+    const result = validateDietPlanNumbers({ plan: clone(validWeeklyPlan), profile: validDietProfile });
+    expect(result.softIssues.some((i) => i.includes('سهم چربی'))).toBe(false);
+  });
+
   it('flags an issue when meal has zero or negative macros', () => {
     const plan = clone(validWeeklyPlan);
     plan.days[0].meals.lunch.calories = 0;

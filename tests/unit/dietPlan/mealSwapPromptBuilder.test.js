@@ -4,7 +4,7 @@ import { validDietProfile } from '../../fixtures/dietPlanFixtures.js';
 describe('MealSwapPromptBuilder', () => {
   const promptBuilder = new MealSwapPromptBuilder();
 
-  it('builds swap prompt with cooked weights, 4P+4C+9F formula, and chelo rice rules', () => {
+  it('builds swap prompt with as-eaten weights, 4P+4C+9F formula, and chelo rice rules', () => {
     const prompt = promptBuilder.build({
       targetMacros: { calories: 450, proteinG: 35, carbsG: 45, fatG: 14 },
       profile: validDietProfile,
@@ -22,9 +22,9 @@ describe('MealSwapPromptBuilder', () => {
     // 2. 4P + 4C + 9F
     expect(prompt.system).toContain('۴ × پروتئین + ۴ × کربوهیدرات + ۹ × چربی');
 
-    // 3. Cooked weight rule
-    expect(prompt.system).toContain('وزن پخته');
-    expect(prompt.system).toContain('پخته');
+    // 3. As-eaten weight rule (no cooked/raw words in names)
+    expect(prompt.system).toContain('وزن غذای آماده‌ی خوردن');
+    expect(prompt.system).toContain('در title یا name نیاورید');
 
     // 4. Chelo dishes without brown rice
     expect(prompt.system).toContain('برنج قهوه‌ای');

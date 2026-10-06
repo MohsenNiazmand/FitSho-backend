@@ -3,6 +3,7 @@ import { DietPlanPromptBuilder } from './DietPlanPromptBuilder.js';
 import { formatDietPlanForApi } from './formatDietPlanForApi.js';
 import { GenerationRateLimitService } from '../rateLimit/GenerationRateLimitService.js';
 import { validateDietPlanNumbers, validateDietPlanVariety } from './dietPlanValidator.js';
+import { validateDietPlanRestrictions } from './dietRestrictions.js';
 import { applyDietPlanScalingFallback, recomputePlanCalories } from './dietPlanNormalizer.js';
 
 export class GenerateWeeklyDietPlanUseCase {
@@ -27,8 +28,12 @@ export class GenerateWeeklyDietPlanUseCase {
     const firstAttempt = this._prepareAttempt(await this.dietPlanGenerator.generate(prompt), profile);
 
     let generated = firstAttempt.plan;
-    if (firstAttempt.issues.length > 0) {
+    if (firstAttempt.shouldRetry) {
       generated = await this._retryOnce({ prompt, profile, firstAttempt });
+    } else if (firstAttempt.issues.length > 0) {
+      console.warn(
+        `[GenerateWeeklyDietPlanUseCase] Soft warnings (no retry):\n${firstAttempt.issues.join('\n')}`
+      );
     }
 
     // Only touch the existing active plan once generation has succeeded, so a
@@ -64,11 +69,16 @@ export class GenerateWeeklyDietPlanUseCase {
     recomputePlanCalories(plan);
     const numbers = validateDietPlanNumbers({ plan, profile });
     const variety = validateDietPlanVariety(plan);
+    // Allergies/dietary restrictions are a safety rule: a violation is always a hard issue.
+    const restrictions = validateDietPlanRestrictions({ plan, profile });
+    const hardOk = numbers.ok && restrictions.ok;
     return {
       plan,
-      hardOk: numbers.ok,
-      hardIssues: numbers.hardIssues,
-      issues: [...numbers.issues, ...variety.issues],
+      hardOk,
+      hardIssues: [...restrictions.issues, ...numbers.hardIssues],
+      issues: [...restrictions.issues, ...numbers.issues, ...variety.issues],
+      // Hard problems and duplicate dish names justify a second (costly) AI call.
+      shouldRetry: !hardOk || variety.titleIssues.length > 0,
     };
   }
 
@@ -81,6 +91,10 @@ export class GenerateWeeklyDietPlanUseCase {
     const retryUser = `${prompt.user}\n\nنکات اصلاحی برای رفع مشکلات تلاش قبلی:\n${firstAttempt.issues
       .map((i) => `- ${i}`)
       .join('\n')}\nلطفاً تمام موارد فوق را دقیقاً اصلاح و برنامه کامل ۷ روزه را مجدداً با فرمت JSON تولید کنید.`;
+
+    console.warn(
+      `[GenerateWeeklyDietPlanUseCase] Retrying once (hardOk=${firstAttempt.hardOk}). Issues:\n${firstAttempt.issues.slice(0, 15).join('\n')}`
+    );
 
     let retryAttempt = null;
     let retryError = null;

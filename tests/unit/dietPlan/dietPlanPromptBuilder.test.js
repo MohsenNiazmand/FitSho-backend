@@ -50,6 +50,20 @@ describe('DietPlanPromptBuilder nutrition rules', () => {
     expect(user).toContain('هدف پروتئین روزانه');
   });
 
+  it('lists a protein target per slot that adds up to roughly the daily range midpoint', () => {
+    const profile = makeProfile({ dailyCalorieTarget: 2400, weightKg: 80, heightCm: 180 });
+    const { user } = builder.build(profile);
+    const line = user.split('\n').find((l) => l.includes('هدف پروتئین هر وعده'));
+    expect(line).toBeDefined();
+    const grams = [...line.matchAll(/≈ (\d+) گرم/g)].map((m) => Number(m[1]));
+    expect(grams).toHaveLength(5);
+    const range = builder._calculateProteinRange(profile, null, 2400);
+    const mid = (range.minG + range.maxG) / 2;
+    const total = grams.reduce((a, b) => a + b, 0);
+    expect(Math.abs(total - mid)).toBeLessThanOrEqual(15);
+    expect(grams[2]).toBeGreaterThan(grams[1]); // lunch > morning snack
+  });
+
   it('sets a fitness protein range of 1.6-2.0 g/kg for active users', () => {
     const range = builder._calculateProteinRange(makeProfile({ weightKg: 70, heightCm: 175 }), 22.9, 2500);
     expect(range).toEqual({ minG: 112, maxG: 140 });
@@ -84,10 +98,17 @@ describe('DietPlanPromptBuilder nutrition rules', () => {
     expect(user).toContain('هشدار ایمنی');
   });
 
-  it('system prompt requires cooked weights, variety, and macro-derived calories', () => {
+  it('system prompt asks for as-eaten weights without cooked/raw words in names, variety, and macro-derived calories', () => {
     const { system } = builder.build(makeProfile());
-    expect(system).toContain('پخته');
-    expect(system).toContain('حداکثر در ۳ روز');
+    expect(system).toContain('وزن غذای آماده‌ی خوردن');
+    expect(system).toContain('هرگز کلماتی مثل "پخته" یا "خام"');
+    expect(system).toContain('برنج (غذای اصلی ایرانی) تقریباً هر روز');
+    expect(system).toContain('ماکارونی ۲ روز');
+    expect(system).toContain('حداکثر ۳ قاشق غذاخوری در کل روز');
+    expect(system).toContain('روغن لازم را کم نکنید');
+    expect(system).toContain('قرمه‌سبزی');
+    expect(system).toContain('نمونه غذای رایج');
+    expect(system).toContain('۲۰ تا ۳۵ درصد');
     expect(system).toContain('۴×proteinG + ۴×carbsG + ۹×fatG');
     expect(system).toContain('۳٪');
   });

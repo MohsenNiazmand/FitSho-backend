@@ -32,9 +32,10 @@ describe('evaluateDietPlan offline evaluator', () => {
     // 2. Protein below target range (103-118g vs ~141-176g target)
     expect(sat.issues.some((iss) => iss.includes('پروتئین روز') && iss.includes('خارج از محدوده هدف'))).toBe(true);
 
-    // 3. Rice used every single day (7 days in lunch/dinner)
+    // 3. Rice used every single day (7 days in lunch/dinner): counted, but not flagged
+    // because rice is the Iranian staple (limit 7 days).
     expect(result.weekly.stapleFrequency.rice).toBe(7);
-    expect(result.weekly.varietyIssues.some((iss) => iss.includes('ماده اصلی "برنج" در ناهار/شام 7 روز'))).toBe(true);
+    expect(result.weekly.varietyIssues.some((iss) => iss.includes('ماده اصلی "برنج"'))).toBe(false);
 
     // 4. Brown rice used in traditional chelo dish
     expect(result.weekly.varietyIssues.some((iss) => iss.includes('برنج قهوه‌ای'))).toBe(true);

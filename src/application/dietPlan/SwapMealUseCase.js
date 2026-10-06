@@ -2,6 +2,7 @@ import { ExternalServiceError, ValidationError } from '../../domain/errors/AppEr
 import { MealSwapPromptBuilder } from './MealSwapPromptBuilder.js';
 import { GenerationRateLimitService } from '../rateLimit/GenerationRateLimitService.js';
 import { recomputeMealCalories } from './dietPlanNormalizer.js';
+import { findMealRestrictionViolations, resolveRestrictions } from './dietRestrictions.js';
 
 const MEAL_CALORIE_TOLERANCE_FRACTION = 0.10; // ±10%
 
@@ -57,25 +58,39 @@ export class SwapMealUseCase {
       otherMealsOfDay: otherMealsOfDay ?? [],
     });
 
-    let rawMeal = await this.mealGenerator.generate(prompt);
-    let meal = recomputeMealCalories(rawMeal);
+    const { rules: restrictionRules } = resolveRestrictions(profile);
+    const minAllowed = Math.round(targetCalories * (1 - MEAL_CALORIE_TOLERANCE_FRACTION));
+    const maxAllowed = Math.round(targetCalories * (1 + MEAL_CALORIE_TOLERANCE_FRACTION));
+    const evaluate = (candidate) => ({
+      calorieIssue: isMealCaloriesWithinTolerance(candidate.calories, targetCalories)
+        ? null
+        : `کالری محاسبه‌شده برای وعده قبلی (${candidate.calories}) بیش از ۱۰٪ با کالری هدف (${targetCalories}) فاصله داشت. کالری باید بین ${minAllowed} تا ${maxAllowed} کیلوکالری باشد.`,
+      restrictionIssues: findMealRestrictionViolations(candidate, restrictionRules),
+    });
 
-    if (!isMealCaloriesWithinTolerance(meal.calories, targetCalories)) {
-      const minAllowed = Math.round(targetCalories * (1 - MEAL_CALORIE_TOLERANCE_FRACTION));
-      const maxAllowed = Math.round(targetCalories * (1 + MEAL_CALORIE_TOLERANCE_FRACTION));
+    let meal = recomputeMealCalories(await this.mealGenerator.generate(prompt));
+    let evaluation = evaluate(meal);
+
+    if (evaluation.calorieIssue || evaluation.restrictionIssues.length > 0) {
       const retryPrompt = this.promptBuilder.build({
         targetMacros,
         profile,
         currentMealTitle: currentMealTitle ?? null,
         mealType: mealType ?? null,
         otherMealsOfDay: otherMealsOfDay ?? [],
-        retryIssue: `کالری محاسبه‌شده برای وعده قبلی (${meal.calories}) بیش از ۱۰٪ با کالری هدف (${targetCalories}) فاصله داشت. کالری باید بین ${minAllowed} تا ${maxAllowed} کیلوکالری باشد.`,
+        retryIssue: [evaluation.calorieIssue, ...evaluation.restrictionIssues].filter(Boolean).join('\n'),
       });
 
-      const retryRawMeal = await this.mealGenerator.generate(retryPrompt);
-      meal = recomputeMealCalories(retryRawMeal);
+      meal = recomputeMealCalories(await this.mealGenerator.generate(retryPrompt));
+      evaluation = evaluate(meal);
 
-      if (!isMealCaloriesWithinTolerance(meal.calories, targetCalories)) {
+      // Safety first: a meal that violates the user's allergies is never returned.
+      if (evaluation.restrictionIssues.length > 0) {
+        throw new ExternalServiceError(
+          `Swapped meal violates the user's dietary restrictions after retry: ${evaluation.restrictionIssues.join('; ')}`
+        );
+      }
+      if (evaluation.calorieIssue) {
         throw new ExternalServiceError(
           `Swapped meal calories (${meal.calories}) differ by more than 10% from target (${targetCalories}) after retry`
         );
