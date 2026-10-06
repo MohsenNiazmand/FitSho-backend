@@ -63,7 +63,7 @@ Verified findings (✔ = confirmed in the data, ✎ = the first draft of this fi
 |---|---|---|---|
 | **W0** | Safety layer in code (impact, lower-limb, notes) | `workoutSafetyRules.js`, `exerciseFilter.js` | ☑ |
 | **W1** | Style pools + weekly skeleton + shortlists | `workoutStyleConfig.js`, `workoutWeeklySkeleton.js` | ☑ |
-| **W2** | Prompt builder overhaul | `WorkoutPlanPromptBuilder.js` | ☐ |
+| **W2** | Prompt builder overhaul | `WorkoutPlanPromptBuilder.js` | ☑ |
 | **W3** | Deep validator and true time model | `workoutPlanValidator.js`, `workoutTimeEstimator.js` | ☐ |
 | **W4** | Retry loop, fallback completion, AI client config | `GenerateWeeklyWorkoutPlanUseCase.js`, `WorkoutPlanAiClient.js`, `aiConfig.js` | ☐ |
 | **W5** | Evaluation script, fixtures, regression | `scripts/evaluateWorkoutPlan.js`, `tests/fixtures/workoutPlanSamples/` | ☐ |
@@ -180,9 +180,9 @@ no longer depend on the model following prompt rules.
 **Tests:** blueprint appears with candidates; flat catalog replaced by shortlists + fallback groups; time formula and 70% floor present; style rules appear only for selected styles; caution text only when `cautionMode`; prompt size for a 5-day profile is smaller than the old flat prompt.
 
 **Checklist**
-- [ ] Blueprint + shortlists in the prompt
-- [ ] Time/style/safety rules
-- [ ] Tests green
+- [x] Blueprint + shortlists in the prompt
+- [x] Time/style/safety rules
+- [x] Tests green
 
 **Commit message**
 ```

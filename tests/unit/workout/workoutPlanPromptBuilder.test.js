@@ -168,4 +168,120 @@ describe('WorkoutPlanPromptBuilder Unit Tests', () => {
     expect(userPrompt).toContain('هدف اصلی:');
     expect(userPrompt).toContain('هدف ثانویه:');
   });
+
+  describe('Phase W2 - Overhaul Requirements Acceptance Tests', () => {
+    test('blueprint appears with candidates and flat catalog is replaced by shortlists + fallback groups', () => {
+      const { userPrompt } = builder.build({
+        dietProfile: mockDietProfile,
+        workoutProfile: baseWorkoutProfile,
+        allowedExercises: mockAllowed,
+      });
+
+      expect(userPrompt).toContain('اسکلت ساختاری و کاندیدهای تمرین');
+      expect(userPrompt).toContain('کاندیدهای مجاز:');
+      expect(userPrompt).toContain('فهرست فشرده شناسه‌های کمکی و جایگزین بر اساس نقش عضلانی:');
+      expect(userPrompt).toContain('[سینه]:');
+    });
+
+    test('time formula and 70% floor are present in system prompt', () => {
+      const { systemPrompt } = builder.build({
+        dietProfile: mockDietProfile,
+        workoutProfile: baseWorkoutProfile,
+        allowedExercises: mockAllowed,
+      });
+
+      expect(systemPrompt).toContain('تکرارها × ۳.۵ ثانیه + ۸ ثانیه');
+      expect(systemPrompt).toContain('حدود ۶۰ ثانیه زمان جابجایی بین حرکات اصلی');
+      expect(systemPrompt).toContain('حداقل ۷۰٪');
+      expect(systemPrompt).toContain('حداکثر ۱۰۰٪');
+    });
+
+    test('style rules appear only for selected styles', () => {
+      const yogaProfile = {
+        ...baseWorkoutProfile,
+        disciplines: ['flexibility'],
+        styles: { flexibility: 'yoga_basic' },
+      };
+
+      const yogaPrompt = builder.build({
+        dietProfile: mockDietProfile,
+        workoutProfile: yogaProfile,
+        allowedExercises: mockAllowed,
+      });
+
+      expect(yogaPrompt.systemPrompt).toContain('قوانین اجرای یوگا و کشش');
+      expect(yogaPrompt.systemPrompt).toContain('مدت مکث هر وضعیت (hold): ۴۵ تا ۹۰ ثانیه');
+      expect(yogaPrompt.systemPrompt).not.toContain('قوانین اجرای HIIT');
+
+      const hiitProfile = {
+        ...baseWorkoutProfile,
+        disciplines: ['fitness'],
+        styles: { fitness: 'hiit' },
+      };
+
+      const hiitPrompt = builder.build({
+        dietProfile: mockDietProfile,
+        workoutProfile: hiitProfile,
+        allowedExercises: mockAllowed,
+      });
+
+      expect(hiitPrompt.systemPrompt).toContain('قوانین اجرای HIIT و اینتروال');
+      expect(hiitPrompt.systemPrompt).toContain('۳۰:۳۰ یا ۴۰:۲۰ ثانیه');
+      expect(hiitPrompt.systemPrompt).not.toContain('قوانین اجرای یوگا');
+    });
+
+    test('caution text appears only when cautionMode is true', () => {
+      const cautionAllowed = [...mockAllowed];
+      cautionAllowed.cautionMode = true;
+
+      const cautionPrompt = builder.build({
+        dietProfile: mockDietProfile,
+        workoutProfile: baseWorkoutProfile,
+        allowedExercises: cautionAllowed,
+      });
+
+      expect(cautionPrompt.systemPrompt).toContain('توجه ایمنی ویژه (حالت احتیاط مفاصل پایین‌تنه فعال است)');
+      expect(cautionPrompt.systemPrompt).toContain('حرکات پربرخورد (پلایومتریک، پرش‌ها، کوهنورد و سایه‌زنی)');
+
+      const regularPrompt = builder.build({
+        dietProfile: mockDietProfile,
+        workoutProfile: baseWorkoutProfile,
+        allowedExercises: mockAllowed,
+      });
+
+      expect(regularPrompt.systemPrompt).not.toContain('حالت احتیاط مفاصل پایین‌تنه فعال است');
+    });
+
+    test('prompt size with grouped shortlists for a 5-day profile is compact', () => {
+      // Simulate 100 exercises in allowed pool
+      const fullAllowed = Array.from({ length: 100 }, (_, i) => ({
+        id: `ex_${i}`,
+        name: `حرکت ${i}`,
+        category: i % 2 === 0 ? 'strength' : 'cardio',
+        pattern: 'push',
+        primaryMuscle: 'chest',
+      }));
+
+      // Old flat representation would have been 100 lines of `ex_i | حرکت i | strength | push | chest`
+      const oldFlatCatalog = fullAllowed
+        .map((ex) => `${ex.id} | ${ex.name} | ${ex.category} | ${ex.pattern} | ${ex.primaryMuscle}`)
+        .join('\n');
+
+      const fiveDayProfile = {
+        ...baseWorkoutProfile,
+        daysPerWeek: 5,
+      };
+
+      const { userPrompt } = builder.build({
+        dietProfile: mockDietProfile,
+        workoutProfile: fiveDayProfile,
+        allowedExercises: fullAllowed,
+      });
+
+      // The new fallback section only contains grouped IDs, much shorter than the full catalog dump
+      const fallbackSection = userPrompt.split('فهرست فشرده شناسه‌های کمکی')[1]?.split('ساختار JSON')[0] || '';
+      expect(fallbackSection.length).toBeLessThan(oldFlatCatalog.length);
+    });
+  });
 });
+
