@@ -44,9 +44,9 @@ meal calories to be derived from macros instead of fitted to the target.
 | D1 | Server-side plan validation + single retry | ☑ |
 | D2 | Derive meal calories from macros; scaling fallback | ☑ |
 | D3 | Consume diet generation quota only after a valid plan | ☑ |
-| D4 | Variety and unit checks (soft validation) | ☐ |
-| D5 | Meal swap consistency | ☐ |
-| D6 | Evaluation script, docs and final integration | ☐ |
+| D4 | Variety and unit checks (soft validation) | ☑ |
+| D5 | Meal swap consistency | ☑ |
+| D6 | Evaluation script, docs and final integration | ☑ |
 
 ---
 
@@ -216,9 +216,9 @@ prompt.
 - Run the full test suite and report results; report environment blockers honestly.
 
 **Checklist**
-- [ ] Script + fixtures + tests
-- [ ] Docs updated
-- [ ] Full `npm test` run reported
+- [x] Script + fixtures + tests
+- [x] Docs updated
+- [x] Full `npm test` run reported
 
 **Commit message**
 ```

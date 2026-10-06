@@ -377,22 +377,53 @@ The AI layer supports **any OpenAI-compatible** chat-completions endpoint via en
 DietProfile
     │
     ▼
-DietPlanPromptBuilder.build()   → { system, user } Persian prompts strictly
-    │                              scoped to goal, BMI, activity, diet, allergies
-    ▼
-DietPlanAiClient.generate()
-    │  POST /chat/completions, temperature from AI_TEMPERATURE
-    ▼
-JSON parse + 7-day schema validation
+assertFullGenerationAllowed()   → Verifies user has remaining generations (read-only)
     │
     ▼
-DietPlanRepository.create()     → persisted as the new active plan
+DietPlanPromptBuilder.build()   → Persian prompts with slot calorie shares, goal-based
+    │                              protein range, cooked-weight units, variety constraints
+    ▼
+DietPlanAiClient.generate()     → POST /chat/completions (temperature from AI_TEMPERATURE)
+    │
+    ▼
+JSON parse + Schema Validation  → 7 days, enabled meal slots, positive numbers
+    │
+    ▼
+Server-side Validation          → validateDietPlanNumbers() [hard] & validateDietPlanVariety() [soft]
+    │                             (±5% daily calories, safety floor, protein range, staple limits)
+    ├── If invalid ─────────────► Single retry with issues feedback appended to prompt
+    │
+    ▼
+Macro-derived Calories & Scaling→ Recompute calories = round(4P + 4C + 9F) for each meal;
+    │                             proportional scaling fallback (0.75x - 1.3x) if off-target
+    ▼
+DietPlanRepository.create()     → Persisted as new active plan, archives previous active
+    │
+    ▼
+Track Quota Usage               → Quota deducted only after successful persistence!
     │
     ▼
 Response to client
 ```
 
-The prompt builder is intentionally scoped to **biological goals only** (weight loss, weight/muscle gain, maintenance, fitness) — it has no cuisine/country/style inputs, so every generated plan stays aligned with the user's health data rather than culinary preference.
+### Validation, Scaling & Quota Rules
+
+1. **Safety Floors & Targets**: Daily calorie target must never fall below biological safety floors (1500 kcal for males, 1200 kcal for females). Daily calorie total must match profile target within ±5%.
+2. **Goal-Based Protein Range**: Calculated based on goal and activity level (e.g. 1.6–2.0 g/kg for weight loss, adjusted body weight for BMI ≥ 30, capped at 35% of calories).
+3. **Macro-Derived Calories**: AI-reported meal calories are discarded and strictly recomputed as `round(4 * proteinG + 4 * carbsG + 9 * fatG)`.
+4. **Variety & Units (Soft Validation)**: Enforces cooked weights for rice, pasta, meat, legumes; limits staples (rice, bread, pasta, potato, chicken, meat, fish, legumes) to at most 3 days in lunch/dinner; forbids brown rice in traditional Iranian chelo dishes.
+5. **Single AI Retry**: If hard or soft rules are violated, the use case sends a single retry request to the AI with specific feedback before falling back or failing.
+6. **Quota Timing**: The 3-generation/7-day limit (and 5-swap/Tehran-day limit) is checked prior to AI invocation, but **consumed only after** the plan is validated and stored in the database. Failed generations or retries never consume user quota.
+
+### Offline Plan Evaluator
+
+An offline evaluation script is available to score any weekly diet plan against a profile without network or database dependencies:
+
+```bash
+node scripts/evaluateDietPlan.js tests/fixtures/dietPlanSamples/user1_profile.json tests/fixtures/dietPlanSamples/user1_plan.json
+```
+
+It outputs a comprehensive diagnostic report with day-by-day macro deviations, slot shares, variety warnings, and an overall 0–100 quality score.
 
 ---
 

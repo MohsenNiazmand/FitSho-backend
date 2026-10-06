@@ -1,0 +1,42 @@
+{
+  "id": "9a3f44a4-4045-40cb-a657-63a38d8ba175",
+  "age": 52,
+  "heightCm": 160,
+  "weightKg": 95,
+  "gender": "male",
+  "job": "بازنشسته",
+  "goal": "weight_loss",
+  "goalNotes": null,
+  "activityLevel": "sedentary",
+  "doesExercise": false,
+  "exerciseType": null,
+  "exerciseDaysPerWeek": null,
+  "dietaryPreferences": [],
+  "allergiesNotes": null,
+  "mealSlots": {
+    "lunch": {
+      "time": "13:30",
+      "enabled": true
+    },
+    "dinner": {
+      "time": "20:30",
+      "enabled": true
+    },
+    "breakfast": {
+      "time": "08:30",
+      "enabled": true
+    },
+    "morning_snack": {
+      "time": "10:30",
+      "enabled": false
+    },
+    "afternoon_snack": {
+      "time": "16:30",
+      "enabled": false
+    }
+  },
+  "bmi": 37.1,
+  "dailyCalorieTarget": 1534,
+  "createdAt": "2026-10-05T13:40:34.249Z",
+  "updatedAt": "2026-10-05T13:55:47.967Z"
+}

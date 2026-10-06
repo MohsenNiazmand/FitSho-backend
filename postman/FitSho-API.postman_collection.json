@@ -486,7 +486,7 @@
                 "method": "POST",
                 "header": [],
                 "url": "{{baseUrl}}/api/v1/diet-plans/generate",
-                "description": "Generate full weekly diet plan. Returns remaining_full_generations (max 3 per 7 days). Returns 429 RATE_LIMIT_EXCEEDED when limit reached."
+                "description": "Generate full weekly diet plan. Enforces server-side calorie target adherence (±5%), safety floors, goal-based protein ranges, macro-derived calories, and soft variety rules. Automatically retries once on validation failure with fallback scaling. Quota (3 per 7 days) is deducted only after a valid plan is saved. Returns remaining_full_generations or 429 RATE_LIMIT_EXCEEDED when limit reached."
               },
               "response": [],
               "event": [
@@ -620,7 +620,7 @@
                     }
                   }
                 },
-                "description": "Swap a single meal with AI-generated alternative matching exact macros. Max 5 swaps per day. Returns 429 RATE_LIMIT_EXCEEDED when limit reached. Response includes remaining_meal_swaps.",
+                "description": "Swap a single meal with AI-generated alternative. Recomputes calories from macros (4P+4C+9F) to keep within ±10% of replaced meal and enforces cooked-weight/variety rules. Quota (5 swaps per Tehran day) is deducted only after successful swap. Returns remaining_meal_swaps or 429 RATE_LIMIT_EXCEEDED when limit reached.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [

@@ -208,7 +208,10 @@ Day keys: `saturday` … `friday` (English, in that order). Disabled meal slots 
 
 Regenerating (`POST /api/v1/diet-plans/generate` again) archives the previous active plan and creates a new one — history is preserved via `GET /api/v1/diet-plans/history`.
 
-**Rate limiting**: The generate response now includes `remaining_full_generations` (0–3). Users are limited to **3 full regenerations per 7-day rolling window**. When the limit is exceeded the server returns HTTP **429** with `code: "RATE_LIMIT_EXCEEDED"`. Client guidance:
+**Rate limiting & Generation behavior**: The generate response includes `remaining_full_generations` (0–3). Users are limited to **3 full regenerations per 7-day rolling window**. When the limit is exceeded the server returns HTTP **429** with `code: "RATE_LIMIT_EXCEEDED"`.
+- **Contract Stability**: No changes have been made to the API request or response shape.
+- **Generation Latency & Retry**: Server-side validation automatically enforces calorie limits (±5% of target), protein ranges, and variety rules. If validation fails, the backend triggers an automatic single retry with feedback to the AI. Consequently, generation requests can occasionally take up to 2× longer (~30–60s). Keep a client-side network timeout of at least 60–90 seconds and an active loading state.
+- **Quota Safety**: The generation quota is checked before the AI call, but deducted **only after a valid plan is successfully saved** in the database. If an AI call or validation fails (HTTP 502/500), the user's quota is **not** consumed.
 - Display `remaining_full_generations` below the generate button: `"X بار تا پایان هفته"`.
 - When `remaining_full_generations == 0`, disable the button and show a tooltip with the reason.
 - On 429, show a non-dismissible dialog with `data.message` from the response body.
