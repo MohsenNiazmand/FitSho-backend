@@ -138,6 +138,7 @@ export function validateWorkoutPlan({
 
       for (const slot of requiredSlots) {
         if (!slot.subTarget && !slot.muscle) continue;
+        if (!slot.candidates || slot.candidates.length === 0) continue;
 
         // Check if at least one exercise in main matches this slot
         const hasCoveringExercise = main.some((m) => {
@@ -155,6 +156,7 @@ export function validateWorkoutPlan({
           }
 
           if (slot.muscle) {
+            if (slot.muscle === 'full_body') return true;
             if (catItem.primaryMuscle === slot.muscle) return true;
             if (slot.muscle === 'glutes' && (catItem.primaryMuscle === 'legs' || catItem.primaryMuscle === 'glutes')) return true;
             if (slot.muscle === 'legs' && (catItem.primaryMuscle === 'legs' || catItem.primaryMuscle === 'glutes')) return true;

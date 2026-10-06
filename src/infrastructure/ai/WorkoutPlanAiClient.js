@@ -4,13 +4,27 @@ import { getAiConfig } from './aiConfig.js';
 import { extractAndParseJSON } from './extractJson.js';
 
 export class WorkoutPlanAiClient {
-  constructor({ apiKey, baseURL, model, httpClient, workoutMaxTokens } = {}) {
+  constructor({
+    apiKey,
+    baseURL,
+    model,
+    httpClient,
+    workoutMaxTokens,
+    temperature,
+    networkMaxAttempts = 3,
+    retryDelayMs = 1000,
+    sleep,
+  } = {}) {
     const config = getAiConfig();
     this.apiKey = apiKey ?? config.apiKey;
     this.baseURL = baseURL ?? config.baseURL;
     this.model = model ?? config.model;
     this.httpClient = httpClient ?? axios.create({ baseURL: this.baseURL });
     this.workoutMaxTokens = workoutMaxTokens ?? config.workoutMaxTokens ?? 12000;
+    this.temperature = temperature ?? config.workoutTemperature ?? 0.3;
+    this.networkMaxAttempts = networkMaxAttempts;
+    this.retryDelayMs = retryDelayMs;
+    this.sleep = sleep ?? ((ms) => new Promise((resolve) => setTimeout(resolve, ms)));
   }
 
   async generate({ system, user, maxRetries = 1 }) {
@@ -27,10 +41,11 @@ export class WorkoutPlanAiClient {
       console.log('=====================================================\n');
     }
 
-    const totalAttempts = 1 + Math.max(0, maxRetries);
     let lastError;
+    let networkFailures = 0;
+    let contentFailures = 0;
 
-    for (let attempt = 1; attempt <= totalAttempts; attempt++) {
+    for (;;) {
       try {
         const response = await this.httpClient.post(
           '/chat/completions',
@@ -41,7 +56,7 @@ export class WorkoutPlanAiClient {
               { role: 'user', content: user },
             ],
             response_format: { type: 'json_object' },
-            temperature: 0.2,
+            temperature: this.temperature,
             max_tokens: this.workoutMaxTokens,
             stream: false,
           },
@@ -71,17 +86,31 @@ export class WorkoutPlanAiClient {
       } catch (error) {
         lastError = error;
 
-        if (error instanceof ExternalServiceError) {
+        if (this._isTransientNetworkError(error)) {
+          networkFailures++;
+          if (networkFailures < this.networkMaxAttempts) {
+            console.warn(
+              `[WorkoutPlanAiClient] Network attempt ${networkFailures} failed (${error.code ?? error.message}). Retrying...`
+            );
+            await this.sleep(this.retryDelayMs * networkFailures);
+            continue;
+          }
+        } else if (error instanceof ExternalServiceError) {
           const isRetryable =
             error.message.includes('truncated') || error.message.includes('invalid JSON');
 
-          if (attempt < totalAttempts && isRetryable) {
+          contentFailures++;
+          if (contentFailures <= maxRetries && isRetryable) {
             console.warn(
-              `[WorkoutPlanAiClient] Attempt ${attempt} failed (${error.message}). Retrying...`
+              `[WorkoutPlanAiClient] Attempt ${contentFailures} failed (${error.message}). Retrying...`
             );
             continue;
           }
 
+          throw error;
+        }
+
+        if (error instanceof ExternalServiceError) {
           throw error;
         }
 
@@ -99,7 +128,22 @@ export class WorkoutPlanAiClient {
         throw new ExternalServiceError('Failed to reach AI API for workout plan');
       }
     }
+  }
 
-    throw lastError;
+  _isTransientNetworkError(error) {
+    if (error instanceof ExternalServiceError) return false;
+    const status = error?.response?.status;
+    if (status) return status === 408 || status === 429 || status >= 500;
+    const transientCodes = new Set([
+      'ECONNRESET',
+      'ETIMEDOUT',
+      'ECONNABORTED',
+      'ECONNREFUSED',
+      'EAI_AGAIN',
+      'ENOTFOUND',
+      'EPIPE',
+      'ERR_NETWORK',
+    ]);
+    return transientCodes.has(error?.code) || /socket disconnected|TLS|network/i.test(error?.message ?? '');
   }
 }

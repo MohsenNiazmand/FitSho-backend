@@ -262,10 +262,10 @@ checks for titles and repetition.
 **Tests:** retry only for hard issues or duplicate titles; first plan kept when retry throws or is worse; fallback completion fixes an underfilled but otherwise valid plan and is not used for impact violations; quota untouched on failure; temperature config parsing; network retry counts/backoff.
 
 **Checklist**
-- [ ] Retry rules with issue injection and keep-first safety
-- [ ] Fallback completion
-- [ ] AI client config and network retries
-- [ ] Tests green
+- [x] Retry rules with issue injection and keep-first safety
+- [x] Fallback completion
+- [x] AI client config and network retries
+- [x] Tests green
 
 **Commit message**
 ```

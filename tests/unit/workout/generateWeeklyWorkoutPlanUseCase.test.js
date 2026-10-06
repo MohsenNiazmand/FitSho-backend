@@ -24,7 +24,7 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
     primaryGoal: 'muscle_gain',
     level: 'beginner',
     daysPerWeek: 3,
-    sessionMinutes: 60,
+    sessionMinutes: 30,
     location: 'gym',
     equipment: ['dumbbell', 'bench'],
     injuryAreas: [],
@@ -40,9 +40,9 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
       {
         sessionId: 'session_1',
         sessionNumber: 1,
-        title: 'جلسه ۱',
+        title: 'جلسه ۱ - سینه و دست',
         focus: ['chest'],
-        durationMin: 60,
+        durationMin: 30,
         warmup: [{ exerciseId: 'arm_circles', sets: 2, reps: '10', restSec: 30, rpe: 5 }],
         main: [
           { exerciseId: 'db_bench_press', sets: 3, reps: '8-10', restSec: 90, rpe: 8 },
@@ -54,9 +54,9 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
       {
         sessionId: 'session_2',
         sessionNumber: 2,
-        title: 'جلسه ۲',
+        title: 'جلسه ۲ - زیربغل و پشت',
         focus: ['back'],
-        durationMin: 60,
+        durationMin: 30,
         warmup: [{ exerciseId: 'arm_circles', sets: 2, reps: '10', restSec: 30, rpe: 5 }],
         main: [
           { exerciseId: 'lat_pulldown', sets: 3, reps: '10', restSec: 90, rpe: 8 },
@@ -68,9 +68,9 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
       {
         sessionId: 'session_3',
         sessionNumber: 3,
-        title: 'جلسه ۳',
+        title: 'جلسه ۳ - تمرین ترکیبی بالاتنه',
         focus: ['chest', 'back'],
-        durationMin: 60,
+        durationMin: 30,
         warmup: [{ exerciseId: 'arm_circles', sets: 2, reps: '10', restSec: 30, rpe: 5 }],
         main: [
           { exerciseId: 'db_bench_press', sets: 3, reps: '10', restSec: 90, rpe: 8 },
@@ -218,5 +218,95 @@ describe('GenerateWeeklyWorkoutPlanUseCase Unit Tests', () => {
     expect(mockRateLimitService.checkAndTrackFullGeneration).not.toHaveBeenCalled();
     expect(mockWorkoutPlanRepo.archiveActiveByUserId).not.toHaveBeenCalled();
     expect(mockWorkoutPlanRepo.create).not.toHaveBeenCalled();
+  });
+
+  test('retries once when plan has hard validation issues and injects Persian issues into prompt', async () => {
+    const invalidFirstPlan = {
+      ...validRawAiPlan,
+      sessions: [
+        {
+          ...validRawAiPlan.sessions[0],
+          main: [{ exerciseId: 'db_bench_press', sets: 1, reps: '5', restSec: 30 }], // too few exercises / < 70% time
+        },
+        validRawAiPlan.sessions[1],
+        validRawAiPlan.sessions[2],
+      ],
+    };
+
+    mockAiClient.generate
+      .mockResolvedValueOnce(invalidFirstPlan)
+      .mockResolvedValueOnce(validRawAiPlan);
+
+    const result = await useCase.execute('user_1');
+
+    expect(mockAiClient.generate).toHaveBeenCalledTimes(2);
+    const retryCallArgs = mockAiClient.generate.mock.calls[1][0];
+    expect(retryCallArgs.user).toContain('نکات اصلاحی برای رفع مشکلات تلاش قبلی:');
+    expect(result).toHaveProperty('id', 'plan_new');
+  });
+
+  test('retries once when plan has duplicate session titles', async () => {
+    const duplicateTitlePlan = {
+      ...validRawAiPlan,
+      sessions: validRawAiPlan.sessions.map((s) => ({
+        ...s,
+        title: 'جلسه تمرینی یکسان',
+      })),
+    };
+
+    mockAiClient.generate
+      .mockResolvedValueOnce(duplicateTitlePlan)
+      .mockResolvedValueOnce(validRawAiPlan);
+
+    const result = await useCase.execute('user_1');
+
+    expect(mockAiClient.generate).toHaveBeenCalledTimes(2);
+    const retryCallArgs = mockAiClient.generate.mock.calls[1][0];
+    expect(retryCallArgs.user).toContain('عنوان جلسات');
+    expect(result).toHaveProperty('id', 'plan_new');
+  });
+
+  test('keeps acceptable first plan when retry fails with error', async () => {
+    const duplicateTitlePlan = {
+      ...validRawAiPlan,
+      sessions: validRawAiPlan.sessions.map((s) => ({
+        ...s,
+        title: 'جلسه تمرینی یکسان',
+      })),
+    };
+
+    mockAiClient.generate
+      .mockResolvedValueOnce(duplicateTitlePlan)
+      .mockRejectedValueOnce(new ExternalServiceError('AI service unavailable'));
+
+    const result = await useCase.execute('user_1');
+
+    expect(mockAiClient.generate).toHaveBeenCalledTimes(2);
+    expect(result).toHaveProperty('id', 'plan_new');
+    expect(mockWorkoutPlanRepo.create).toHaveBeenCalled();
+  });
+
+  test('applies fallback completion in code when plans are underfilled but completable', async () => {
+    // 30 min budget -> 50% is 15 min (900s), 70% is 21 min (1260s).
+    // An underfilled plan with ~17.7 min per session (2 main exercises with 3 sets, 90s rest)
+    const underfilledPlan = {
+      ...validRawAiPlan,
+      sessions: validRawAiPlan.sessions.map((s) => ({
+        ...s,
+        main: [
+          { exerciseId: 'db_bench_press', sets: 3, reps: '8-10', restSec: 90, rpe: 7 },
+          { exerciseId: 'lat_pulldown', sets: 3, reps: '8-10', restSec: 90, rpe: 7 },
+        ],
+      })),
+    };
+
+    mockAiClient.generate
+      .mockResolvedValueOnce(underfilledPlan)
+      .mockResolvedValueOnce(underfilledPlan);
+
+    const result = await useCase.execute('user_1');
+
+    expect(result).toHaveProperty('id', 'plan_new');
+    expect(mockWorkoutPlanRepo.create).toHaveBeenCalled();
   });
 });

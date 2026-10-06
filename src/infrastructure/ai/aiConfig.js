@@ -32,6 +32,7 @@ export function getAiConfig() {
     apiKey: process.env.AI_API_KEY ?? process.env.DEEPSEEK_API_KEY,
     model: process.env.AI_MODEL ?? 'deepseek-chat',
     temperature: parseTemperature(process.env.AI_TEMPERATURE),
+    workoutTemperature: parseTemperature(process.env.AI_WORKOUT_TEMPERATURE ?? process.env.AI_TEMPERATURE),
     workoutMaxTokens: parseWorkoutMaxTokens(process.env.AI_WORKOUT_MAX_TOKENS),
   };
 }

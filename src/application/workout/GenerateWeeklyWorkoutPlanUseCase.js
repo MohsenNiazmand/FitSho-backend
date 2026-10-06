@@ -8,7 +8,9 @@ import { WorkoutOptionsService } from './WorkoutOptionsService.js';
 import { WorkoutPlanPromptBuilder } from './WorkoutPlanPromptBuilder.js';
 import { filterCatalog } from './exerciseFilter.js';
 import { formatWorkoutPlanForApi } from './formatWorkoutPlanForApi.js';
-import { validateAndNormalizeWorkoutPlan } from './workoutPlanValidator.js';
+import { validateWorkoutPlan } from './workoutPlanValidator.js';
+import { buildWeeklyWorkoutSkeleton } from './workoutWeeklySkeleton.js';
+import { applyWorkoutPlanFallbackCompletion } from './workoutPlanFallbackCompletion.js';
 
 export class GenerateWeeklyWorkoutPlanUseCase {
   constructor(
@@ -54,39 +56,45 @@ export class GenerateWeeklyWorkoutPlanUseCase {
       throw new ValidationError('No exercises available matching your profile criteria');
     }
 
-    // 6. Build prompt & call AI client with single retry
+    // 6. Build deterministic weekly skeleton
+    const skeleton = buildWeeklyWorkoutSkeleton(workoutProfile, allowedExercises);
+
+    // 7. Build prompt
     const { systemPrompt, userPrompt } = this.workoutPlanPromptBuilder.build({
       dietProfile,
       workoutProfile,
       allowedExercises,
+      skeleton,
     });
 
-    let normalizedPlan;
-    const MAX_ATTEMPTS = 2;
+    // 8. Generate plan with retry logic
+    let firstAttempt;
+    let firstRawPlan;
+    const MAX_INITIAL_ATTEMPTS = 2;
 
-    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+    for (let attempt = 1; attempt <= MAX_INITIAL_ATTEMPTS; attempt++) {
       try {
-        const rawPlan = await this.workoutPlanAiClient.generate({
+        firstRawPlan = await this.workoutPlanAiClient.generate({
           system: systemPrompt,
           user: userPrompt,
           maxRetries: 0,
         });
 
-        normalizedPlan = validateAndNormalizeWorkoutPlan({
-          rawPlan,
+        firstAttempt = this._prepareAttempt(
+          firstRawPlan,
           workoutProfile,
           allowedExercises,
-        });
-
+          skeleton
+        );
         break;
       } catch (error) {
         const isRetryable =
           error instanceof ExternalServiceError &&
           error.message !== 'AI API key is not configured';
 
-        if (attempt < MAX_ATTEMPTS && isRetryable) {
+        if (attempt < MAX_INITIAL_ATTEMPTS && isRetryable) {
           console.warn(
-            `[GenerateWeeklyWorkoutPlanUseCase] Attempt ${attempt} failed (${error.message}). Retrying once...`
+            `[GenerateWeeklyWorkoutPlanUseCase] Initial attempt ${attempt} failed (${error.message}). Retrying...`
           );
           continue;
         }
@@ -95,7 +103,26 @@ export class GenerateWeeklyWorkoutPlanUseCase {
       }
     }
 
-    // 8. Profile Snapshot
+    let normalizedPlan;
+    if (!firstAttempt.shouldRetry) {
+      if (firstAttempt.softIssues.length > 0) {
+        console.warn(
+          `[GenerateWeeklyWorkoutPlanUseCase] Soft warnings on first attempt:\n${firstAttempt.softIssues.join('\n')}`
+        );
+      }
+      normalizedPlan = firstAttempt.plan;
+    } else {
+      normalizedPlan = await this._retryOnce({
+        systemPrompt,
+        userPrompt,
+        workoutProfile,
+        allowedExercises,
+        skeleton,
+        firstAttempt,
+      });
+    }
+
+    // 9. Profile Snapshot
     const profileSnapshot = {
       disciplines: workoutProfile.disciplines,
       styles: workoutProfile.styles,
@@ -111,7 +138,7 @@ export class GenerateWeeklyWorkoutPlanUseCase {
       painLevel: workoutProfile.painLevel,
     };
 
-    // 9. Consume quota, archive previous active plan & save new
+    // 10. Consume quota, archive previous active plan & save new
     await this.workoutRateLimitService.checkAndTrackFullGeneration(
       workoutProfile,
       this.workoutProfileRepository
@@ -136,6 +163,147 @@ export class GenerateWeeklyWorkoutPlanUseCase {
       remaining_full_generations: limits.remaining_full_generations,
       remaining_exercise_swaps: limits.remaining_exercise_swaps,
     };
+  }
+
+  _prepareAttempt(rawPlan, workoutProfile, allowedExercises, skeleton) {
+    const plan = rawPlan && typeof rawPlan === 'object' ? structuredClone(rawPlan) : rawPlan;
+    const validation = validateWorkoutPlan({
+      rawPlan: plan,
+      workoutProfile,
+      allowedExercises,
+      skeleton,
+    });
+
+    const hasDuplicateTitles = (p) => {
+      if (!p?.sessions) return false;
+      const titles = p.sessions.map((s) => (s.title || '').trim().toLowerCase()).filter(Boolean);
+      return new Set(titles).size < titles.length;
+    };
+
+    const duplicateTitles = hasDuplicateTitles(validation.normalizedPlan);
+    const shouldRetry = !validation.hardOk || duplicateTitles;
+
+    return {
+      plan: validation.normalizedPlan || plan,
+      hardOk: validation.hardOk,
+      hardIssues: validation.hardIssues,
+      softIssues: validation.softIssues,
+      issues: validation.issues,
+      hasDuplicateTitles: duplicateTitles,
+      shouldRetry,
+    };
+  }
+
+  async _retryOnce({
+    systemPrompt,
+    userPrompt,
+    workoutProfile,
+    allowedExercises,
+    skeleton,
+    firstAttempt,
+  }) {
+    const issuesToFix = [...firstAttempt.hardIssues];
+    if (firstAttempt.hasDuplicateTitles) {
+      issuesToFix.push('عنوان جلسات در طول هفته نباید تکراری باشد؛ برای هر جلسه عنوانی متمایز انتخاب کنید.');
+    }
+
+    const retryUserPrompt = `${userPrompt}\n\nنکات اصلاحی برای رفع مشکلات تلاش قبلی:\n${issuesToFix
+      .map((i) => `- ${i}`)
+      .join('\n')}\nلطفاً تمام موارد فوق را دقیقاً اصلاح و برنامه کامل هفتگی را مجدداً با فرمت JSON تولید کنید.`;
+
+    console.warn(
+      `[GenerateWeeklyWorkoutPlanUseCase] Retrying once (hardOk=${firstAttempt.hardOk}). Issues:\n${issuesToFix.join('\n')}`
+    );
+
+    let secondAttempt = null;
+    let retryError = null;
+
+    try {
+      const secondRawPlan = await this.workoutPlanAiClient.generate({
+        system: systemPrompt,
+        user: retryUserPrompt,
+        maxRetries: 0,
+      });
+
+      secondAttempt = this._prepareAttempt(
+        secondRawPlan,
+        workoutProfile,
+        allowedExercises,
+        skeleton
+      );
+    } catch (error) {
+      retryError = error;
+    }
+
+    if (secondAttempt?.hardOk) {
+      if (secondAttempt.softIssues.length > 0) {
+        console.warn(
+          `[GenerateWeeklyWorkoutPlanUseCase] Soft warnings after retry:\n${secondAttempt.softIssues.join('\n')}`
+        );
+      }
+      return secondAttempt.plan;
+    }
+
+    // Prefer first plan if it was hard-valid
+    if (firstAttempt.hardOk) {
+      console.warn(
+        `[GenerateWeeklyWorkoutPlanUseCase] Retry ${
+          retryError ? `failed (${retryError.message})` : 'did not fix hard issues'
+        }; keeping the first plan.`
+      );
+      return firstAttempt.plan;
+    }
+
+    // Fallback completion in code if only underfilled or missing skeleton slots
+    if (secondAttempt?.plan) {
+      const completed = applyWorkoutPlanFallbackCompletion({
+        plan: secondAttempt.plan,
+        workoutProfile,
+        allowedExercises,
+        skeleton,
+      });
+      if (completed) {
+        const reval = validateWorkoutPlan({
+          rawPlan: completed,
+          workoutProfile,
+          allowedExercises,
+          skeleton,
+        });
+        if (reval.hardOk) {
+          console.warn('[GenerateWeeklyWorkoutPlanUseCase] Plan completed in code via skeleton shortlists fallback.');
+          return reval.normalizedPlan;
+        }
+      }
+    }
+
+    if (firstAttempt.plan) {
+      const completed = applyWorkoutPlanFallbackCompletion({
+        plan: firstAttempt.plan,
+        workoutProfile,
+        allowedExercises,
+        skeleton,
+      });
+      if (completed) {
+        const reval = validateWorkoutPlan({
+          rawPlan: completed,
+          workoutProfile,
+          allowedExercises,
+          skeleton,
+        });
+        if (reval.hardOk) {
+          console.warn('[GenerateWeeklyWorkoutPlanUseCase] Plan completed in code via skeleton shortlists fallback.');
+          return reval.normalizedPlan;
+        }
+      }
+    }
+
+    if (retryError && !secondAttempt) {
+      throw retryError;
+    }
+
+    throw new ExternalServiceError(
+      `Generated workout plan failed validation: ${(secondAttempt?.hardIssues ?? firstAttempt.hardIssues).join('; ')}`
+    );
   }
 
   _checkMedicalReferral(profile) {
