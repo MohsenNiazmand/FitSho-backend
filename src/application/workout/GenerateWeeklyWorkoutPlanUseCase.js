@@ -57,7 +57,11 @@ export class GenerateWeeklyWorkoutPlanUseCase {
     }
 
     // 6. Build deterministic weekly skeleton
-    const skeleton = buildWeeklyWorkoutSkeleton(workoutProfile, allowedExercises);
+    const skeleton = buildWeeklyWorkoutSkeleton({
+      profile: workoutProfile,
+      allowedExercises,
+      durationMin: workoutProfile.sessionMinutes,
+    });
 
     // 7. Build prompt
     const { systemPrompt, userPrompt } = this.workoutPlanPromptBuilder.build({

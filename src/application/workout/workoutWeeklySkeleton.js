@@ -6,7 +6,113 @@ import {
   SPLIT_TEMPLATES,
   REPETITION_POLICY_BY_STYLE,
 } from './workoutStyleConfig.js';
+import { STYLES } from './workoutOptionsConfig.js';
 import { classifyImpact } from './workoutSafetyRules.js';
+
+export const STYLE_TITLE_SEEDS = {
+  hiit: [
+    'HIIT بالاتنه و مرکز بدن',
+    'HIIT کل بدن چربی‌سوزی',
+    'HIIT تاباتا و استقامت قلبی',
+    'HIIT اینتروال هوازی',
+  ],
+  knee_care: [
+    'مراقبت زانو، ثبات و تعادل',
+    'مراقبت زانو و تقویت چهارسر',
+    'مراقبت زانو و بازتوانی مفصل',
+  ],
+  liss: [
+    'کاردیو یکنواخت (LISS) و هوازی مداوم',
+    'کاردیو ریکاوری و تنفسی کم‌فشار',
+    'هوازی تداومی و چربی‌سوزی پایه',
+  ],
+  yoga_basic: [
+    'یوگا تعادلی و رهاسازی عضلانی',
+    'یوگا کششی و آرامش‌بخش',
+    'یوگا انعطاف‌پذیری و تمرکز تنفسی',
+  ],
+  pilates_basic: [
+    'پیلاتس و ثبات مرکزی بدن',
+    'پیلاتس، کنترل حرکتی و عضلات عمقی',
+    'پیلاتس قدرتی و هماهنگی عصب-عضله',
+  ],
+  stretching: [
+    'کشش عمومی و افزایش دامنه حرکتی',
+    'کشش ایستا و پویای مفاصل',
+    'رهاسازی جامع عضلات و کاهش فشردگی',
+  ],
+  mobility: [
+    'موبیلیتی مفاصل و پویایی حرکتی',
+    'تحرک‌پذیری ستون فقرات و کمربند لگنی',
+    'پویایی زنجیره حرکتی بدن',
+  ],
+  circuit: [
+    'تمرین دایره‌ای فول‌بادی و استقامت',
+    'تمرین دایره‌ای چربی‌سوزی و توان',
+    'تمرین دایره‌ای میان‌تنه و بالاتنه',
+  ],
+  functional: [
+    'فانکشنال تعادلی و ثبات مفصلی',
+    'فانکشنال الگوهای حرکتی پایه',
+    'فانکشنال قدرتی و چابکی',
+  ],
+  bodyweight: [
+    'کالیستنیکس بالاتنه و کنترل بدن',
+    'کالیستنیکس پایین‌تنه و جهشی',
+    'کالیستنیکس فول‌بادی و مرکز بدن',
+  ],
+  cross_training: [
+    'کراس ترینینگ قدرتی و توانی',
+    'کراس ترینینگ استقامتی و میان‌تنه',
+    'کراس ترینینگ هوازی و متابولیک',
+  ],
+  low_back_disc: [
+    'مراقبت دیسک کمر، ثبات ستون فقرات',
+    'تقویت زنجیره خلفی و رهایی دیسک',
+    'کاهش فشار کمر و کنترل لگن',
+  ],
+  shoulder_care: [
+    'ثبات شانه و روتاتور کاف',
+    'تقویت کتف و تحرک‌پذیری کمربند شانه‌ای',
+    'بازتوانی مفصل شانه و پاسچر فوقانی',
+  ],
+  neck_posture: [
+    'اصلاح پاسچر گردن و شانه',
+    'تقویت عضلات عمقی گردن و رهاسازی ذوزنقه',
+  ],
+  kyphosis_lordosis: [
+    'اصلاح قوز پشتی و گودی کمر',
+    'تقویت پشت و تثبیت انحنای ستون فقرات',
+  ],
+  flat_feet: [
+    'تقویت قوس کف پا و مچ پا',
+    'ثبات زانو و زنجیره حرکتی تحتانی',
+  ],
+  walking_progression: [
+    'پیاده‌روی پیشرونده و فعال‌سازی هوازی',
+    'پیاده‌روی هوازی مداوم و تنفسی',
+  ],
+  couch_to_5k: [
+    'آمادگی دویدن، گام‌های تناوبی',
+    'دویدن اینتروال ۵ کیلومتر',
+  ],
+  interval_cardio: [
+    'کاردیو اینتروال سرعتی',
+    'کاردیو استقامتی و تنفسی',
+  ],
+};
+
+function getTitleSeedForStyle(style, occurrenceIdx = 0, sessionNum = 1) {
+  const seeds = STYLE_TITLE_SEEDS[style];
+  if (seeds && seeds.length > 0) {
+    return seeds[occurrenceIdx % seeds.length];
+  }
+  const styleObj = STYLES.find((s) => s.id === style);
+  if (styleObj?.label) {
+    return `${styleObj.label} - بخش ${occurrenceIdx + 1}`;
+  }
+  return `جلسه ${sessionNum}`;
+}
 
 /**
  * Shuffles an array deterministically using provided rng function.
@@ -88,13 +194,28 @@ function matchesSubTarget(ex, subTarget) {
 
 /**
  * Builds the deterministic weekly workout skeleton with candidate shortlists.
+ * Supports both signatures:
+ *   buildWeeklyWorkoutSkeleton({ profile, allowedExercises, durationMin, rng })
+ *   buildWeeklyWorkoutSkeleton(profile, allowedExercises, durationMin, rng)
  */
-export function buildWeeklyWorkoutSkeleton({
-  profile = {},
-  allowedExercises = [],
-  durationMin,
-  rng = Math.random,
-} = {}) {
+export function buildWeeklyWorkoutSkeleton(arg1 = {}, arg2, arg3, arg4) {
+  let profile = {};
+  let allowedExercises = [];
+  let durationMin;
+  let rng = Math.random;
+
+  if (arg1 && typeof arg1 === 'object' && ('profile' in arg1 || 'allowedExercises' in arg1)) {
+    profile = arg1.profile || {};
+    allowedExercises = Array.isArray(arg1.allowedExercises) ? arg1.allowedExercises : [];
+    durationMin = arg1.durationMin ?? profile.sessionMinutes;
+    rng = typeof arg1.rng === 'function' ? arg1.rng : Math.random;
+  } else {
+    profile = arg1 || {};
+    allowedExercises = Array.isArray(arg2) ? arg2 : [];
+    durationMin = arg3 ?? profile.sessionMinutes;
+    rng = typeof arg4 === 'function' ? arg4 : Math.random;
+  }
+
   const disciplines = Array.isArray(profile.disciplines) && profile.disciplines.length > 0
     ? profile.disciplines
     : ['bodybuilding'];
@@ -123,16 +244,13 @@ export function buildWeeklyWorkoutSkeleton({
   const sessions = [];
 
   const isMultiDiscipline = disciplines.length > 1;
-  const hasYoga = disciplines.includes('yoga_basic') || primaryStyle === 'yoga_basic';
-  const hasHIIT = disciplines.includes('hiit') || primaryStyle === 'hiit';
-  const hasKneeCare = disciplines.includes('knee_care') || primaryStyle === 'knee_care';
-  const hasLISS = disciplines.includes('liss') || primaryStyle === 'liss';
 
   // 1. Resolve session templates / themes
   const themeOccurrences = {};
   for (let sIdx = 0; sIdx < daysPerWeek; sIdx++) {
     const sessionNum = sIdx + 1;
     let sessionTheme = primaryStyle;
+    let sessionDiscipline = primaryDiscipline;
     let titleSeed = `جلسه ${sessionNum}`;
     let templateSlots = [];
 
@@ -144,31 +262,12 @@ export function buildWeeklyWorkoutSkeleton({
       const s2 = profile.styles?.[d2] || d2;
       const isD1 = sIdx % 2 === 0;
       sessionTheme = isD1 ? s1 : s2;
+      sessionDiscipline = isD1 ? d1 : d2;
 
       themeOccurrences[sessionTheme] = (themeOccurrences[sessionTheme] || 0) + 1;
       const occurrenceIdx = themeOccurrences[sessionTheme] - 1;
 
-      if (sessionTheme === 'hiit') {
-        const hiitSeeds = [
-          'HIIT بالاتنه و مرکز بدن',
-          'HIIT کل بدن چربی‌سوزی',
-          'HIIT تاباتا و استقامت قلبی',
-          'HIIT اینتروال هوازی',
-        ];
-        titleSeed = hiitSeeds[occurrenceIdx % hiitSeeds.length];
-      } else if (sessionTheme === 'knee_care') {
-        const kneeSeeds = [
-          'مراقبت زانو، ثبات و تعادل',
-          'مراقبت زانو و تقویت چهارسر',
-          'مراقبت زانو و بازتوانی مفصل',
-        ];
-        titleSeed = kneeSeeds[occurrenceIdx % kneeSeeds.length];
-      } else if (sessionTheme === 'liss') {
-        titleSeed = 'کاردیو یکنواخت (LISS) و هوازی مداوم';
-      } else if (sessionTheme === 'yoga_basic') {
-        const yogaSeeds = ['یوگا تعادلی و رهاسازی عضلانی', 'یوگا کششی و آرامش‌بخش'];
-        titleSeed = yogaSeeds[occurrenceIdx % yogaSeeds.length];
-      }
+      titleSeed = getTitleSeedForStyle(sessionTheme, occurrenceIdx, sessionNum);
     } else if (SPLIT_TEMPLATES[primaryStyle]) {
       const templatesByDay = SPLIT_TEMPLATES[primaryStyle];
       const availableDays = Object.keys(templatesByDay).map(Number).sort((a, b) => b - a);
@@ -185,18 +284,47 @@ export function buildWeeklyWorkoutSkeleton({
         ];
       }
     } else {
-      titleSeed = `جلسه ${sessionNum} (${primaryStyle})`;
+      themeOccurrences[sessionTheme] = (themeOccurrences[sessionTheme] || 0) + 1;
+      const occurrenceIdx = themeOccurrences[sessionTheme] - 1;
+      titleSeed = getTitleSeedForStyle(sessionTheme, occurrenceIdx, sessionNum);
     }
 
     // 2. Build slots for this session
-    // Main slots count
+    // Main slots count bounded by target duration
     const numMains = Math.min(
-      Math.max(exerciseCounts.min, templateSlots.length || exerciseCounts.target),
+      Math.max(
+        exerciseCounts.min,
+        templateSlots.length > 0
+          ? Math.min(exerciseCounts.target, templateSlots.length)
+          : exerciseCounts.target
+      ),
       exerciseCounts.max
     );
 
     const mainSlots = [];
     const usedInThisSession = new Set();
+
+    const isMobilityFlexibilityFocused = [
+      'flexibility',
+      'stretching',
+      'yoga_basic',
+      'pilates_basic',
+      'mobility',
+      'corrective',
+      'posture_correction',
+      'neck_posture',
+      'knee_care',
+      'low_back_disc',
+      'shoulder_care',
+      'kyphosis_lordosis',
+      'flat_feet',
+    ].includes(sessionTheme);
+
+    // Multi-discipline exercise pool: prefer exercises matching sessionDiscipline if available
+    const disciplineExercises = (isMultiDiscipline && sessionDiscipline)
+      ? allowedExercises.filter((e) => (e.disciplines || []).includes(sessionDiscipline))
+      : allowedExercises;
+    const sessionExerciseSource = disciplineExercises.length >= 6 ? disciplineExercises : allowedExercises;
 
     // Fill slots from template or generate generic slots for the style
     for (let slotIdx = 0; slotIdx < numMains; slotIdx++) {
@@ -205,11 +333,13 @@ export function buildWeeklyWorkoutSkeleton({
       const targetPattern = slotSpec?.pattern || null;
       const targetSubTarget = slotSpec?.subTarget || null;
 
-      // Filter candidates from allowedExercises
-      const candidates = allowedExercises.filter((ex) => {
-        // Must not be a warmup or cooldown category for mains
-        if (ex.category === 'mobility' || ex.category === 'flexibility') {
-          return false;
+      // Filter candidates from sessionExerciseSource
+      const candidates = sessionExerciseSource.filter((ex) => {
+        // Must not be a warmup or cooldown category for mains unless mobility/flexibility focused
+        if (!isMobilityFlexibilityFocused) {
+          if (ex.category === 'mobility' || ex.category === 'flexibility' || ex.category === 'warmup' || ex.category === 'cooldown') {
+            return false;
+          }
         }
 
         // Banned mains check
@@ -272,8 +402,8 @@ export function buildWeeklyWorkoutSkeleton({
       // If no candidates found with strict subTarget, relax subTarget and match by muscle
       let pool = candidates;
       if (pool.length === 0 && targetMuscle) {
-        pool = allowedExercises.filter((ex) => {
-          if (ex.category === 'mobility' || ex.category === 'flexibility') return false;
+        pool = sessionExerciseSource.filter((ex) => {
+          if (!isMobilityFlexibilityFocused && (ex.category === 'mobility' || ex.category === 'flexibility' || ex.category === 'warmup' || ex.category === 'cooldown')) return false;
           if (bannedMains.has(ex.id)) return false;
           if (isCautionMode && classifyImpact(ex) === 'high') return false;
           if (usedInThisSession.has(ex.id)) return false;
@@ -281,13 +411,23 @@ export function buildWeeklyWorkoutSkeleton({
         });
       }
 
-      // If still empty, fall back to any unused main from allowedExercises
+      // If still empty, fall back to any unused main from sessionExerciseSource
       if (pool.length === 0) {
-        pool = allowedExercises.filter((ex) => {
-          if (ex.category === 'mobility' || ex.category === 'flexibility') return false;
+        pool = sessionExerciseSource.filter((ex) => {
+          if (!isMobilityFlexibilityFocused && (ex.category === 'mobility' || ex.category === 'flexibility' || ex.category === 'warmup' || ex.category === 'cooldown')) return false;
           if (bannedMains.has(ex.id)) return false;
           if (isCautionMode && classifyImpact(ex) === 'high') return false;
           return !usedInThisSession.has(ex.id);
+        });
+      }
+
+      // If still empty, fall back to allowedExercises pool
+      if (pool.length === 0) {
+        pool = allowedExercises.filter((ex) => {
+          if (!isMobilityFlexibilityFocused && (ex.category === 'mobility' || ex.category === 'flexibility' || ex.category === 'warmup' || ex.category === 'cooldown')) return false;
+          if (bannedMains.has(ex.id)) return false;
+          if (isCautionMode && classifyImpact(ex) === 'high') return false;
+          return true;
         });
       }
 
@@ -302,12 +442,21 @@ export function buildWeeklyWorkoutSkeleton({
         exerciseUseCount.set(selectedId, (exerciseUseCount.get(selectedId) || 0) + 1);
       }
 
+      const candidatesList = chosenCandidates.length > 0 ? chosenCandidates : (pool[0] ? [pool[0].id] : []);
+      const candidateObjects = candidatesList.map((id) => allowedExercises.find((x) => x.id === id || x.key === id)).filter(Boolean);
+
+      const hasSubTargetMatch = targetSubTarget && candidateObjects.some((e) => matchesSubTarget(e, targetSubTarget));
+      const resolvedSubTarget = hasSubTargetMatch ? targetSubTarget : undefined;
+
+      const hasMuscleMatch = targetMuscle && candidateObjects.some((e) => e.primaryMuscle === targetMuscle || (targetMuscle === 'legs' && e.primaryMuscle === 'glutes'));
+      const resolvedMuscle = hasMuscleMatch ? targetMuscle : (candidateObjects[0]?.primaryMuscle || pool[0]?.primaryMuscle || 'full_body');
+
       mainSlots.push({
         role: 'main',
-        muscle: targetMuscle || pool[0]?.primaryMuscle || 'full_body',
+        muscle: resolvedMuscle,
         pattern: targetPattern || pool[0]?.pattern || 'compound',
-        subTarget: targetSubTarget || undefined,
-        candidates: chosenCandidates.length > 0 ? chosenCandidates : (pool[0] ? [pool[0].id] : []),
+        subTarget: resolvedSubTarget,
+        candidates: candidatesList,
         sets: volumeLevers.sets,
         restSec: volumeLevers.restSec,
       });

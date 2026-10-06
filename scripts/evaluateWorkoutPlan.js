@@ -38,7 +38,11 @@ export function evaluateWorkoutPlan(profile, plan, catalogExercises = null) {
   const primaryDiscipline = profile.disciplines?.[0] || 'bodybuilding';
   const primaryStyle = profile.styles?.[primaryDiscipline] || primaryDiscipline;
 
-  const skeleton = buildWeeklyWorkoutSkeleton(profile, catalog);
+  const skeleton = buildWeeklyWorkoutSkeleton({
+    profile,
+    allowedExercises: catalog,
+    durationMin: targetMinutes,
+  });
   const sessionsList = Array.isArray(plan.sessions) ? plan.sessions : [];
 
   const sessionsResult = [];

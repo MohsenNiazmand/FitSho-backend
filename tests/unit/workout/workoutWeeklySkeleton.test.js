@@ -218,4 +218,76 @@ describe('workoutWeeklySkeleton Acceptance & Unit Tests', () => {
       }
     }
   });
+
+  test('supports positional arguments: buildWeeklyWorkoutSkeleton(profile, allowedExercises)', async () => {
+    const profile = {
+      disciplines: ['fitness'],
+      styles: { fitness: 'circuit' },
+      level: 'intermediate',
+      daysPerWeek: 3,
+      sessionMinutes: 45,
+    };
+    const allowed = await filterCatalog(profile);
+
+    const skeleton = buildWeeklyWorkoutSkeleton(profile, allowed);
+    expect(skeleton.primaryStyle).toBe('circuit');
+    expect(skeleton.sessions).toHaveLength(3);
+    for (const session of skeleton.sessions) {
+      expect(session.slots.main.length).toBeGreaterThan(0);
+      for (const slot of session.slots.main) {
+        expect(slot.candidates.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  test('produces non-empty candidates for dual-discipline cardio + flexibility (LISS + Pilates)', async () => {
+    const profile = {
+      disciplines: ['cardio', 'flexibility'],
+      styles: { cardio: 'liss', flexibility: 'pilates_basic' },
+      level: 'advanced',
+      daysPerWeek: 4,
+      sessionMinutes: 60,
+      location: 'gym',
+    };
+    const allowed = await filterCatalog(profile);
+
+    const skeleton = buildWeeklyWorkoutSkeleton(profile, allowed);
+    expect(skeleton.sessions).toHaveLength(4);
+
+    expect(skeleton.sessions[0].theme).toBe('liss');
+    expect(skeleton.sessions[0].titleSeed).toContain('LISS');
+    expect(skeleton.sessions[1].theme).toBe('pilates_basic');
+    expect(skeleton.sessions[1].titleSeed).toContain('پیلاتس');
+
+    for (const session of skeleton.sessions) {
+      expect(session.slots.main.length).toBeGreaterThanOrEqual(5);
+      for (const slot of session.slots.main) {
+        expect(slot.candidates.length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  test('produces non-empty candidates for fitness + corrective (circuit + low_back_disc)', async () => {
+    const profile = {
+      disciplines: ['fitness', 'corrective'],
+      styles: { fitness: 'circuit', corrective: 'low_back_disc' },
+      level: 'advanced',
+      daysPerWeek: 4,
+      sessionMinutes: 60,
+      injuryAreas: ['low_back_disc'],
+      painLevel: 2,
+    };
+    const allowed = await filterCatalog(profile);
+
+    const skeleton = buildWeeklyWorkoutSkeleton(profile, allowed);
+    expect(skeleton.sessions).toHaveLength(4);
+
+    for (const session of skeleton.sessions) {
+      expect(session.slots.main.length).toBeGreaterThanOrEqual(5);
+      for (const slot of session.slots.main) {
+        expect(slot.candidates.length).toBeGreaterThan(0);
+      }
+    }
+  });
 });
+

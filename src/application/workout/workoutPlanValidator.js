@@ -38,10 +38,24 @@ export function validateWorkoutPlan({
 
   const primaryDiscipline = (workoutProfile.disciplines && workoutProfile.disciplines[0]) || 'bodybuilding';
   const primaryStyle = (workoutProfile.styles && workoutProfile.styles[primaryDiscipline]) || primaryDiscipline;
-  const isYogaOrMobility = primaryStyle === 'yoga_basic' || primaryStyle === 'stretching' || primaryStyle === 'mobility';
-  const timeFloorPercent = isYogaOrMobility ? 0.65 : 0.70;
+  const isLowIntensityOrRehab = [
+    'yoga_basic',
+    'stretching',
+    'mobility',
+    'pilates_basic',
+    'corrective',
+    'low_back_disc',
+    'knee_care',
+    'shoulder_care',
+    'neck_posture',
+    'kyphosis_lordosis',
+    'flat_feet',
+    'walking_progression',
+    'liss',
+  ].includes(primaryStyle) || (workoutProfile.disciplines || []).some((d) => ['corrective', 'flexibility'].includes(d));
+  const timeFloorPercent = isLowIntensityOrRehab ? 0.60 : 0.70;
   const minRequiredMinutes = Math.round(targetMinutes * timeFloorPercent);
-  const maxAllowedMinutes = Math.round(targetMinutes * 1.10);
+  const maxAllowedMinutes = Math.round(targetMinutes * 1.15);
 
   if (!Array.isArray(rawSessions) || rawSessions.length !== daysPerWeek) {
     const msg = `تعداد جلسات برنامه (${rawSessions?.length ?? 0}) با روزهای درخواستی (${daysPerWeek}) مطابقت ندارد.`;
@@ -127,7 +141,7 @@ export function validateWorkoutPlan({
       );
     } else if (durationMinEst > maxAllowedMinutes) {
       hardIssues.push(
-        `جلسه ${sessionNumber}: زمان تخمینی (${durationMinEst} دقیقه) بیش از ۱۰٪ از بودجه زمانی (${targetMinutes} دقیقه) فراتر رفته است.`
+        `جلسه ${sessionNumber}: زمان تخمینی (${durationMinEst} دقیقه) بیش از ۱۵٪ از بودجه زمانی (${targetMinutes} دقیقه) فراتر رفته است.`
       );
     }
 
@@ -158,8 +172,10 @@ export function validateWorkoutPlan({
           if (slot.muscle) {
             if (slot.muscle === 'full_body') return true;
             if (catItem.primaryMuscle === slot.muscle) return true;
+            if ((slot.muscle === 'back' || slot.muscle === 'lats') && (catItem.primaryMuscle === 'back' || catItem.primaryMuscle === 'lats')) return true;
             if (slot.muscle === 'glutes' && (catItem.primaryMuscle === 'legs' || catItem.primaryMuscle === 'glutes')) return true;
             if (slot.muscle === 'legs' && (catItem.primaryMuscle === 'legs' || catItem.primaryMuscle === 'glutes')) return true;
+            if (slot.muscle === 'arms' && (catItem.primaryMuscle === 'arms' || catItem.primaryMuscle === 'biceps' || catItem.primaryMuscle === 'triceps')) return true;
           }
 
           return false;
