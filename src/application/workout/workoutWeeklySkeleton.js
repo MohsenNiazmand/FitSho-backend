@@ -194,6 +194,64 @@ function matchesSubTarget(ex, subTarget) {
   }
 }
 
+const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+function toFaDigits(n) {
+  return String(n).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
+}
+
+/**
+ * Strength 5x5: a few heavy lifts at 5 sets x 5 reps with long rests plus one accessory.
+ * The number of lifts follows the time budget (a 5x5 lift takes ~15 minutes with 150 s rests),
+ * otherwise generic counts overshoot the session budget.
+ */
+function buildStrengthFiveByFiveTemplate(occurrenceIdx, targetMinutes) {
+  const isA = occurrenceIdx % 2 === 0;
+  const lifts = Math.min(4, Math.max(2, Math.floor((targetMinutes - 12) / 15.6)));
+  const liftPool = isA
+    ? [
+        { muscle: 'legs', pattern: 'squat', subTarget: 'quads_compound' },
+        { muscle: 'chest', pattern: 'push', subTarget: 'mid_chest' },
+        { muscle: 'back', pattern: 'pull', subTarget: 'horizontal_row' },
+        { muscle: 'back', pattern: 'pull', subTarget: 'vertical_pull' },
+      ]
+    : [
+        { muscle: 'legs', pattern: 'squat', subTarget: 'quads_compound' },
+        { muscle: 'shoulders', pattern: 'push', subTarget: 'overhead_press' },
+        { muscle: 'glutes', pattern: 'hinge', subTarget: 'hamstrings_hinge' },
+        { muscle: 'back', pattern: 'pull', subTarget: 'horizontal_row' },
+      ];
+  const slots = liftPool.slice(0, lifts).map((slot) => ({ role: 'main', ...slot, sets: 5, reps: '5', restSec: 150 }));
+  if (targetMinutes >= 45) {
+    slots.push({ role: 'main', muscle: 'core', pattern: 'core', subTarget: 'abs', sets: 3, reps: '12-15', restSec: 60 });
+  }
+  return {
+    titleSeed: isA ? 'قدرت ۵×۵ - الگوی A (اسکوات، پرس سینه، پارویی)' : 'قدرت ۵×۵ - الگوی B (اسکوات، پرس سرشانه، ددلیفت)',
+    theme: isA ? 'strength_5x5_a' : 'strength_5x5_b',
+    slots,
+    fixedCount: true,
+  };
+}
+
+/**
+ * Resolves the gym split template for one session of a style (works for single and multi discipline plans).
+ */
+function resolveGymTemplate(style, daysForStyle, occurrenceIdx, targetMinutes) {
+  if (style === 'strength_5x5') return buildStrengthFiveByFiveTemplate(occurrenceIdx, targetMinutes);
+  const templatesByDay = SPLIT_TEMPLATES[style];
+  if (!templatesByDay) return null;
+  const availableDays = Object.keys(templatesByDay).map(Number).sort((a, b) => b - a);
+  const matchedDays = availableDays.find((d) => d <= daysForStyle) || availableDays[availableDays.length - 1];
+  const templateList = templatesByDay[matchedDays] || [];
+  const template = templateList[occurrenceIdx % templateList.length];
+  if (!template) return null;
+  return {
+    titleSeed: template.titleSeed,
+    theme: template.theme,
+    slots: [...(template.requiredSlots || []), ...(template.extraSlots || [])],
+    fixedCount: false,
+  };
+}
+
 /**
  * Builds the deterministic weekly workout skeleton with candidate shortlists.
  * Supports both signatures:
@@ -250,41 +308,48 @@ export function buildWeeklyWorkoutSkeleton(arg1 = {}, arg2, arg3, arg4) {
 
   // 1. Resolve session templates / themes
   const themeOccurrences = {};
+  const titleCounts = new Map();
   for (let sIdx = 0; sIdx < daysPerWeek; sIdx++) {
     const sessionNum = sIdx + 1;
     let sessionTheme = primaryStyle;
+    let sessionStyle = primaryStyle;
     let sessionDiscipline = primaryDiscipline;
     let titleSeed = `جلسه ${sessionNum}`;
     let templateSlots = [];
+    let fixedSlotCount = false;
 
     if (isMultiDiscipline) {
-      // Dual discipline theme alternation
+      // Dual discipline theme alternation (first discipline gets the extra session when days are odd)
       const d1 = disciplines[0];
       const d2 = disciplines[1];
       const s1 = profile.styles?.[d1] || d1;
       const s2 = profile.styles?.[d2] || d2;
       const isD1 = sIdx % 2 === 0;
-      sessionTheme = isD1 ? s1 : s2;
+      sessionStyle = isD1 ? s1 : s2;
+      sessionTheme = sessionStyle;
       sessionDiscipline = isD1 ? d1 : d2;
 
-      themeOccurrences[sessionTheme] = (themeOccurrences[sessionTheme] || 0) + 1;
-      const occurrenceIdx = themeOccurrences[sessionTheme] - 1;
+      themeOccurrences[sessionStyle] = (themeOccurrences[sessionStyle] || 0) + 1;
+      const occurrenceIdx = themeOccurrences[sessionStyle] - 1;
+      const daysForStyle = isD1 ? Math.ceil(daysPerWeek / 2) : Math.floor(daysPerWeek / 2);
 
-      titleSeed = getTitleSeedForStyle(sessionTheme, occurrenceIdx, sessionNum);
-    } else if (SPLIT_TEMPLATES[primaryStyle]) {
-      const templatesByDay = SPLIT_TEMPLATES[primaryStyle];
-      const availableDays = Object.keys(templatesByDay).map(Number).sort((a, b) => b - a);
-      const matchedDays = availableDays.find((d) => d <= daysPerWeek) || availableDays[availableDays.length - 1];
-      const templateList = templatesByDay[matchedDays] || [];
-      const sessionTemplate = templateList[sIdx % templateList.length];
-
-      if (sessionTemplate) {
-        titleSeed = sessionTemplate.titleSeed;
-        sessionTheme = sessionTemplate.theme;
-        templateSlots = [
-          ...(sessionTemplate.requiredSlots || []),
-          ...(sessionTemplate.extraSlots || []),
-        ];
+      // Gym styles keep their real split (push/pull/legs, bro split, upper/lower...) inside multi-discipline plans.
+      const gymTemplate = resolveGymTemplate(sessionStyle, daysForStyle, occurrenceIdx, targetMinutes);
+      if (gymTemplate) {
+        titleSeed = gymTemplate.titleSeed;
+        sessionTheme = gymTemplate.theme;
+        templateSlots = gymTemplate.slots;
+        fixedSlotCount = gymTemplate.fixedCount;
+      } else {
+        titleSeed = getTitleSeedForStyle(sessionStyle, occurrenceIdx, sessionNum);
+      }
+    } else if (SPLIT_TEMPLATES[primaryStyle] || primaryStyle === 'strength_5x5') {
+      const gymTemplate = resolveGymTemplate(primaryStyle, daysPerWeek, sIdx, targetMinutes);
+      if (gymTemplate) {
+        titleSeed = gymTemplate.titleSeed;
+        sessionTheme = gymTemplate.theme;
+        templateSlots = gymTemplate.slots;
+        fixedSlotCount = gymTemplate.fixedCount;
       }
     } else {
       themeOccurrences[sessionTheme] = (themeOccurrences[sessionTheme] || 0) + 1;
@@ -292,9 +357,14 @@ export function buildWeeklyWorkoutSkeleton(arg1 = {}, arg2, arg3, arg4) {
       titleSeed = getTitleSeedForStyle(sessionTheme, occurrenceIdx, sessionNum);
     }
 
+    // Titles must be unique inside the week (short seed lists would otherwise repeat).
+    const usedTitleCount = titleCounts.get(titleSeed) || 0;
+    titleCounts.set(titleSeed, usedTitleCount + 1);
+    if (usedTitleCount > 0) titleSeed = `${titleSeed} (${toFaDigits(usedTitleCount + 1)})`;
+
     // 2. Build slots for this session
     // Main slots count bounded by target duration
-    const numMains = Math.min(
+    const numMains = fixedSlotCount && templateSlots.length > 0 ? templateSlots.length : Math.min(
       Math.max(
         exerciseCounts.min,
         templateSlots.length > 0
@@ -483,8 +553,9 @@ export function buildWeeklyWorkoutSkeleton(arg1 = {}, arg2, arg3, arg4) {
         pattern: targetPattern || pool[0]?.pattern || 'compound',
         subTarget: resolvedSubTarget,
         candidates: candidatesList,
-        sets: volumeLevers.sets,
-        restSec: volumeLevers.restSec,
+        sets: slotSpec?.sets ?? volumeLevers.sets,
+        restSec: slotSpec?.restSec ?? volumeLevers.restSec,
+        ...(slotSpec?.reps ? { reps: slotSpec.reps } : {}),
       });
     }
 
@@ -525,6 +596,7 @@ export function buildWeeklyWorkoutSkeleton(arg1 = {}, arg2, arg3, arg4) {
       sessionNumber: sessionNum,
       titleSeed,
       theme: sessionTheme,
+      style: sessionStyle,
       kind: sessionKind && mainSlots[0]?.kind ? sessionKind : null,
       targetMinutes,
       slots: {
@@ -598,6 +670,7 @@ export function formatWeeklyWorkoutSkeletonForPrompt(skeleton) {
           const muscleStr = slot.muscle ? `عضله: ${slot.muscle}` : '';
           const subTargetStr = slot.subTarget ? ` - جایگاه: ${slot.subTarget}` : '';
           header = `[${muscleStr}${subTargetStr}]`;
+          if (slot.reps) suggestion = `(پیشنهاد: ${slot.sets} ست × ${slot.reps} تکرار، استراحت ${slot.restSec} ثانیه)`;
         }
       }
       lines.push(`  ${idx + 1}. ${header} کاندیدهای مجاز: [${candidatesStr}] ${suggestion}`);

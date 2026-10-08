@@ -1,0 +1,201 @@
+import { filterCatalog } from '../../../src/application/workout/exerciseFilter.js';
+import { buildWeeklyWorkoutSkeleton } from '../../../src/application/workout/workoutWeeklySkeleton.js';
+import { validateWorkoutPlan } from '../../../src/application/workout/workoutPlanValidator.js';
+import { applyWorkoutPlanFallbackCompletion } from '../../../src/application/workout/workoutPlanFallbackCompletion.js';
+
+/**
+ * Regression tests for the problems found by the 15-scenario E2E run of 2026-10-08
+ * (two 502 failures, missing chest/quads in a two-discipline PPL plan, over-long short corrective sessions,
+ * duplicate session titles).
+ */
+
+function seededRng(seed = 3) {
+  let s = seed;
+  return () => {
+    s = (s * 9301 + 49297) % 233280;
+    return s / 233280;
+  };
+}
+
+const base = {
+  primaryGoal: 'general_fitness',
+  secondaryGoal: null,
+  location: 'gym',
+  equipment: [],
+  injuryAreas: [],
+  medicalConditions: [],
+  injuryNotes: null,
+  painLevel: 0,
+};
+
+function idealPlan(skeleton) {
+  return {
+    summary: 't',
+    notes: { progression: 'p', safety: [] },
+    sessions: skeleton.sessions.map((s) => ({
+      sessionId: s.sessionId,
+      sessionNumber: s.sessionNumber,
+      title: s.titleSeed,
+      focus: ['full_body'],
+      durationMin: 60,
+      warmup: s.slots.warmup.map((w) => w.candidates[0]).filter(Boolean).slice(0, 3).map((id) => ({ exerciseId: id, sets: 1, reps: null, durationSec: 40, restSec: 10, rpe: 4 })),
+      main: s.slots.main.map((slot) => ({
+        exerciseId: slot.candidates[0],
+        sets: slot.sets || 3,
+        reps: slot.durationSec ? null : slot.reps || '10-12',
+        durationSec: slot.durationSec || null,
+        restSec: slot.restSec ?? 60,
+        rpe: 6,
+      })),
+      cooldown: s.slots.cooldown.map((c) => c.candidates[0]).filter(Boolean).slice(0, 3).map((id) => ({ exerciseId: id, sets: 1, reps: null, durationSec: 40, restSec: 10, rpe: 3 })),
+    })),
+  };
+}
+
+describe('upper/lower repetition policy (U5-A 502)', () => {
+  const profile = {
+    ...base,
+    disciplines: ['bodybuilding'],
+    styles: { bodybuilding: 'upper_lower' },
+    primaryGoal: 'muscle_gain',
+    level: 'intermediate',
+    daysPerWeek: 4,
+    sessionMinutes: 60,
+    injuryAreas: ['shoulder', 'wrist'],
+    painLevel: 3,
+  };
+
+  test('repeating lower/upper compounds across the two upper and two lower days is not a hard issue', async () => {
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(4) });
+    expect(skeleton.sessions.every((s) => s.style === 'upper_lower')).toBe(true);
+    const plan = idealPlan(skeleton);
+    // Session 4 repeats the main exercises of session 2 (same muscle group), as in the real failing plan.
+    plan.sessions[3].main = JSON.parse(JSON.stringify(plan.sessions[1].main));
+    const result = validateWorkoutPlan({ rawPlan: plan, workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(result.hardIssues.filter((i) => i.includes('نباید در چند جلسه تکرار'))).toEqual([]);
+  });
+
+  test('bro split still rejects repeated mains', async () => {
+    const bro = { ...base, disciplines: ['bodybuilding'], styles: { bodybuilding: 'bro_split' }, level: 'advanced', daysPerWeek: 3, sessionMinutes: 90 };
+    const allowed = await filterCatalog(bro);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile: bro, allowedExercises: allowed, rng: seededRng(4) });
+    const plan = idealPlan(skeleton);
+    plan.sessions[1].main[0] = { ...plan.sessions[0].main[0] };
+    const result = validateWorkoutPlan({ rawPlan: plan, workoutProfile: bro, allowedExercises: allowed, skeleton });
+    expect(result.hardIssues.some((i) => i.includes('نباید در چند جلسه تکرار'))).toBe(true);
+  });
+});
+
+describe('strength 5x5 fits the time budget (U4-B 502)', () => {
+  const profile = { ...base, disciplines: ['bodybuilding'], styles: { bodybuilding: 'strength_5x5' }, primaryGoal: 'strength', level: 'intermediate', daysPerWeek: 3, sessionMinutes: 60 };
+
+  test('3 heavy lifts at 5x5 with long rests plus one abs accessory, alternating A/B', async () => {
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(8) });
+    expect(skeleton.sessions).toHaveLength(3);
+    for (const s of skeleton.sessions) {
+      const lifts = s.slots.main.filter((sl) => sl.sets === 5);
+      expect(lifts).toHaveLength(3);
+      for (const l of lifts) {
+        expect(l.reps).toBe('5');
+        expect(l.restSec).toBeGreaterThanOrEqual(120);
+      }
+      expect(s.slots.main).toHaveLength(4);
+      expect(s.slots.main[3].muscle).toBe('core');
+    }
+    expect(skeleton.sessions[0].theme).toBe('strength_5x5_a');
+    expect(skeleton.sessions[1].theme).toBe('strength_5x5_b');
+    expect(skeleton.sessions[2].theme).toBe('strength_5x5_a');
+  });
+
+  test('an ideal 5x5 plan is within the budget (< 115%) and passes validation', async () => {
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(8) });
+    const result = validateWorkoutPlan({ rawPlan: idealPlan(skeleton), workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(result.hardIssues).toEqual([]);
+  });
+
+  test('a 5x5 plan that is far too long is trimmed by the fallback instead of failing', async () => {
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(8) });
+    const plan = idealPlan(skeleton);
+    // The model adds three more 5x5 lifts to every session (71-80 minute sessions in the real failure).
+    const extra = allowed.filter((e) => e.category === 'strength' && ['legs', 'back', 'chest'].includes(e.primaryMuscle)).slice(30, 36);
+    plan.sessions.forEach((s) => {
+      extra.slice(0, 3).forEach((e) => s.main.push({ exerciseId: e.id, sets: 5, reps: '5', durationSec: null, restSec: 150, rpe: 8 }));
+    });
+    const before = validateWorkoutPlan({ rawPlan: plan, workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(before.hardOk).toBe(false);
+    const completed = applyWorkoutPlanFallbackCompletion({ plan: before.normalizedPlan, workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(completed).not.toBeNull();
+    const after = validateWorkoutPlan({ rawPlan: completed, workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(after.hardIssues.filter((i) => i.includes('فراتر رفته'))).toEqual([]);
+    expect(completed.sessions.every((s) => s.main.length >= 3)).toBe(true);
+  });
+});
+
+describe('two-discipline plans keep the real bodybuilding split (U1-C)', () => {
+  const profile = {
+    ...base,
+    disciplines: ['bodybuilding', 'fitness'],
+    styles: { bodybuilding: 'push_pull_legs', fitness: 'hiit' },
+    primaryGoal: 'muscle_gain',
+    secondaryGoal: 'fat_loss',
+    level: 'intermediate',
+    daysPerWeek: 5,
+    sessionMinutes: 60,
+  };
+
+  test('bodybuilding sessions are push, pull and legs; chest and quads are covered; HIIT sessions are circuits', async () => {
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(5) });
+    const bb = skeleton.sessions.filter((s) => s.style === 'push_pull_legs');
+    const hiit = skeleton.sessions.filter((s) => s.style === 'hiit');
+    expect(bb.map((s) => s.theme)).toEqual(['push', 'pull', 'legs']);
+    expect(hiit).toHaveLength(2);
+    hiit.forEach((s) => expect(s.kind).toBe('circuit'));
+
+    const muscles = new Set(bb.flatMap((s) => s.slots.main.map((sl) => sl.muscle)));
+    for (const m of ['chest', 'back', 'legs', 'shoulders', 'arms']) expect(muscles.has(m)).toBe(true);
+    const legsSession = bb.find((s) => s.theme === 'legs');
+    expect(legsSession.slots.main.some((sl) => sl.muscle === 'legs')).toBe(true);
+    expect(legsSession.slots.main.some((sl) => sl.muscle === 'arms')).toBe(false);
+    const titles = skeleton.sessions.map((s) => s.titleSeed);
+    expect(new Set(titles).size).toBe(titles.length);
+  });
+});
+
+describe('short corrective sessions stay inside the budget (U3-C) and titles stay unique (U3-A)', () => {
+  test('30-minute knee care sessions have 3-4 mains and an ideal plan is within 110%', async () => {
+    const profile = {
+      ...base,
+      disciplines: ['corrective', 'flexibility'],
+      styles: { corrective: 'knee_care', flexibility: 'mobility' },
+      primaryGoal: 'pain_relief',
+      secondaryGoal: 'flexibility',
+      level: 'beginner',
+      daysPerWeek: 5,
+      sessionMinutes: 30,
+      injuryAreas: ['knee'],
+      painLevel: 2,
+      injuryNotes: 'چند سال پیش منیسک زانو را عمل کردم',
+    };
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(6) });
+    for (const s of skeleton.sessions.filter((x) => x.style === 'knee_care')) {
+      expect(s.slots.main.length).toBeGreaterThanOrEqual(3);
+      expect(s.slots.main.length).toBeLessThanOrEqual(4);
+    }
+    const result = validateWorkoutPlan({ rawPlan: idealPlan(skeleton), workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(result.hardIssues.filter((i) => i.includes('فراتر رفته'))).toEqual([]);
+  });
+
+  test('a 3-day walking program never repeats a session title seed', async () => {
+    const profile = { ...base, disciplines: ['cardio'], styles: { cardio: 'walking_progression' }, level: 'beginner', daysPerWeek: 3, sessionMinutes: 30 };
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(2) });
+    const titles = skeleton.sessions.map((s) => s.titleSeed);
+    expect(new Set(titles).size).toBe(3);
+  });
+});

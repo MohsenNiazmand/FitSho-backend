@@ -97,7 +97,7 @@ export function validateWorkoutPlan({
     const skelSessionForTheme = skeleton?.sessions?.[i] || null;
     const sessionTheme = skelSessionForTheme?.theme || primaryStyle;
     const sessionKind = skelSessionForTheme?.kind || null;
-    const sessionStyleForBans = STYLE_KIND[sessionTheme] ? sessionTheme : primaryStyle;
+    const sessionStyleForBans = skelSessionForTheme?.style || (STYLE_KIND[sessionTheme] ? sessionTheme : primaryStyle);
 
     const sessionId = rawSession.sessionId || expectedSessionId;
     if (sessionId !== expectedSessionId || Number(rawSession.sessionNumber) !== sessionNumber) {
@@ -285,11 +285,13 @@ export function validateWorkoutPlan({
       const setB = sessionMainSets[b];
       if (setA.size === 0 || setB.size === 0) continue;
 
-      const themeA = skeleton?.sessions?.[a]?.theme || primaryStyle;
-      const themeB = skeleton?.sessions?.[b]?.theme || primaryStyle;
-      // Sessions of different themes (e.g. LISS vs knee care) naturally differ: no clone check.
-      if (themeA !== themeB) continue;
-      const repPolicy = REPETITION_POLICY_BY_STYLE[themeA] || 'single_occurrence';
+      // Sessions of different STYLES (e.g. LISS vs knee care, bodybuilding vs HIIT) naturally differ: no clone check.
+      // Within one style the style's repetition policy applies to every pair, whatever their muscle theme
+      // (bro split: the same exercise on a chest day and a back day is still a repetition).
+      const styleA = skeleton?.sessions?.[a]?.style || skeleton?.sessions?.[a]?.theme || primaryStyle;
+      const styleB = skeleton?.sessions?.[b]?.style || skeleton?.sessions?.[b]?.theme || primaryStyle;
+      if (styleA !== styleB) continue;
+      const repPolicy = REPETITION_POLICY_BY_STYLE[styleA] || REPETITION_POLICY_BY_STYLE[primaryStyle] || 'single_occurrence';
 
       let intersectionCount = 0;
       for (const id of setA) {

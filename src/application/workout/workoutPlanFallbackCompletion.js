@@ -60,6 +60,31 @@ function buildDefaultPrescription(catItem, primaryStyle, level = 'beginner') {
   return { sets: 3, reps: '10-12', restSec: 60, rpe: 7 };
 }
 
+/**
+ * Whether an exercise covers a skeleton slot (sub-target, muscle or corrective region).
+ */
+function itemCoversSlot(slot, catItem, skelSession) {
+  if (!catItem) return false;
+  if (slot.kind === 'corrective_region') {
+    const region = (CORRECTIVE_REGIONS[skelSession?.theme] || []).find((r) => r.id === slot.region);
+    return region ? region.keys.includes(catItem.id) : true;
+  }
+  const key = (catItem.key || catItem.id || '').toLowerCase();
+  const muscle = (catItem.primaryMuscle || '').toLowerCase();
+  if (slot.subTarget) {
+    if (slot.subTarget === 'leg_extension' && key.includes('extension')) return true;
+    if (slot.subTarget === 'leg_curl' && key.includes('curl')) return true;
+    if (slot.subTarget === 'traps_shrug' && (key.includes('shrug') || (muscle === 'shoulders' && catItem.pattern === 'pull'))) return true;
+    if (slot.subTarget === 'forearms' && (key.includes('wrist') || key.includes('forearm') || muscle === 'arms')) return true;
+    if (slot.subTarget === 'abs' && muscle === 'core') return true;
+  }
+  if (slot.muscle) {
+    if (muscle === slot.muscle) return true;
+    if ((slot.muscle === 'glutes' || slot.muscle === 'legs') && (muscle === 'legs' || muscle === 'glutes')) return true;
+  }
+  return false;
+}
+
 export function isPlanCompletable({ plan, workoutProfile, allowedExercises, skeleton = null }) {
   if (!plan || !Array.isArray(plan.sessions) || plan.sessions.length !== workoutProfile.daysPerWeek) {
     return false;
@@ -298,6 +323,42 @@ export function applyWorkoutPlanFallbackCompletion({
           { location: workoutProfile.location || 'gym' }
         );
       }
+    }
+
+    // Over-long sessions are trimmed (never below the minimum / required slot coverage) instead of failing the request.
+    const maxSec = targetMinutes * 60 * 1.05;
+    const sessionEst = () =>
+      estimateSessionSeconds(
+        { warmup: session.warmup || [], main, cooldown: session.cooldown || [] },
+        allowedMap,
+        { location: workoutProfile.location || 'gym' }
+      );
+    const minMain =
+      sessionKind === 'pose_flow'
+        ? Math.min(8, (skelSession?.slots?.main || []).filter((sl) => sl.kind === 'pose').length || 8)
+        : targetMinutes >= 30
+          ? 3
+          : 2;
+    const protectedIds = new Set();
+    for (const slot of skelSession?.slots?.main || []) {
+      if (slot.kind === 'cardio_block') {
+        // Every continuous cardio block of the session is protected from trimming.
+        main
+          .filter((m) => allowedMap.get(m.exerciseId)?.category === 'cardio' && m.durationSec > 0)
+          .forEach((m) => protectedIds.add(m.exerciseId));
+        continue;
+      }
+      if (['pose', 'accessory', 'circuit_station'].includes(slot.kind)) continue;
+      const covering = main.find((m) => itemCoversSlot(slot, allowedMap.get(m.exerciseId), skelSession));
+      if (covering) protectedIds.add(covering.exerciseId);
+    }
+    while (sessionEst() > maxSec && main.length > minMain) {
+      let removeIdx = -1;
+      for (let i = main.length - 1; i >= 0; i--) {
+        if (!protectedIds.has(main[i].exerciseId)) { removeIdx = i; break; }
+      }
+      if (removeIdx < 0) break;
+      main.splice(removeIdx, 1);
     }
 
     session.main = main;

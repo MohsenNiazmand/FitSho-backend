@@ -209,7 +209,8 @@ function buildCorrectiveSlots({ theme, targetMinutes, occurrenceIdx, ctx, usedIn
   const regions = CORRECTIVE_REGIONS[theme];
   if (!regions) return { mainSlots: [] };
 
-  const n = Math.min(8, Math.max(5, getMainExerciseCounts(targetMinutes).target));
+  // One corrective item takes ~5.7 minutes with 3 sets (incl. rest/transition); warm-up + cool-down ~12 minutes.
+  const n = Math.min(8, Math.max(3, Math.round((0.85 * targetMinutes - 12) / 5.7)));
   const mainSlots = [];
   const start = (occurrenceIdx * 2) % regions.length;
 
