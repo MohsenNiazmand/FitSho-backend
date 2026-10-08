@@ -181,7 +181,7 @@ export function applyWorkoutPlanFallbackCompletion({
       const cardioSec = () =>
         main
           .filter((m) => allowedMap.get(m.exerciseId)?.category === 'cardio' && m.durationSec > 0)
-          .reduce((sum, m) => sum + (m.sets || 1) * m.durationSec, 0);
+          .reduce((sum, m) => sum + (m.sets || 1) * (m.durationSec + (m.restSec || 0)), 0);
       for (const slot of skelSession.slots.main.filter((sl) => sl.kind === 'cardio_block')) {
         if (cardioSec() >= requiredSec) break;
         const candId = (slot.candidates || []).find((id) => {
@@ -189,7 +189,7 @@ export function applyWorkoutPlanFallbackCompletion({
           return cat && !usedIdsInSession.has(id) && !(isCautionMode && classifyImpact(cat) === 'high');
         });
         if (candId) {
-          main.push({ exerciseId: candId, sets: 1, durationSec: slot.durationSec, restSec: 0, rpe: 5, notes: 'بلوک کاردیوی ممتد با شدت ثابت و قابل صحبت‌کردن' });
+          main.push({ exerciseId: candId, sets: slot.sets || 1, durationSec: slot.durationSec, restSec: slot.restSec || 0, rpe: 5, notes: slot.intervalWorkSec ? 'اینتروال کار و ریکاوری فعال طبق برنامه' : 'بلوک کاردیوی ممتد با شدت ثابت و قابل صحبت‌کردن' });
           usedIdsInSession.add(candId);
         }
       }
@@ -201,7 +201,7 @@ export function applyWorkoutPlanFallbackCompletion({
         if (main.length >= required) break;
         const candId = (slot.candidates || []).find((id) => allowedMap.has(id) && !usedIdsInSession.has(id));
         if (candId) {
-          main.push({ exerciseId: candId, sets: slot.sets || 2, durationSec: slot.durationSec || 60, restSec: slot.restSec ?? 10, rpe: 4, notes: 'با تنفس عمیق و بدون درد؛ برای حالت‌های یک‌طرفه هر طرف را جداگانه نگه دارید' });
+          main.push({ exerciseId: candId, sets: slot.sets || 2, ...(slot.reps ? { reps: slot.reps } : { durationSec: slot.durationSec || 60 }), restSec: slot.restSec ?? 10, rpe: 4, notes: 'با تنفس عمیق و بدون درد؛ برای حالت‌های یک‌طرفه هر طرف را جداگانه نگه دارید' });
           usedIdsInSession.add(candId);
         }
       }

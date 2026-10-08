@@ -146,7 +146,7 @@ export function validateWorkoutPlan({
       const requiredBlockSec = Math.max(15 * 60, Math.round(0.4 * targetMinutes * 60));
       const cardioSec = main
         .filter((m) => allowedMap.get(m.exerciseId)?.category === 'cardio' && m.durationSec > 0)
-        .reduce((sum, m) => sum + (m.sets || 1) * m.durationSec, 0);
+        .reduce((sum, m) => sum + (m.sets || 1) * (m.durationSec + (m.restSec || 0)), 0);
       if (blockSlots.length > 0 && cardioSec < requiredBlockSec) {
         hardIssues.push(
           `جلسه ${sessionNumber}: این جلسه کاردیوی تداومی است اما مجموع بلوک کاردیو (${Math.round(cardioSec / 60)} دقیقه) کمتر از حداقل ${Math.round(requiredBlockSec / 60)} دقیقه است؛ یک بلوک ممتد از کاندیدهای کاردیو (durationSec بلند و restSec=0) بگذارید.`

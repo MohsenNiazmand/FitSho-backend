@@ -199,3 +199,64 @@ describe('short corrective sessions stay inside the budget (U3-C) and titles sta
     expect(new Set(titles).size).toBe(3);
   });
 });
+
+describe('interval cardio, pilates and accessory rotation (remaining E2E notes)', () => {
+  test('couch to 5K: beginner run/walk rounds fill the block, running machine first, plan validates', async () => {
+    const profile = {
+      ...base,
+      disciplines: ['cardio', 'flexibility'],
+      styles: { cardio: 'couch_to_5k', flexibility: 'stretching' },
+      primaryGoal: 'endurance',
+      secondaryGoal: 'flexibility',
+      level: 'beginner',
+      daysPerWeek: 3,
+      sessionMinutes: 40,
+    };
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(9) });
+    const run = skeleton.sessions.find((s) => s.style === 'couch_to_5k');
+    const block = run.slots.main.find((sl) => sl.kind === 'cardio_block');
+    expect(block.intervalWorkSec).toBe(60);
+    expect(block.intervalEasySec).toBe(120);
+    expect(block.sets).toBeGreaterThanOrEqual(6);
+    expect((block.sets * (block.durationSec + block.restSec)) / 60).toBeGreaterThanOrEqual(block.blockMinutes * 0.85);
+    expect(['treadmill_running', 'zone_2_run']).toContain(block.candidates[0]);
+
+    const result = validateWorkoutPlan({ rawPlan: idealPlan(skeleton), workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(result.hardIssues).toEqual([]);
+  });
+
+  test('interval cardio: hard/easy rounds sized by level', async () => {
+    const profile = { ...base, disciplines: ['cardio'], styles: { cardio: 'interval_cardio' }, level: 'intermediate', daysPerWeek: 3, sessionMinutes: 60 };
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(2) });
+    const block = skeleton.sessions[0].slots.main.find((sl) => sl.kind === 'cardio_block');
+    expect([block.intervalWorkSec, block.intervalEasySec]).toEqual([60, 60]);
+    expect(block.sets).toBeGreaterThanOrEqual(10);
+  });
+
+  test('pilates movements are repetition based (3 sets x 10-12 reps), not 60-second holds', async () => {
+    const profile = { ...base, disciplines: ['flexibility'], styles: { flexibility: 'pilates_basic' }, level: 'intermediate', daysPerWeek: 3, sessionMinutes: 60 };
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(3) });
+    for (const s of skeleton.sessions) {
+      for (const slot of s.slots.main.filter((sl) => sl.kind === 'pose')) {
+        expect(slot.reps).toBe('10-12');
+        expect(slot.sets).toBe(3);
+        expect(slot.durationSec).toBeUndefined();
+      }
+    }
+    const result = validateWorkoutPlan({ rawPlan: idealPlan(skeleton), workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(result.hardIssues.filter((i) => i.includes('زمان تخمینی'))).toEqual([]);
+  });
+
+  test('cardio accessories rotate: three LISS sessions are not offered the same accessories', async () => {
+    const profile = { ...base, disciplines: ['cardio'], styles: { cardio: 'walking_progression' }, level: 'beginner', daysPerWeek: 3, sessionMinutes: 30 };
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(12) });
+    const firstAccessory = skeleton.sessions.map((s) => s.slots.main.find((sl) => sl.kind === 'accessory')?.candidates[0]);
+    expect(new Set(firstAccessory).size).toBeGreaterThanOrEqual(2);
+    const all = new Set(skeleton.sessions.flatMap((s) => s.slots.main.filter((sl) => sl.kind === 'accessory').flatMap((sl) => sl.candidates)));
+    expect(all.size).toBeGreaterThanOrEqual(6);
+  });
+});

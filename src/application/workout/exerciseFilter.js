@@ -1,3 +1,4 @@
+import { CARDIO_ACCESSORY_KEYS } from './workoutStyleConfig.js';
 import prisma from '../../infrastructure/database/prisma.js';
 import { EmptyExercisePoolError } from '../../domain/errors/AppError.js';
 
@@ -18,6 +19,8 @@ export const INJURY_ALIASES = {
   low_back_pain: ['lower_back'],
   neck_disc:     ['neck'],
 };
+
+const CARDIO_ACCESSORY_SET = new Set(CARDIO_ACCESSORY_KEYS);
 
 export const LEVEL_HIERARCHY = {
   beginner: 1,
@@ -80,10 +83,13 @@ export async function filterCatalog({
     // otherwise discipline must match userDisciplines.
     const isUniversalWarmup = WARMUP_CATEGORIES.has(exercise.category);
     const isUniversalCooldown = COOLDOWN_CATEGORIES.has(exercise.category);
+    // Cardio sessions are complemented by low-intensity core/posture/glute accessories that carry other disciplines.
+    const isCardioAccessory = userDisciplines.includes('cardio') && CARDIO_ACCESSORY_SET.has(exercise.key);
 
     if (
       !isUniversalWarmup &&
       !isUniversalCooldown &&
+      !isCardioAccessory &&
       userDisciplines.length > 0 &&
       !exercise.disciplines.some((d) => userDisciplines.includes(d))
     ) {

@@ -649,15 +649,22 @@ export function formatWeeklyWorkoutSkeletonForPrompt(skeleton) {
       let suggestion = `(پیشنهاد ست: ${slot.sets})`;
       switch (slot.kind) {
         case 'cardio_block':
-          header = `[بلوک کاردیوی ممتد - حدود ${slot.blockMinutes} دقیقه${slot.interval ? ' - اینتروال' : ''}]`;
-          suggestion = `(sets=1، durationSec=${slot.durationSec}، restSec=0)`;
+          if (slot.intervalWorkSec) {
+            header = `[بلوک کاردیوی اینتروالی - حدود ${slot.blockMinutes} دقیقه]`;
+            suggestion = `(sets=${slot.sets}، durationSec=${slot.intervalWorkSec} ثانیه کار/دویدن، restSec=${slot.intervalEasySec} ثانیه ریکاوری فعال/راه رفتن)`;
+          } else {
+            header = `[بلوک کاردیوی ممتد - حدود ${slot.blockMinutes} دقیقه]`;
+            suggestion = `(sets=1، durationSec=${slot.durationSec}، restSec=0)`;
+          }
           break;
         case 'accessory':
           header = `[حرکت کمکی کم‌شدت - ${slot.muscle}]`;
           break;
         case 'pose':
           header = `[وضعیت ${slot.phaseLabel}]`;
-          suggestion = `(پیشنهاد: ${slot.sets} ست × ${slot.durationSec} ثانیه، استراحت ${slot.restSec} ثانیه)`;
+          suggestion = slot.reps
+            ? `(پیشنهاد: ${slot.sets} ست × ${slot.reps} تکرار، استراحت ${slot.restSec} ثانیه)`
+            : `(پیشنهاد: ${slot.sets} ست × ${slot.durationSec} ثانیه، استراحت ${slot.restSec} ثانیه)`;
           break;
         case 'corrective_region':
           header = `[ناحیه اصلاحی: ${slot.regionLabel}]`;

@@ -60,7 +60,15 @@ function availableKeys(keys, ctx, exclude = new Set()) {
 // ---------------------------------------------------------------------------
 // Cardio block (LISS, walking, couch-to-5k, interval cardio)
 // ---------------------------------------------------------------------------
-function buildCardioBlockSlots({ theme, targetMinutes, ctx, weekState }) {
+/**
+ * [work seconds, easy seconds] per round. Couch to 5K alternates running and walking; interval cardio alternates hard and easy.
+ */
+function intervalPattern(theme, level) {
+  if (theme === 'couch_to_5k') return level === 'beginner' ? [60, 120] : [180, 60];
+  return level === 'beginner' ? [30, 90] : level === 'advanced' ? [90, 60] : [60, 60];
+}
+
+function buildCardioBlockSlots({ theme, targetMinutes, level, ctx, weekState }) {
   const whitelist = CARDIO_BLOCK_KEYS[theme] || CARDIO_BLOCK_KEYS.liss;
   let keys = ctx.isCautionMode ? whitelist.filter((k) => CARDIO_BLOCK_CAUTION_KEYS.has(k)) : whitelist;
   let pool = availableKeys(keys, ctx);
@@ -74,7 +82,11 @@ function buildCardioBlockSlots({ theme, targetMinutes, ctx, weekState }) {
 
   const blocks = [];
   const useWeek = (id) => (weekState.modalities.get(id) || 0);
-  const ordered = shuffle(pool, ctx.rng).sort((a, b) => useWeek(a) - useWeek(b));
+  let ordered = shuffle(pool, ctx.rng).sort((a, b) => useWeek(a) - useWeek(b));
+  if (theme === 'couch_to_5k') {
+    // Run/walk intervals need a running machine as the first option (walking only when running is excluded).
+    ordered = [...ordered.filter((id) => id === 'treadmill_running' || id === 'zone_2_run'), ...ordered.filter((id) => id !== 'treadmill_running' && id !== 'zone_2_run')];
+  }
 
   const twoBlocks = targetMinutes >= 60 && pool.length >= 2;
   const firstMinutes = twoBlocks ? roundTo5(targetMinutes * 0.4) : roundTo5(Math.max(15, targetMinutes * 0.5));
@@ -91,20 +103,26 @@ function buildCardioBlockSlots({ theme, targetMinutes, ctx, weekState }) {
   // Remember the primary modality so the next cardio session of the week prefers a different one.
   blocks.forEach((b) => b.candidates.slice(0, 2).forEach((id) => weekState.modalities.set(id, (weekState.modalities.get(id) || 0) + 1)));
 
-  const mainSlots = blocks.map((b, idx) => ({
-    role: 'main',
-    kind: 'cardio_block',
-    muscle: 'cardio',
-    pattern: 'aerobic',
-    candidates: b.candidates,
-    sets: 1,
-    durationSec: b.minutes * 60,
-    minDurationSec: Math.round(b.minutes * 60 * 0.8),
-    restSec: 0,
-    blockMinutes: b.minutes,
-    interval: intervalStyle,
-    blockOrder: idx + 1,
-  }));
+  const mainSlots = blocks.map((b, idx) => {
+    const base = {
+      role: 'main',
+      kind: 'cardio_block',
+      muscle: 'cardio',
+      pattern: 'aerobic',
+      candidates: b.candidates,
+      minDurationSec: Math.round(b.minutes * 60 * 0.8),
+      blockMinutes: b.minutes,
+      interval: intervalStyle,
+      blockOrder: idx + 1,
+    };
+    if (intervalStyle && idx === 0) {
+      // Run/walk (couch to 5K) or hard/easy (interval cardio) rounds: sets x (work + recovery) fills the block.
+      const [workSec, easySec] = intervalPattern(theme, level);
+      const rounds = Math.max(3, Math.round((b.minutes * 60) / (workSec + easySec)));
+      return { ...base, sets: rounds, durationSec: workSec, restSec: easySec, intervalWorkSec: workSec, intervalEasySec: easySec };
+    }
+    return { ...base, sets: 1, durationSec: b.minutes * 60, restSec: 0 };
+  });
 
   // Low-intensity accessories (core stability / posture / glutes) fill the rest of the budget.
   const blockTotal = blocks.reduce((sum, b) => sum + b.minutes, 0);
@@ -115,6 +133,8 @@ function buildCardioBlockSlots({ theme, targetMinutes, ctx, weekState }) {
     const candidates = [];
     for (let j = 0; j < Math.min(4, accessoryPool.length); j++) candidates.push(accessoryPool[(start + j) % accessoryPool.length]);
     const first = ctx.byId.get(candidates[0]);
+    // Count every offered accessory so the next cardio session of the week is offered different ones.
+    new Set(candidates).forEach((id) => ctx.useCount.set(id, (ctx.useCount.get(id) || 0) + 1));
     mainSlots.push({
       role: 'main',
       kind: 'accessory',
@@ -139,7 +159,9 @@ function holdSecondsForLevel(level) {
 }
 
 function buildPoseFlowSlots({ theme, targetMinutes, level, ctx, weekState, usedInThisSession }) {
-  const n = Math.min(12, Math.max(6, Math.round((targetMinutes - 10) / 4.2)));
+  // Minutes per flow item: yoga holds are doubled for unilateral poses (~4.2), pilates reps (~3.8), short stretches (~2.7).
+  const minutesPerItem = theme === 'yoga_basic' ? 4.2 : theme === 'pilates_basic' ? 3.8 : 2.7;
+  const n = Math.min(theme === 'stretching' || theme === 'mobility' ? 14 : 12, Math.max(6, Math.round((targetMinutes - 10) / minutesPerItem)));
   const hold = holdSecondsForLevel(level);
 
   let phases;
@@ -184,6 +206,10 @@ function buildPoseFlowSlots({ theme, targetMinutes, level, ctx, weekState, usedI
       usedInThisSession.add(candidates[0]);
       candidates.slice(0, 1).forEach((id) => weekPoseUse.set(id, (weekPoseUse.get(id) || 0) + 1));
       const first = ctx.byId.get(candidates[0]);
+      // Pilates movements are repetition based ("the hundred", roll-up...): reps instead of 60-second holds.
+      const prescription = theme === 'pilates_basic'
+        ? { sets: 3, reps: '10-12', restSec: 20 }
+        : { sets: 2, durationSec: hold, restSec: 10 };
       mainSlots.push({
         role: 'main',
         kind: 'pose',
@@ -192,9 +218,7 @@ function buildPoseFlowSlots({ theme, targetMinutes, level, ctx, weekState, usedI
         muscle: first?.primaryMuscle || 'full_body',
         pattern: first?.pattern || 'flow',
         candidates,
-        sets: 2,
-        durationSec: hold,
-        restSec: 10,
+        ...prescription,
       });
     }
   });
@@ -302,7 +326,7 @@ export function buildNonGymMainSlots({
   let result;
   switch (kind) {
     case 'cardio_block':
-      result = buildCardioBlockSlots({ theme, targetMinutes, ctx, weekState });
+      result = buildCardioBlockSlots({ theme, targetMinutes, level, ctx, weekState });
       break;
     case 'pose_flow':
       result = buildPoseFlowSlots({ theme, targetMinutes, level, ctx, weekState, usedInThisSession });
