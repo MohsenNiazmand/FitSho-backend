@@ -194,6 +194,12 @@ function matchesSubTarget(ex, subTarget) {
   }
 }
 
+const BODY_REGION_MUSCLES = [
+  ['chest', 'back', 'shoulders', 'arms'],
+  ['legs', 'glutes', 'calves'],
+  ['core'],
+];
+
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 function toFaDigits(n) {
   return String(n).replace(/\d/g, (d) => FA_DIGITS[Number(d)]);
@@ -220,7 +226,9 @@ function buildStrengthFiveByFiveTemplate(occurrenceIdx, targetMinutes) {
         { muscle: 'glutes', pattern: 'hinge', subTarget: 'hamstrings_hinge' },
         { muscle: 'back', pattern: 'pull', subTarget: 'horizontal_row' },
       ];
-  const slots = liftPool.slice(0, lifts).map((slot) => ({ role: 'main', ...slot, sets: 5, reps: '5', restSec: 150 }));
+  // 150 s rests only fit when the budget is large; a 60-minute 5x5 session uses 120 s to stay within the budget.
+  const liftRest = targetMinutes >= 75 ? 150 : 120;
+  const slots = liftPool.slice(0, lifts).map((slot) => ({ role: 'main', ...slot, sets: 5, reps: '5', restSec: liftRest }));
   if (targetMinutes >= 45) {
     slots.push({ role: 'main', muscle: 'core', pattern: 'core', subTarget: 'abs', sets: 3, reps: '12-15', restSec: 60 });
   }
@@ -506,6 +514,22 @@ export function buildWeeklyWorkoutSkeleton(arg1 = {}, arg2, arg3, arg4) {
           return ex.primaryMuscle === targetMuscle;
         });
       }
+
+      // If still empty, stay inside the same body region (upper / lower / core) instead of drawing a random exercise
+      // (e.g. injury filters removed every chest press: a hip thrust must not appear on an upper-body day).
+      if (pool.length === 0 && targetMuscle) {
+        const family = BODY_REGION_MUSCLES.find((group) => group.includes(targetMuscle)) || [targetMuscle];
+        pool = sessionExerciseSource.filter((ex) => {
+          if (!isMobilityFlexibilityFocused && (ex.category === 'mobility' || ex.category === 'flexibility' || ex.category === 'warmup' || ex.category === 'cooldown')) return false;
+          if (bannedMains.has(ex.id)) return false;
+          if (isCautionMode && classifyImpact(ex) === 'high') return false;
+          if (usedInThisSession.has(ex.id)) return false;
+          return family.includes(ex.primaryMuscle);
+        });
+      }
+
+      // A muscle-specific slot with nothing suitable is dropped (the fallback completion fills time if needed).
+      if (pool.length === 0 && targetMuscle) continue;
 
       // If still empty, fall back to any unused main from sessionExerciseSource
       if (pool.length === 0) {

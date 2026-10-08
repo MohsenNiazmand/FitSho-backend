@@ -126,6 +126,7 @@ function buildCardioBlockSlots({ theme, targetMinutes, level, ctx, weekState }) 
 
   // Low-intensity accessories (core stability / posture / glutes) fill the rest of the budget.
   const blockTotal = blocks.reduce((sum, b) => sum + b.minutes, 0);
+  // At least two accessories: the validator requires >= 3 mains for sessions of 30+ minutes (block + 2 accessories).
   const accessoryCount = Math.min(5, Math.max(2, Math.ceil((targetMinutes - blockTotal - 10) / 5)));
   const accessoryPool = orderByUse(availableKeys(CARDIO_ACCESSORY_KEYS, ctx), ctx.useCount, ctx.rng);
   for (let i = 0; i < accessoryCount && accessoryPool.length > 0; i++) {

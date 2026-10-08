@@ -303,3 +303,47 @@ describe('Round 2 findings: PHUL template, beginner yoga size, legacy elite leve
     expect(allowed.some((e) => e.id === 'depth_jump' || e.id === 'muscle_up')).toBe(false);
   });
 });
+
+describe('Round 2 minor findings', () => {
+  test('upper/lower with shoulder and wrist injuries: no lower-body or core filler on upper days (and vice versa)', async () => {
+    const profile = {
+      ...base,
+      disciplines: ['bodybuilding'],
+      styles: { bodybuilding: 'upper_lower' },
+      primaryGoal: 'muscle_gain',
+      level: 'intermediate',
+      daysPerWeek: 4,
+      sessionMinutes: 60,
+      injuryAreas: ['shoulder', 'wrist'],
+      painLevel: 3,
+    };
+    const allowed = await filterCatalog(profile);
+    for (let seed = 1; seed <= 10; seed++) {
+      const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(seed) });
+      for (const s of skeleton.sessions) {
+        const muscles = s.slots.main.map((sl) => sl.muscle);
+        if (s.theme === 'upper') muscles.forEach((m) => expect(['chest', 'back', 'shoulders', 'arms']).toContain(m));
+        if (s.theme === 'lower') muscles.forEach((m) => expect(['legs', 'glutes', 'calves', 'core']).toContain(m));
+      }
+    }
+  });
+
+  test('a 60-minute 5x5 session lands close to the budget (rest 120 s) and a 90-minute one keeps 150 s rests', async () => {
+    const make = (minutes, days) => ({ ...base, disciplines: ['bodybuilding'], styles: { bodybuilding: 'strength_5x5' }, primaryGoal: 'strength', level: 'intermediate', daysPerWeek: days, sessionMinutes: minutes });
+    const p60 = make(60, 3);
+    const allowed60 = await filterCatalog(p60);
+    const sk60 = buildWeeklyWorkoutSkeleton({ profile: p60, allowedExercises: allowed60, rng: seededRng(8) });
+    expect(sk60.sessions[0].slots.main[0].restSec).toBe(120);
+    const r60 = validateWorkoutPlan({ rawPlan: idealPlan(sk60), workoutProfile: p60, allowedExercises: allowed60, skeleton: sk60 });
+    const minutes60 = r60.normalizedPlan.sessions.map((s) => s.durationMin);
+    minutes60.forEach((m) => {
+      expect(m).toBeGreaterThanOrEqual(48);
+      expect(m).toBeLessThanOrEqual(63);
+    });
+
+    const p90 = make(90, 4);
+    const allowed90 = await filterCatalog(p90);
+    const sk90 = buildWeeklyWorkoutSkeleton({ profile: p90, allowedExercises: allowed90, rng: seededRng(8) });
+    expect(sk90.sessions[0].slots.main[0].restSec).toBe(150);
+  });
+});
