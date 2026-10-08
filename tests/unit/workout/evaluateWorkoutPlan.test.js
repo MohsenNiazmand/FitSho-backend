@@ -53,11 +53,11 @@ describe('evaluateWorkoutPlan Offline Evaluator', () => {
     const { profile, plan } = loadFixture('test3_yoga_liss_60min.json');
     const result = evaluateWorkoutPlan(profile, plan);
 
-    // Yoga sessions (sessions 2 & 4) should be flagged as underfilled (< 65% of 60m)
+    // Yoga sessions (sessions 2 & 4) should be flagged as underfilled (< 75% of 60m)
     const yogaSessions = [result.sessions[1], result.sessions[3]];
     yogaSessions.forEach((s) => {
-      expect(s.fillPercentage).toBeLessThan(65);
-      expect(s.issues.some((i) => i.includes('کمتر از حداقل'))).toBe(true);
+      expect(s.fillPercentage).toBeLessThan(75);
+      expect(s.issues.some((i) => i.includes('زمان تخمینی'))).toBe(true);
     });
 
     // Poses repeated across sessions flagged in cloneViolations

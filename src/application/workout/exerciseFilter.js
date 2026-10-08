@@ -194,6 +194,7 @@ export async function filterCatalog({
     category: e.category,
     pattern: e.pattern,
     primaryMuscle: e.primaryMuscle,
+    disciplines: e.disciplines ?? [],
     gifUrl: e.gifUrl,
     videoUrl: e.videoUrl,
   }));

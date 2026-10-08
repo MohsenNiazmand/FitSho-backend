@@ -67,6 +67,7 @@ Verified findings (✔ = confirmed in the data, ✎ = the first draft of this fi
 | **W3** | Deep validator and true time model | `workoutPlanValidator.js`, `workoutTimeEstimator.js` | ☑ |
 | **W4** | Retry loop, fallback completion, AI client config | `GenerateWeeklyWorkoutPlanUseCase.js`, `WorkoutPlanAiClient.js`, `aiConfig.js` | ☑ |
 | **W5** | Evaluation script, fixtures, regression | `scripts/evaluateWorkoutPlan.js`, `tests/fixtures/workoutPlanSamples/` | ☑ |
+| **W6** | Real skeleton templates for LISS, yoga, corrective, HIIT (found by re-testing on 2026-10-08) | `workoutWeeklySkeleton.js`, `workoutStyleConfig.js`, `workoutSafetyRules.js`, `workoutPlanValidator.js` | ☑ |
 
 ---
 
@@ -300,6 +301,55 @@ chore(workout): add the workout plan evaluator and real-sample regression tests
 Add an offline evaluator for time fill, coverage, impact safety and variety,
 fixtures built from three real generated plans, and documentation of the new
 generation pipeline.
+```
+
+---
+
+## Phase W6 — Real skeleton templates for non-bodybuilding styles
+
+**Why (re-test of 2026-10-08, new `text.txt`):** after W0-W5 the bodybuilding plan is good (every session 88-90% of 90 min, leg extension + leg curl + shrug + forearm + abs present, no repeated main), but the other two scenarios expose that only the bodybuilding splits have real templates. Running `buildWeeklyWorkoutSkeleton` on the two profiles shows:
+
+- **LISS + yoga (intermediate, 60 min):** the "LISS" sessions get six generic muscle slots (legs/core/glutes/full_body) whose candidates include `box_jump`, `broad_jump`, `crossbody_mountain_climbers`, `kettlebell_swings`, `shuttle_run`, `stair_running`, `wall_ball_shot`. The generated LISS sessions contain mountain climbers and kettlebell swings; there is no continuous cardio block slot. The yoga sessions get muscle slots whose candidates are stretches and rehab drills (`pnf_hamstring_stretch`, `quad_pull_walk`, `hip_cars`, even `chaturanga_dandasana`), and the AI returned 3 yoga poses + pilates push-ups + scapula drills: 40 and 45 min of a 60 min slot (67% / 75%), "3 sets × 45 s, rest 15 s" gym-style.
+- **LISS + knee care (beginner/intermediate, knee+hip injury, plate surgery in notes; caution mode on):** a "knee care" session gets slot 1 = shoulders, slots with core/glutes/calves from unrelated pools; the "LISS" sessions 2 and 4 contain **no cardio at all** (resistance-band curls, `kettlebell_swings` offered as the first glute candidate for a hip-surgery patient, McGill crunch, suitcase carry). Only one of five sessions has a cardio machine (rowing). Only 11 cardio exercises survive the filter and they are scattered across slots (`brisk_walking` is a candidate of one shoulder slot).
+- W0 works (no jumps, mountain climbers or shadow boxing for the injured profile; the safety notes include the doctor's-approval line from the notes). Gap: ballistic hip-hinge movements (`kettlebell_swings`, snatch/clean variants) are classified `moderate` and survive caution mode.
+
+**Files:** `workoutWeeklySkeleton.js`, `workoutStyleConfig.js`, `workoutSafetyRules.js`, `workoutPlanValidator.js`, `workoutPlanFallbackCompletion.js`, tests under `tests/unit/workout/`.
+
+**Changes**
+1. **Template kinds instead of muscle slots for non-gym styles.** Add a `kind` to every slot: `cardio_block`, `pose`, `flow`, `corrective_region`, `circuit_station`, `strength` (existing). Each style maps to a template:
+   - `liss`, `walking_progression`, `couch_to_5k`, `interval_cardio`: slot 1 = **one continuous `cardio_block`** (target 20-45 min depending on `sessionMinutes`; `sets: 1`, long `durationSec`, `restSec: 0`); slots 2+ = at most 1-2 low-intensity accessories (core stability, posture, mobility). Candidates for the block come **only** from category `cardio` + discipline `cardio` (treadmill/walking, bike, elliptical, rowing, stair climber, nordic/brisk walking, arm ergometer for injuries) — a whitelist, not just a ban list. Plyometric, ballistic (`kettlebell_swings`, battle ropes, mountain climbers, burpees, box/broad jumps, shuttle runs, wall balls) and circuit-style items are excluded from LISS. Two cardio sessions in a week use different modalities.
+   - `yoga_basic`, `pilates_basic`, `stretching`, `mobility`: the session is a **flow** of 9-14 `pose` slots ordered opening → standing → balance → floor → closing, candidates only from the pose/flexibility/balance pools (24 yoga poses + pilates/mobility items); `sets: 1-2`, `durationSec: 45-90`, `restSec: 0-15`. Unilateral poses are marked in config (`warrior_pose`, `warrior_two_pose`, `warrior_three_pose`, `triangle_pose`, `extended_side_angle_pose`, `half_moon_pose`, `pigeon_pose`, `low_lunge_pose`, `tree_pose`, `eagle_pose`, `garland_pose` is bilateral) so the time estimator doubles them **without relying on the AI writing "هر طرف"**. Strength/rehab drills (`chaturanga_dandasana` excluded for beginners/wrist, pilates push-ups, band pull-aparts) are not allowed as yoga mains. If the pool has fewer poses than 2 sessions need, allow poses to repeat across sessions in a different order and report it instead of padding with unrelated drills.
+   - Corrective styles (`knee_care`, `low_back_disc`, `shoulder_care`, `neck_posture`, `kyphosis_lordosis`, `flat_feet`): slots are `corrective_region` slots tied to the style's region (knee care → quad isometrics/short-arc, glute med, hamstring, calf/ankle, balance, hip stability; shoulder care → rotator cuff, scapular, thoracic mobility, etc.); **no unrelated-region slots**. Region → muscle/pattern map in `workoutStyleConfig.js`.
+   - `hiit`, `circuit`, `functional`, `bodyweight`, `cross_training`: `circuit_station` slots (upper-push, lower, pull/posterior, core, cardio finisher) with work:rest intervals; banned mains as today, high-impact stations removed in caution mode.
+2. **Two disciplines (knee care + LISS, LISS + yoga, HIIT + knee care):** the session theme decides the template kind (a "LISS" theme session must be a `cardio_block` template, a "knee care" theme session must be `corrective_region` slots). Fix the theme/template mismatch seen in the data (session titled "LISS" without cardio; "knee care" with a shoulder slot).
+3. **Safety additions (W0):** classify ballistic movements (`swing`, `snatch`, `clean`, `slam`, `wall_ball`, `battle_rope`, `shuttle`, `broad_jump`) as `high` for caution mode and exclude them from any session of a lower-limb-injured user; for caution users the LISS block candidates are low-impact machines/walking only.
+4. **Validator (W3) additions:** a session whose theme/title is cardio must contain a cardio `durationSec` block of at least `max(15, 0.4 × sessionMinutes)` minutes (hard); yoga/stretching sessions must have ≥ 8 pose/flow items and a time fill ≥ 80% after unilateral doubling (hard, replaces the 65% floor once poses are modeled); a corrective session may not contain items outside the style's region unless in warm-up/cool-down (soft); ballistic movements in caution mode (hard).
+5. **Fallback completion (W4):** for cardio sessions complete a missing block by adding the first allowed machine/walking candidate with a default duration; for yoga complete with unused pose candidates (never with strength drills).
+
+**Tests (use the two real profiles from `text.txt` as fixtures):**
+- LISS+yoga profile: LISS sessions each have exactly one `cardio_block` slot whose candidates are cardio-category items only (no `box_jump`, `kettlebell_swings`, `crossbody_mountain_climbers`); the two LISS sessions use different modalities; yoga sessions have 9-14 pose slots with pose-only candidates, share no pose except the exempt ones, and the estimate reaches ≥ 80% of 60 min with unilateral doubling.
+- LISS+knee-care caution profile: cardio sessions contain a block from `{brisk_walking, nordic_walking, elliptical_trainer, rowing_machine, stationary bike, treadmill walking}`; knee-care sessions only have knee/hip/ankle/balance corrective slots; `kettlebell_swings` and every ballistic item are never candidates.
+- Validator: a "LISS" session without a cardio block fails; a yoga session with 3 poses fails; `kettlebell_swings` in caution mode fails; the real Test-2/Test-3 plans of 2026-10-08 fail with the right Persian issues while the real Test-1 plan still passes.
+- Regression: bodybuilding templates and all existing tests unchanged.
+
+**Checklist**
+- [x] Template kinds and style → template map (`workoutNonGymTemplates.js`, `STYLE_KIND` in `workoutStyleConfig.js`)
+- [x] Theme/template consistency for two disciplines (each session uses the template of its own theme; validator banned mains and clone policy follow the session theme)
+- [x] Ballistic exclusion in caution mode (`BALLISTIC_PATTERNS` in `workoutSafetyRules.js`, mobility items exempt)
+- [x] Validator and fallback additions
+- [x] Tests green (real profiles in `tests/fixtures/workoutPlanSamples/profiles_2026_10_08.json`)
+
+**Implementation notes / deviations from the plan above:** floors are 75% for cardio-block and pose-flow sessions, 65% for corrective, 70% otherwise (80% for yoga proved unreachable with a 24-pose catalog); a circuit session uses `round((minutes − 12) / 4.5)` stations (5-10) because 6 stations only filled ~30 of 60 minutes; if the pose pool is too small for two distinct yoga flows the skeleton sets `relaxedPoseReuse` and repeated poses become a soft issue; `filterCatalog` now also returns `disciplines` per exercise so multi-discipline sessions can pick the right pool; the pose-count rule needs at least `min(8, poseSlots)` poses; corrective coverage is checked per region (an exercise from the region's key list), not by muscle.
+
+**Commit message**
+```
+feat(workout): add real skeleton templates for LISS, yoga, corrective and HIIT sessions
+
+Use cardio-block, pose-flow, corrective-region and circuit-station slots with
+whitelisted candidate pools instead of generic muscle slots, mark unilateral
+poses for the time model, exclude ballistic movements in caution mode and
+validate that cardio and yoga sessions contain a real cardio block or pose
+flow.
 ```
 
 ---

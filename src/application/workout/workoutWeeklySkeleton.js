@@ -5,7 +5,9 @@ import {
   UNIVERSAL_EXEMPT_POSES,
   SPLIT_TEMPLATES,
   REPETITION_POLICY_BY_STYLE,
+  STYLE_KIND,
 } from './workoutStyleConfig.js';
+import { buildNonGymMainSlots, createWeekState } from './workoutNonGymTemplates.js';
 import { STYLES } from './workoutOptionsConfig.js';
 import { classifyImpact } from './workoutSafetyRules.js';
 
@@ -238,6 +240,7 @@ export function buildWeeklyWorkoutSkeleton(arg1 = {}, arg2, arg3, arg4) {
 
   // Track exercise appearances across the week
   const exerciseUseCount = new Map(); // id -> count
+  const weekState = createWeekState(); // cardio modalities / yoga pose usage across the week
   const sessionMainSets = []; // array of Sets of ids per session
 
   // Determine session plan based on disciplines / templates
@@ -301,7 +304,7 @@ export function buildWeeklyWorkoutSkeleton(arg1 = {}, arg2, arg3, arg4) {
       exerciseCounts.max
     );
 
-    const mainSlots = [];
+    let mainSlots = [];
     const usedInThisSession = new Set();
 
     const isMobilityFlexibilityFocused = [
@@ -326,7 +329,30 @@ export function buildWeeklyWorkoutSkeleton(arg1 = {}, arg2, arg3, arg4) {
       : allowedExercises;
     const sessionExerciseSource = disciplineExercises.length >= 6 ? disciplineExercises : allowedExercises;
 
+    // Non-gym styles (cardio block, pose flow, corrective region, circuit) use dedicated templates (W6).
+    const sessionKind = STYLE_KIND[sessionTheme] || null;
+    if (sessionKind) {
+      const built = buildNonGymMainSlots({
+        kind: sessionKind,
+        theme: sessionTheme,
+        allowedExercises,
+        targetMinutes,
+        level: profile.level,
+        isCautionMode,
+        exerciseUseCount,
+        occurrenceIdx: themeOccurrences[sessionTheme] ? themeOccurrences[sessionTheme] - 1 : sIdx,
+        weekState,
+        rng,
+      });
+      mainSlots = built.mainSlots;
+      built.usedIds.forEach((id) => {
+        usedInThisSession.add(id);
+        exerciseUseCount.set(id, (exerciseUseCount.get(id) || 0) + 1);
+      });
+    }
+
     // Fill slots from template or generate generic slots for the style
+    if (mainSlots.length === 0) {
     for (let slotIdx = 0; slotIdx < numMains; slotIdx++) {
       const slotSpec = templateSlots[slotIdx] || null;
       const targetMuscle = slotSpec?.muscle || null;
@@ -462,6 +488,8 @@ export function buildWeeklyWorkoutSkeleton(arg1 = {}, arg2, arg3, arg4) {
       });
     }
 
+    }
+
     sessionMainSets.push(usedInThisSession);
 
     // Warm-up slots (2-3)
@@ -497,6 +525,7 @@ export function buildWeeklyWorkoutSkeleton(arg1 = {}, arg2, arg3, arg4) {
       sessionNumber: sessionNum,
       titleSeed,
       theme: sessionTheme,
+      kind: sessionKind && mainSlots[0]?.kind ? sessionKind : null,
       targetMinutes,
       slots: {
         warmup: warmupSlots,
@@ -511,6 +540,7 @@ export function buildWeeklyWorkoutSkeleton(arg1 = {}, arg2, arg3, arg4) {
     daysPerWeek,
     targetMinutes,
     isCautionMode,
+    relaxedPoseReuse: weekState.relaxedPoseReuse,
     sessions,
   };
 }
@@ -533,11 +563,44 @@ export function formatWeeklyWorkoutSkeletonForPrompt(skeleton) {
     lines.push(`#### جلسه ${session.sessionNumber}: ${session.titleSeed} (زمان هدف: ${session.targetMinutes} دقیقه)`);
     lines.push('حرکات اصلی (Main Workouts):');
 
+    const kindNote = {
+      cardio_block: 'این یک جلسه کاردیوی تداومی است: حرکت اصلی اول باید یک بلوک ممتد باشد (sets=1، durationSec بلند، restSec=0). حرکات کمکی فقط کم‌شدت و تثبیتی باشند.',
+      pose: 'این یک جلسه جریان یوگا/کششی است: حالت‌ها را به ترتیب انتخاب کنید، sets=1 تا 2 و نگه‌داشتن ۴۵ تا ۹۰ ثانیه (برای حالت‌های یک‌طرفه برای هر طرف)، استراحت ۰ تا ۱۵ ثانیه. حرکت قدرتی یا بازتوانی جایگزین حالت‌ها نکنید.',
+      corrective_region: 'این یک جلسه اصلاحی/بازتوانی است: فقط حرکات همان ناحیه، کم‌ضربه، با کنترل و بدون درد.',
+      circuit_station: 'این یک جلسه دایره‌ای/اینتروال است: هر ایستگاه با بازه کار و استراحت مشخص و چند دور؛ پیاده‌روی حرکت اصلی نیست.',
+    }[session.slots.main.find((sl) => sl.kind && sl.kind !== 'accessory')?.kind];
+    if (kindNote) lines.push(kindNote);
+
     session.slots.main.forEach((slot, idx) => {
       const candidatesStr = slot.candidates.join('، ');
-      const muscleStr = slot.muscle ? `عضله: ${slot.muscle}` : '';
-      const subTargetStr = slot.subTarget ? ` - جایگاه: ${slot.subTarget}` : '';
-      lines.push(`  ${idx + 1}. [${muscleStr}${subTargetStr}] کاندیدهای مجاز: [${candidatesStr}] (پیشنهاد ست: ${slot.sets})`);
+      let header;
+      let suggestion = `(پیشنهاد ست: ${slot.sets})`;
+      switch (slot.kind) {
+        case 'cardio_block':
+          header = `[بلوک کاردیوی ممتد - حدود ${slot.blockMinutes} دقیقه${slot.interval ? ' - اینتروال' : ''}]`;
+          suggestion = `(sets=1، durationSec=${slot.durationSec}، restSec=0)`;
+          break;
+        case 'accessory':
+          header = `[حرکت کمکی کم‌شدت - ${slot.muscle}]`;
+          break;
+        case 'pose':
+          header = `[وضعیت ${slot.phaseLabel}]`;
+          suggestion = `(پیشنهاد: ${slot.sets} ست × ${slot.durationSec} ثانیه، استراحت ${slot.restSec} ثانیه)`;
+          break;
+        case 'corrective_region':
+          header = `[ناحیه اصلاحی: ${slot.regionLabel}]`;
+          break;
+        case 'circuit_station':
+          header = `[ایستگاه: ${slot.stationLabel}]`;
+          suggestion = `(پیشنهاد: ${slot.sets} دور × ${slot.durationSec} ثانیه کار، ${slot.restSec} ثانیه استراحت)`;
+          break;
+        default: {
+          const muscleStr = slot.muscle ? `عضله: ${slot.muscle}` : '';
+          const subTargetStr = slot.subTarget ? ` - جایگاه: ${slot.subTarget}` : '';
+          header = `[${muscleStr}${subTargetStr}]`;
+        }
+      }
+      lines.push(`  ${idx + 1}. ${header} کاندیدهای مجاز: [${candidatesStr}] ${suggestion}`);
     });
 
     lines.push('');

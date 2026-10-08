@@ -79,7 +79,7 @@ export function evaluateWorkoutPlan(profile, plan, catalogExercises = null) {
 
     const isYogaOrMobility =
       primaryStyle === 'yoga_basic' || primaryStyle === 'stretching' || primaryStyle === 'mobility';
-    const floorPct = isYogaOrMobility ? 65 : 70;
+    const floorPct = isYogaOrMobility ? 75 : 70;
 
     // Per-session time scoring (max 20 / sessionCount)
     const perSessionMaxTime = 20 / (sessionsList.length || 1);

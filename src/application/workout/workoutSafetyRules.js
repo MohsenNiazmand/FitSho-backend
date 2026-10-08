@@ -22,6 +22,25 @@ export const HIGH_IMPACT_PATTERNS = [
   'shadow_box',
 ];
 
+// Ballistic / explosive loaded movements: unsafe for lower-limb cautions even though they are not jumps.
+// Not applied to mobility/flexibility/balance items (e.g. leg swing warm-ups).
+export const BALLISTIC_PATTERNS = [
+  'swing',
+  'snatch',
+  'power_clean',
+  'hang_clean',
+  'clean_and',
+  'slam',
+  'wall_ball',
+  'shuttle',
+  'medicine_ball_throw',
+  'throw',
+  'sled_push',
+  'sled_pull',
+  'bear_crawl',
+  'lateral_shuffle',
+];
+
 export const LOW_IMPACT_PATTERNS = [
   'walking',
   'walk',
@@ -117,6 +136,11 @@ export function classifyImpact(exercise) {
 
   // Low impact: mobility/flexibility/balance category OR low impact cardio patterns
   if (LOW_IMPACT_CATEGORIES.has(category)) return 'low';
+  for (const pat of BALLISTIC_PATTERNS) {
+    if (key.includes(pat) || pattern.includes(pat)) {
+      return 'high';
+    }
+  }
   for (const pat of LOW_IMPACT_PATTERNS) {
     if (key.includes(pat) || pattern.includes(pat)) {
       return 'low';

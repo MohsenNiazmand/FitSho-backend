@@ -10,7 +10,8 @@
  */
 
 import { classifyImpact, detectLowerLimbCaution } from './workoutSafetyRules.js';
-import { BANNED_MAINS_BY_STYLE } from './workoutStyleConfig.js';
+import { BANNED_MAINS_BY_STYLE, CORRECTIVE_REGIONS } from './workoutStyleConfig.js';
+import { getSessionTimeFloorPercent } from './workoutPlanValidator.js';
 import { estimateSessionSeconds } from './workoutTimeEstimator.js';
 
 function buildDefaultPrescription(catItem, primaryStyle, level = 'beginner') {
@@ -59,7 +60,7 @@ function buildDefaultPrescription(catItem, primaryStyle, level = 'beginner') {
   return { sets: 3, reps: '10-12', restSec: 60, rpe: 7 };
 }
 
-export function isPlanCompletable({ plan, workoutProfile, allowedExercises }) {
+export function isPlanCompletable({ plan, workoutProfile, allowedExercises, skeleton = null }) {
   if (!plan || !Array.isArray(plan.sessions) || plan.sessions.length !== workoutProfile.daysPerWeek) {
     return false;
   }
@@ -75,8 +76,10 @@ export function isPlanCompletable({ plan, workoutProfile, allowedExercises }) {
   const targetMinutes = Number(workoutProfile.sessionMinutes) || 60;
   const fiftyPercentSeconds = targetMinutes * 60 * 0.5;
 
-  for (const session of plan.sessions) {
+  for (let sIdx = 0; sIdx < plan.sessions.length; sIdx++) {
+    const session = plan.sessions[sIdx];
     if (!session || typeof session !== 'object') return false;
+    const sessionBans = new Set(BANNED_MAINS_BY_STYLE[skeleton?.sessions?.[sIdx]?.theme] || [...bannedMains]);
     const warmup = Array.isArray(session.warmup) ? session.warmup : [];
     const main = Array.isArray(session.main) ? session.main : [];
     const cooldown = Array.isArray(session.cooldown) ? session.cooldown : [];
@@ -95,7 +98,7 @@ export function isPlanCompletable({ plan, workoutProfile, allowedExercises }) {
 
     // Check banned mains
     for (const item of main) {
-      if (bannedMains.has(item.exerciseId)) {
+      if (sessionBans.has(item.exerciseId)) {
         return false;
       }
     }
@@ -120,7 +123,7 @@ export function applyWorkoutPlanFallbackCompletion({
   allowedExercises,
   skeleton,
 }) {
-  if (!isPlanCompletable({ plan, workoutProfile, allowedExercises })) {
+  if (!isPlanCompletable({ plan, workoutProfile, allowedExercises, skeleton })) {
     return null;
   }
 
@@ -132,10 +135,6 @@ export function applyWorkoutPlanFallbackCompletion({
   const primaryStyle = workoutProfile.styles?.[primaryDiscipline] || primaryDiscipline;
   const bannedMains = new Set(BANNED_MAINS_BY_STYLE[primaryStyle] || []);
   const targetMinutes = Number(workoutProfile.sessionMinutes) || 60;
-  const isYogaOrMobility =
-    primaryStyle === 'yoga_basic' || primaryStyle === 'stretching' || primaryStyle === 'mobility';
-  const timeFloorPercent = isYogaOrMobility ? 0.65 : 0.7;
-  const minRequiredSeconds = targetMinutes * 60 * timeFloorPercent;
 
   // Deep clone plan
   const completedPlan = JSON.parse(JSON.stringify(plan));
@@ -145,10 +144,60 @@ export function applyWorkoutPlanFallbackCompletion({
     const skelSession = skeleton?.sessions?.[i];
     const main = session.main || [];
     const usedIdsInSession = new Set(main.map((m) => m.exerciseId));
+    const sessionTheme = skelSession?.theme || primaryStyle;
+    const sessionKind = skelSession?.kind || null;
+    const sessionBans = new Set(BANNED_MAINS_BY_STYLE[sessionTheme] || [...bannedMains]);
+    const minRequiredSeconds =
+      targetMinutes * 60 * getSessionTimeFloorPercent({ kind: sessionKind, lowIntensity: false });
+
+    // W6: template-specific completion (cardio block / pose flow) before the generic muscle-slot completion.
+    if (sessionKind === 'cardio_block' && skelSession?.slots?.main) {
+      const requiredSec = Math.max(15 * 60, Math.round(0.4 * targetMinutes * 60));
+      const cardioSec = () =>
+        main
+          .filter((m) => allowedMap.get(m.exerciseId)?.category === 'cardio' && m.durationSec > 0)
+          .reduce((sum, m) => sum + (m.sets || 1) * m.durationSec, 0);
+      for (const slot of skelSession.slots.main.filter((sl) => sl.kind === 'cardio_block')) {
+        if (cardioSec() >= requiredSec) break;
+        const candId = (slot.candidates || []).find((id) => {
+          const cat = allowedMap.get(id);
+          return cat && !usedIdsInSession.has(id) && !(isCautionMode && classifyImpact(cat) === 'high');
+        });
+        if (candId) {
+          main.push({ exerciseId: candId, sets: 1, durationSec: slot.durationSec, restSec: 0, rpe: 5, notes: 'بلوک کاردیوی ممتد با شدت ثابت و قابل صحبت‌کردن' });
+          usedIdsInSession.add(candId);
+        }
+      }
+    }
+    if (sessionKind === 'pose_flow' && skelSession?.slots?.main) {
+      const poseSlots = skelSession.slots.main.filter((sl) => sl.kind === 'pose');
+      const required = Math.min(8, poseSlots.length);
+      for (const slot of poseSlots) {
+        if (main.length >= required) break;
+        const candId = (slot.candidates || []).find((id) => allowedMap.has(id) && !usedIdsInSession.has(id));
+        if (candId) {
+          main.push({ exerciseId: candId, sets: slot.sets || 2, durationSec: slot.durationSec || 60, restSec: slot.restSec ?? 10, rpe: 4, notes: 'با تنفس عمیق و بدون درد؛ برای حالت‌های یک‌طرفه هر طرف را جداگانه نگه دارید' });
+          usedIdsInSession.add(candId);
+        }
+      }
+    }
 
     // 1. Check and fill missing skeleton slots
     if (skelSession?.slots?.main) {
       for (const slot of skelSession.slots.main) {
+        // Template slots (cardio block / pose / accessory / station / region) are completed separately.
+        if (['cardio_block', 'pose', 'accessory', 'circuit_station'].includes(slot.kind)) continue;
+        if (slot.kind === 'corrective_region') {
+          const region = (CORRECTIVE_REGIONS[skelSession.theme] || []).find((r) => r.id === slot.region);
+          if (region && !main.some((m) => region.keys.includes(m.exerciseId))) {
+            const candId = (slot.candidates || []).find((id) => allowedMap.has(id) && !usedIdsInSession.has(id));
+            if (candId) {
+              main.push({ exerciseId: candId, sets: slot.sets || 3, reps: '10-12', restSec: slot.restSec ?? 45, rpe: 5 });
+              usedIdsInSession.add(candId);
+            }
+          }
+          continue;
+        }
         if (!slot.subTarget && !slot.muscle) continue;
 
         const hasCover = main.some((m) => {
@@ -187,13 +236,13 @@ export function applyWorkoutPlanFallbackCompletion({
             const cat = allowedMap.get(id);
             if (!cat) return false;
             if (isCautionMode && classifyImpact(cat) === 'high') return false;
-            if (bannedMains.has(id)) return false;
+            if (sessionBans.has(id)) return false;
             return true;
           });
 
           if (candId) {
             const cat = allowedMap.get(candId);
-            const prescription = buildDefaultPrescription(cat, primaryStyle, workoutProfile.level);
+            const prescription = buildDefaultPrescription(cat, sessionTheme, workoutProfile.level);
             main.push({
               exerciseId: candId,
               ...prescription,
@@ -234,9 +283,9 @@ export function applyWorkoutPlanFallbackCompletion({
         const cat = allowedMap.get(id);
         if (!cat) continue;
         if (isCautionMode && classifyImpact(cat) === 'high') continue;
-        if (bannedMains.has(id)) continue;
+        if (sessionBans.has(id)) continue;
 
-        const prescription = buildDefaultPrescription(cat, primaryStyle, workoutProfile.level);
+        const prescription = buildDefaultPrescription(cat, sessionTheme, workoutProfile.level);
         main.push({
           exerciseId: id,
           ...prescription,

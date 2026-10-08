@@ -9,7 +9,19 @@ import {
   BANNED_MAINS_BY_STYLE,
   UNIVERSAL_EXEMPT_POSES,
   REPETITION_POLICY_BY_STYLE,
+  STYLE_KIND,
+  CARDIO_BLOCK_KEYS,
+  CORRECTIVE_REGIONS,
 } from './workoutStyleConfig.js';
+
+/**
+ * Minimum share of the session budget a plan session must reach, by template kind.
+ */
+export function getSessionTimeFloorPercent({ kind = null, lowIntensity = false } = {}) {
+  if (kind === 'pose_flow' || kind === 'cardio_block') return 0.75;
+  if (kind === 'corrective') return 0.65;
+  return lowIntensity ? 0.6 : 0.7;
+}
 
 /**
  * Validates a workout plan against time fill, skeleton coverage, impact safety,
@@ -82,6 +94,11 @@ export function validateWorkoutPlan({
       continue;
     }
 
+    const skelSessionForTheme = skeleton?.sessions?.[i] || null;
+    const sessionTheme = skelSessionForTheme?.theme || primaryStyle;
+    const sessionKind = skelSessionForTheme?.kind || null;
+    const sessionStyleForBans = STYLE_KIND[sessionTheme] ? sessionTheme : primaryStyle;
+
     const sessionId = rawSession.sessionId || expectedSessionId;
     if (sessionId !== expectedSessionId || Number(rawSession.sessionNumber) !== sessionNumber) {
       hardIssues.push(`جلسه ${sessionNumber}: شناسه یا شماره جلسه نامعتبر است (${sessionId}).`);
@@ -114,11 +131,49 @@ export function validateWorkoutPlan({
     }
 
     // Style banned mains check
-    const bannedMains = new Set(BANNED_MAINS_BY_STYLE[primaryStyle] || []);
+    const bannedMains = new Set(BANNED_MAINS_BY_STYLE[sessionStyleForBans] || []);
     for (const item of main) {
       const catItem = allowedMap.get(item.exerciseId);
       if (bannedMains.has(item.exerciseId)) {
-        hardIssues.push(`جلسه ${sessionNumber}: حرکت "${catItem?.name || item.exerciseId}" به عنوان حرکت اصلی برای سبک ${primaryStyle} غیرمجاز است.`);
+        hardIssues.push(`جلسه ${sessionNumber}: حرکت "${catItem?.name || item.exerciseId}" به عنوان حرکت اصلی برای سبک ${sessionStyleForBans} غیرمجاز است.`);
+      }
+    }
+
+    // W6: template-specific hard checks
+    if (sessionKind === 'cardio_block') {
+      const whitelist = new Set(CARDIO_BLOCK_KEYS[sessionTheme] || CARDIO_BLOCK_KEYS.liss);
+      const blockSlots = (skelSessionForTheme.slots?.main || []).filter((sl) => sl.kind === 'cardio_block');
+      const requiredBlockSec = Math.max(15 * 60, Math.round(0.4 * targetMinutes * 60));
+      const cardioSec = main
+        .filter((m) => allowedMap.get(m.exerciseId)?.category === 'cardio' && m.durationSec > 0)
+        .reduce((sum, m) => sum + (m.sets || 1) * m.durationSec, 0);
+      if (blockSlots.length > 0 && cardioSec < requiredBlockSec) {
+        hardIssues.push(
+          `جلسه ${sessionNumber}: این جلسه کاردیوی تداومی است اما مجموع بلوک کاردیو (${Math.round(cardioSec / 60)} دقیقه) کمتر از حداقل ${Math.round(requiredBlockSec / 60)} دقیقه است؛ یک بلوک ممتد از کاندیدهای کاردیو (durationSec بلند و restSec=0) بگذارید.`
+        );
+      }
+      for (const m of main) {
+        const catItem = allowedMap.get(m.exerciseId);
+        if (catItem?.category === 'cardio' && !whitelist.has(m.exerciseId) && classifyImpact(catItem) !== 'low') {
+          hardIssues.push(`جلسه ${sessionNumber}: حرکت "${catItem.name}" برای جلسه کاردیوی تداومی مناسب نیست (شدید یا ضربه‌ای).`);
+        }
+        if (catItem && ['plyometric'].includes(catItem.category)) {
+          hardIssues.push(`جلسه ${sessionNumber}: حرکت پلایومتریک "${catItem.name}" در جلسه کاردیوی تداومی مجاز نیست.`);
+        }
+      }
+    }
+    if (sessionKind === 'pose_flow') {
+      const poseSlotCount = (skelSessionForTheme.slots?.main || []).filter((sl) => sl.kind === 'pose').length;
+      const requiredPoses = Math.min(8, poseSlotCount);
+      if (poseSlotCount > 0 && main.length < requiredPoses) {
+        hardIssues.push(`جلسه ${sessionNumber}: جریان یوگا/کششی حداقل ${requiredPoses} حالت لازم دارد (فعلی: ${main.length}). حالت‌های بیشتری از کاندیدها اضافه کنید.`);
+      }
+    }
+    if (sessionKind === 'corrective') {
+      const regionKeys = new Set((CORRECTIVE_REGIONS[sessionTheme] || []).flatMap((r) => r.keys));
+      const outside = main.filter((m) => regionKeys.size > 0 && !regionKeys.has(m.exerciseId));
+      if (outside.length > 0) {
+        softIssues.push(`جلسه ${sessionNumber}: ${outside.length} حرکت خارج از ناحیه اصلاحی ${sessionTheme} انتخاب شده است.`);
       }
     }
 
@@ -134,10 +189,12 @@ export function validateWorkoutPlan({
     );
     const durationMinEst = Math.max(1, Math.round(totalEstSec / 60));
 
-    // Time fill checks
-    if (durationMinEst < minRequiredMinutes) {
+    // Time fill checks (floor depends on the session template kind)
+    const sessionFloorPercent = getSessionTimeFloorPercent({ kind: sessionKind, lowIntensity: isLowIntensityOrRehab });
+    const sessionMinRequired = Math.round(targetMinutes * sessionFloorPercent);
+    if (durationMinEst < sessionMinRequired) {
       hardIssues.push(
-        `جلسه ${sessionNumber}: زمان تخمینی (${durationMinEst} دقیقه) کمتر از ۷۰٪ بودجه زمانی (${targetMinutes} دقیقه) است؛ حداقل ${minRequiredMinutes} دقیقه نیاز است. یک یا دو حرکت اصلی از کاندیدها اضافه کنید.`
+        `جلسه ${sessionNumber}: زمان تخمینی (${durationMinEst} دقیقه) کمتر از ${_toPersianDigits(Math.round(sessionFloorPercent * 100))}٪ بودجه زمانی (${targetMinutes} دقیقه) است؛ حداقل ${sessionMinRequired} دقیقه نیاز است. یک یا دو حرکت اصلی از کاندیدها اضافه کنید.`
       );
     } else if (durationMinEst > maxAllowedMinutes) {
       hardIssues.push(
@@ -151,6 +208,16 @@ export function validateWorkoutPlan({
       const requiredSlots = skelSession.slots?.main || [];
 
       for (const slot of requiredSlots) {
+        // W6 template slots have their own kind-specific checks above (cardio block, pose count, region).
+        if (['cardio_block', 'pose', 'accessory', 'circuit_station'].includes(slot.kind)) continue;
+        if (slot.kind === 'corrective_region') {
+          const region = (CORRECTIVE_REGIONS[skelSession.theme] || []).find((r) => r.id === slot.region);
+          const covered = region ? main.some((m) => region.keys.includes(m.exerciseId)) : true;
+          if (!covered) {
+            hardIssues.push(`جلسه ${sessionNumber}: حرکتی برای ناحیه اصلاحی «${slot.regionLabel}» انتخاب نشده است؛ یک حرکت از کاندیدهای همین ناحیه اضافه کنید.`);
+          }
+          continue;
+        }
         if (!slot.subTarget && !slot.muscle) continue;
         if (!slot.candidates || slot.candidates.length === 0) continue;
 
@@ -211,13 +278,18 @@ export function validateWorkoutPlan({
     });
   }
 
-  // Clone check between sessions
-  const repPolicy = REPETITION_POLICY_BY_STYLE[primaryStyle] || 'single_occurrence';
+  // Clone check between sessions (policy follows the session theme when the skeleton provides it)
   for (let a = 0; a < sessionMainSets.length; a++) {
     for (let b = a + 1; b < sessionMainSets.length; b++) {
       const setA = sessionMainSets[a];
       const setB = sessionMainSets[b];
       if (setA.size === 0 || setB.size === 0) continue;
+
+      const themeA = skeleton?.sessions?.[a]?.theme || primaryStyle;
+      const themeB = skeleton?.sessions?.[b]?.theme || primaryStyle;
+      // Sessions of different themes (e.g. LISS vs knee care) naturally differ: no clone check.
+      if (themeA !== themeB) continue;
+      const repPolicy = REPETITION_POLICY_BY_STYLE[themeA] || 'single_occurrence';
 
       let intersectionCount = 0;
       for (const id of setA) {
@@ -237,7 +309,10 @@ export function validateWorkoutPlan({
       } else if (repPolicy === 'distinct_poses') {
         for (const id of setA) {
           if (setB.has(id) && !UNIVERSAL_EXEMPT_POSES.has(id)) {
-            hardIssues.push(`جلسه ${a + 1} و جلسه ${b + 1}: وضعیت یوگا "${id}" در دو جلسه تکرار شده است.`);
+            // When the pose pool is too small for two distinct flows the skeleton marks relaxedPoseReuse: soft then.
+            const message = `جلسه ${a + 1} و جلسه ${b + 1}: وضعیت یوگا "${id}" در دو جلسه تکرار شده است.`;
+            if (skeleton?.relaxedPoseReuse) softIssues.push(message);
+            else hardIssues.push(message);
           }
         }
       }
@@ -380,6 +455,10 @@ function _normalizeExerciseList(list, allowedMap, usedIds) {
   }
 
   return result;
+}
+
+function _toPersianDigits(value) {
+  return String(value).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 }
 
 function _toNumber(value, fallback = 0) {

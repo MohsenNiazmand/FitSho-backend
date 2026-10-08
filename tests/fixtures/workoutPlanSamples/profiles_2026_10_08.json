@@ -1,0 +1,47 @@
+{
+  "kneeCareLiss": {
+    "disciplines": [
+      "corrective",
+      "cardio"
+    ],
+    "styles": {
+      "cardio": "liss",
+      "corrective": "knee_care"
+    },
+    "primaryGoal": "endurance",
+    "secondaryGoal": "general_fitness",
+    "level": "intermediate",
+    "daysPerWeek": 5,
+    "sessionMinutes": 60,
+    "location": "gym",
+    "equipment": [],
+    "injuryAreas": [
+      "knee",
+      "hip"
+    ],
+    "medicalConditions": [],
+    "injuryNotes": "پلاتین توی ران و ساق پا جراحی شده و برداشته شده",
+    "painLevel": 2
+  },
+  "lissYoga": {
+    "disciplines": [
+      "cardio",
+      "flexibility"
+    ],
+    "styles": {
+      "cardio": "liss",
+      "flexibility": "yoga_basic"
+    },
+    "primaryGoal": "posture_correction",
+    "secondaryGoal": "flexibility",
+    "level": "intermediate",
+    "daysPerWeek": 4,
+    "sessionMinutes": 60,
+    "location": "gym",
+    "equipment": [],
+    "injuryAreas": [],
+    "medicalConditions": [],
+    "injuryNotes": null,
+    "painLevel": 0
+  }
+}

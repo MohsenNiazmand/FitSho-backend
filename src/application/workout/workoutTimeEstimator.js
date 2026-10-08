@@ -47,7 +47,26 @@ export function parseRepsAvg(reps) {
 /**
  * Checks whether an exercise item or catalog definition is unilateral (per side).
  */
+// Poses held on each side regardless of what the AI wrote in the notes.
+export const UNILATERAL_POSE_KEYS = new Set([
+  'warrior_pose',
+  'warrior_two_pose',
+  'warrior_three_pose',
+  'triangle_pose',
+  'extended_side_angle_pose',
+  'half_moon_pose',
+  'pigeon_pose',
+  'low_lunge_pose',
+  'tree_pose',
+  'eagle_pose',
+  'single_leg_stance',
+  'single_leg_stretch',
+]);
+
 export function isUnilateralMovement(item = {}, catalogExercise = {}) {
+  const exerciseKey = String(catalogExercise.key || catalogExercise.id || item.exerciseId || '');
+  if (UNILATERAL_POSE_KEYS.has(exerciseKey)) return true;
+
   const textsToCheck = [
     item.notes,
     item.reps,

@@ -366,3 +366,156 @@ export const SPLIT_TEMPLATES = {
     ],
   },
 };
+
+// ---------------------------------------------------------------------------
+// Non-gym session templates (Phase W6)
+// ---------------------------------------------------------------------------
+
+/** Template kind per style: how the skeleton builds the main slots of a session. */
+export const STYLE_KIND = {
+  liss: 'cardio_block',
+  walking_progression: 'cardio_block',
+  couch_to_5k: 'cardio_block',
+  interval_cardio: 'cardio_block',
+  yoga_basic: 'pose_flow',
+  pilates_basic: 'pose_flow',
+  stretching: 'pose_flow',
+  mobility: 'pose_flow',
+  knee_care: 'corrective',
+  low_back_disc: 'corrective',
+  shoulder_care: 'corrective',
+  neck_posture: 'corrective',
+  kyphosis_lordosis: 'corrective',
+  flat_feet: 'corrective',
+  hiit: 'circuit',
+  circuit: 'circuit',
+  functional: 'circuit',
+  bodyweight: 'circuit',
+  cross_training: 'circuit',
+};
+
+/** Allowed continuous-cardio modalities (whitelist) for steady-state styles. */
+export const CARDIO_BLOCK_KEYS = {
+  liss: [
+    'treadmill_running', 'zone_2_run', 'stationary_bike', 'outdoor_cycling', 'elliptical_trainer', 'rowing_machine',
+    'stair_climber', 'ski_erg', 'incline_treadmill_walk', 'brisk_walking', 'nordic_walking', 'graded_walking_program',
+    'hiking', 'freestyle_swimming', 'breaststroke', 'aqua_jogging', 'arm_ergometer',
+  ],
+  walking_progression: [
+    'brisk_walking', 'nordic_walking', 'graded_walking_program', 'incline_treadmill_walk', 'hiking', 'outdoor_cycling',
+    'stationary_bike', 'elliptical_trainer', 'aqua_jogging',
+  ],
+  couch_to_5k: ['treadmill_running', 'zone_2_run', 'brisk_walking', 'incline_treadmill_walk', 'graded_walking_program'],
+  interval_cardio: [
+    'fartlek', 'stationary_bike', 'assault_bike', 'rowing_machine', 'ski_erg', 'elliptical_trainer', 'treadmill_running',
+    'incline_treadmill_walk', 'stair_climber', 'sprint_intervals',
+  ],
+};
+
+/** Low-impact subset used for users with a lower-limb caution. */
+export const CARDIO_BLOCK_CAUTION_KEYS = new Set([
+  'brisk_walking', 'nordic_walking', 'graded_walking_program', 'incline_treadmill_walk', 'elliptical_trainer', 'stationary_bike',
+  'outdoor_cycling', 'rowing_machine', 'ski_erg', 'aqua_jogging', 'freestyle_swimming', 'breaststroke', 'hiking', 'arm_ergometer',
+]);
+
+/** Low-intensity accessories allowed next to a cardio block (core stability, posture, glutes). */
+export const CARDIO_ACCESSORY_KEYS = [
+  'dead_bug', 'bird_dog', 'plank_with_limb_lift', 'mcgill_curl_up', 'mcgill_side_plank', 'pallof_press', 'abdominal_drawing_in',
+  'glute_bridge_hold', 'marching_glute_bridge', 'banded_glute_bridge', 'band_pull_apart', 'scapular_retraction_squeeze',
+  'prone_cobra', 'superman_hold', 'wall_angels', 'standing_hip_extension_band', 'lateral_band_walk', 'single_leg_stance',
+  'bodyweight_single_leg_rdl', 'wall_push_up', 'push_up_plus', 'banded_row',
+];
+
+/** Yoga/pilates/stretching flow phases (ordered). Candidates are matched by catalog key. */
+export const POSE_PHASES = [
+  {
+    id: 'opening',
+    label: 'شروع و تنفس',
+    share: 2,
+    keys: ['cat_cow_stretch', 'childs_pose', 'sun_salutation', 'downward_facing_dog', 'sphinx_pose', 'cobra_pose', 'standing_trunk_rotation'],
+  },
+  {
+    id: 'standing',
+    label: 'ایستاده',
+    share: 4,
+    keys: ['warrior_pose', 'warrior_two_pose', 'triangle_pose', 'extended_side_angle_pose', 'chair_pose', 'low_lunge_pose', 'garland_pose', 'warrior_three_pose'],
+  },
+  {
+    id: 'balance',
+    label: 'تعادلی',
+    share: 2,
+    keys: ['tree_pose', 'eagle_pose', 'half_moon_pose', 'boat_pose', 'warrior_three_pose', 'single_leg_stance'],
+  },
+  {
+    id: 'floor',
+    label: 'زمینی و کششی',
+    share: 3,
+    keys: ['pigeon_pose', 'bridge_pose', 'locust_pose', 'happy_baby_pose', 'reclining_bound_angle_pose', 'cobra_pose', 'sphinx_pose', 'supine_spinal_twist'],
+  },
+  {
+    id: 'closing',
+    label: 'پایان و آرامش',
+    share: 1,
+    keys: ['corpse_pose', 'happy_baby_pose', 'reclining_bound_angle_pose', 'childs_pose'],
+  },
+];
+
+/** Corrective regions: which catalog keys serve each sub-target of a corrective style. */
+export const CORRECTIVE_REGIONS = {
+  knee_care: [
+    { id: 'quad_isometric', label: 'چهارسر (ایزومتریک و دامنه کوتاه)', keys: ['quad_sets', 'short_arc_quad', 'long_arc_quad', 'terminal_knee_extension', 'isometric_leg_extension_hold', 'straight_leg_raise', 'wall_sit', 'spanish_squat'] },
+    { id: 'closed_chain', label: 'زنجیره بسته کنترل‌شده', keys: ['sit_to_stand', 'chair_squat', 'step_ups_low_box', 'lateral_step_up', 'eccentric_step_down', 'wall_ball_mini_squat', 'heavy_slow_leg_press', 'decline_board_squat'] },
+    { id: 'hamstring_glute', label: 'همسترینگ و باسن', keys: ['band_hamstring_curl', 'stability_ball_leg_curl', 'glute_bridge_hold', 'marching_glute_bridge', 'banded_glute_bridge', 'bodyweight_single_leg_rdl', 'assisted_nordic_curl'] },
+    { id: 'hip_stability', label: 'ثبات لگن', keys: ['lateral_band_walk', 'monster_walk_band', 'side_lying_hip_abduction', 'banded_clamshell', 'fire_hydrant', 'hip_hike', 'donkey_kick', 'side_lying_straight_leg_raise', 'seated_banded_hip_abduction'] },
+    { id: 'calf_ankle', label: 'ساق و مچ پا', keys: ['eccentric_calf_raise', 'tibialis_raise', 'banded_ankle_dorsiflexion', 'banded_ankle_plantarflexion', 'banded_ankle_inversion_eversion'] },
+    { id: 'balance', label: 'تعادل', keys: ['single_leg_stance', 'single_leg_stance_eyes_closed', 'single_leg_balance_bosu', 'star_excursion_balance', 'tree_pose', 'warrior_pose'] },
+    { id: 'core', label: 'ثبات مرکزی', keys: ['dead_bug', 'plank_with_limb_lift', 'pallof_press', 'mcgill_curl_up', 'abdominal_drawing_in'] },
+  ],
+  low_back_disc: [
+    { id: 'core_stability', label: 'ثبات مرکزی (مک‌گیل)', keys: ['mcgill_curl_up', 'mcgill_side_plank', 'dead_bug', 'plank_with_limb_lift', 'bear_plank_hover', 'abdominal_drawing_in', 'pallof_press'] },
+    { id: 'back_extensors', label: 'بازکننده‌های ستون فقرات', keys: ['superman_hold', 'prone_alternate_arm_leg_lift', 'prone_cobra', 'locust_pose', 'bird_dog'] },
+    { id: 'glutes', label: 'باسن', keys: ['glute_bridge_hold', 'marching_glute_bridge', 'banded_glute_bridge', 'donkey_kick', 'fire_hydrant', 'banded_clamshell'] },
+    { id: 'hip_mobility', label: 'تحرک لگن', keys: ['cat_cow_stretch', 'hip_cars', 'hip_airplane', 'kneeling_hip_flexor_stretch', 'childs_pose'] },
+    { id: 'hip_stability', label: 'ثبات لگن', keys: ['lateral_band_walk', 'side_lying_hip_abduction', 'side_plank_hip_abduction', 'hip_hike'] },
+  ],
+  shoulder_care: [
+    { id: 'rotator_cuff', label: 'روتاتور کاف', keys: ['external_rotation_band', 'internal_rotation_band', 'side_lying_external_rotation', 'standing_er_towel_roll', 'banded_90_90_external_rotation', 'shoulder_isometrics'] },
+    { id: 'scapular', label: 'ثبات کتف', keys: ['scaption_raise', 'prone_ytwl_raises', 'prone_incline_y_raise', 'prone_i_raise', 'serratus_punch', 'low_row_kibler', 'lawnmower_exercise', 'robbery_exercise'] },
+    { id: 'pulling', label: 'کشش‌ها و پشت', keys: ['band_pull_apart', 'banded_row', 'scapular_retraction_squeeze', 'prone_horizontal_abduction_er'] },
+    { id: 'closed_chain', label: 'زنجیره بسته', keys: ['wall_push_up', 'push_up_plus', 'dead_hang'] },
+    { id: 'thoracic', label: 'تحرک ستون سینه‌ای', keys: ['wall_angels', 'cat_cow_stretch', 'thread_the_needle', 'open_book_rotation'] },
+  ],
+  neck_posture: [
+    { id: 'deep_neck', label: 'فلکسورهای عمقی گردن', keys: ['chin_tucks', 'banded_chin_tuck', 'craniocervical_flexion', 'deep_neck_flexor_isometrics', 'cervical_isometrics', 'prone_head_lift'] },
+    { id: 'scapular', label: 'ثبات کتف', keys: ['scapular_retraction_squeeze', 'band_pull_apart', 'prone_i_raise', 'prone_ytwl_raises', 'banded_row', 'serratus_punch'] },
+    { id: 'thoracic', label: 'تحرک قفسه سینه', keys: ['wall_angels', 'cat_cow_stretch', 'standing_chest_stretch_clasped', 'doorway_chest_stretch'] },
+  ],
+  kyphosis_lordosis: [
+    { id: 'upper_back', label: 'پشت و کتف', keys: ['prone_cobra', 'prone_ytwl_raises', 'scapular_retraction_squeeze', 'band_pull_apart', 'banded_row', 'superman_hold', 'locust_pose'] },
+    { id: 'core', label: 'ثبات مرکزی', keys: ['dead_bug', 'mcgill_curl_up', 'plank_with_limb_lift', 'abdominal_drawing_in', 'pallof_press'] },
+    { id: 'hips', label: 'باسن و لگن', keys: ['glute_bridge_hold', 'marching_glute_bridge', 'kneeling_hip_flexor_stretch', 'donkey_kick'] },
+    { id: 'mobility', label: 'تحرک ستون فقرات', keys: ['cat_cow_stretch', 'wall_angels', 'standing_chest_stretch_clasped', 'childs_pose'] },
+  ],
+  flat_feet: [
+    { id: 'foot_ankle', label: 'کف پا و مچ پا', keys: ['banded_ankle_dorsiflexion', 'banded_ankle_plantarflexion', 'banded_ankle_inversion_eversion', 'tibialis_raise', 'eccentric_calf_raise'] },
+    { id: 'balance', label: 'تعادل تک‌پا', keys: ['single_leg_stance', 'single_leg_stance_eyes_closed', 'single_leg_balance_bosu', 'star_excursion_balance'] },
+    { id: 'hip_stability', label: 'ثبات لگن', keys: ['lateral_band_walk', 'banded_clamshell', 'side_lying_hip_abduction', 'monster_walk_band', 'hip_hike'] },
+    { id: 'glutes', label: 'باسن', keys: ['glute_bridge_hold', 'marching_glute_bridge', 'banded_glute_bridge', 'bodyweight_single_leg_rdl'] },
+    { id: 'closed_chain', label: 'زنجیره بسته', keys: ['sit_to_stand', 'chair_squat', 'step_ups_low_box', 'wall_sit'] },
+  ],
+};
+
+/** Circuit stations for HIIT / circuit / functional / bodyweight / cross-training sessions. */
+export const CIRCUIT_STATIONS = [
+  { id: 'lower_body', label: 'پایین‌تنه', muscles: ['legs', 'glutes', 'calves'], categories: ['strength', 'cardio', 'plyometric'] },
+  { id: 'upper_push', label: 'بالاتنه (هل دادن)', muscles: ['chest', 'shoulders', 'arms'], categories: ['strength'] },
+  { id: 'cardio', label: 'کاردیو اینتروال', muscles: null, categories: ['cardio'] },
+  { id: 'pull_posterior', label: 'کشیدن و زنجیره خلفی', muscles: ['back', 'glutes'], categories: ['strength'] },
+  { id: 'core', label: 'مرکز بدن', muscles: ['core'], categories: ['strength', 'cardio'] },
+  { id: 'full_body', label: 'کل بدن', muscles: ['full_body'], categories: ['cardio', 'strength'] },
+];
+
+/** Keys never allowed as a circuit main (walking/rehab drills are warm-up/cool-down material). */
+export const CIRCUIT_BANNED_KEYS = new Set([
+  'brisk_walking', 'nordic_walking', 'graded_walking_program', 'backward_walking', 'stationary_cycling_rom', 'arm_ergometer',
+]);
