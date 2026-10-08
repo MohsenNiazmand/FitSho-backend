@@ -94,14 +94,14 @@ describe('W6 non-gym templates: LISS + yoga (intermediate, 60 min, no injuries)'
     }
   });
 
-  test('yoga sessions are pose flows of 9-12 poses with pose-only candidates', () => {
+  test('yoga sessions are pose flows of 9-16 poses with pose-only candidates', () => {
     const yoga = skeleton.sessions.filter((s) => s.theme === 'yoga_basic');
     expect(yoga).toHaveLength(2);
     for (const s of yoga) {
       expect(s.kind).toBe('pose_flow');
       const poses = s.slots.main.filter((sl) => sl.kind === 'pose');
       expect(poses.length).toBeGreaterThanOrEqual(9);
-      expect(poses.length).toBeLessThanOrEqual(12);
+      expect(poses.length).toBeLessThanOrEqual(16);
       expect(poses.map((p) => p.phase)).toEqual([...poses.map((p) => p.phase)].sort((a, b) => ['opening', 'standing', 'balance', 'floor', 'closing'].indexOf(a) - ['opening', 'standing', 'balance', 'floor', 'closing'].indexOf(b)));
       for (const p of poses) {
         expect(p.durationSec).toBeGreaterThanOrEqual(45);

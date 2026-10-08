@@ -104,7 +104,7 @@ export const REPETITION_POLICY_BY_STYLE = {
   bro_split: 'single_occurrence',
   push_pull_legs: 'single_or_compound_repeat',
   upper_lower: 'single_or_compound_repeat',
-  phul: 'single_occurrence',
+  phul: 'single_or_compound_repeat',
   strength_5x5: 'ab_alternation',
   full_body: 'ab_alternation',
   hiit: 'circuit_variation_40_pct',
@@ -133,6 +133,64 @@ export const REPETITION_POLICY_BY_STYLE = {
  * Slots include specific muscle, pattern, and sub-target filters (e.g. leg_extension, shrug).
  */
 export const SPLIT_TEMPLATES = {
+  phul: {
+    4: [
+      {
+        sessionNumber: 1,
+        theme: 'power_upper',
+        titleSeed: 'قدرت بالاتنه (Power Upper)',
+        requiredSlots: [
+          { role: 'main', muscle: 'chest', pattern: 'push', subTarget: 'mid_chest', sets: 4, reps: '4-6', restSec: 150 },
+          { role: 'main', muscle: 'back', pattern: 'pull', subTarget: 'horizontal_row', sets: 4, reps: '4-6', restSec: 150 },
+          { role: 'main', muscle: 'shoulders', pattern: 'push', subTarget: 'overhead_press', sets: 3, reps: '5-6', restSec: 120 },
+          { role: 'main', muscle: 'back', pattern: 'pull', subTarget: 'vertical_pull', sets: 3, reps: '5-6', restSec: 120 },
+          { role: 'main', muscle: 'arms', pattern: 'pull', subTarget: 'biceps', sets: 3, reps: '6-8', restSec: 90 },
+          { role: 'main', muscle: 'arms', pattern: 'push', subTarget: 'triceps_compound', sets: 3, reps: '6-8', restSec: 90 },
+        ],
+      },
+      {
+        sessionNumber: 2,
+        theme: 'power_lower',
+        titleSeed: 'قدرت پایین‌تنه (Power Lower)',
+        requiredSlots: [
+          { role: 'main', muscle: 'legs', pattern: 'squat', subTarget: 'quads_compound', sets: 4, reps: '4-6', restSec: 180 },
+          { role: 'main', muscle: 'glutes', pattern: 'hinge', subTarget: 'hamstrings_hinge', sets: 4, reps: '5-6', restSec: 150 },
+          { role: 'main', muscle: 'legs', pattern: 'lunge', subTarget: 'quads_lunge', sets: 3, reps: '6-8', restSec: 90 },
+          { role: 'main', muscle: 'calves', pattern: 'squat', subTarget: 'calves', sets: 4, reps: '6-8', restSec: 75 },
+          { role: 'main', muscle: 'core', pattern: 'core', subTarget: 'abs', sets: 3, reps: '8-10', restSec: 60 },
+        ],
+      },
+      {
+        sessionNumber: 3,
+        theme: 'hypertrophy_upper',
+        titleSeed: 'هیپرتروفی بالاتنه (Hypertrophy Upper)',
+        requiredSlots: [
+          { role: 'main', muscle: 'chest', pattern: 'push', subTarget: 'upper_chest', sets: 4, reps: '8-12', restSec: 75 },
+          { role: 'main', muscle: 'back', pattern: 'pull', subTarget: 'vertical_pull', sets: 4, reps: '8-12', restSec: 75 },
+          { role: 'main', muscle: 'shoulders', pattern: 'push', subTarget: 'lateral_raise', sets: 3, reps: '10-15', restSec: 60 },
+          { role: 'main', muscle: 'back', pattern: 'pull', subTarget: 'horizontal_row', sets: 3, reps: '8-12', restSec: 75 },
+          { role: 'main', muscle: 'chest', pattern: 'push', subTarget: 'fly', sets: 3, reps: '12-15', restSec: 60 },
+          { role: 'main', muscle: 'arms', pattern: 'pull', subTarget: 'biceps', sets: 3, reps: '10-12', restSec: 60 },
+          { role: 'main', muscle: 'arms', pattern: 'push', subTarget: 'triceps_isolation', sets: 3, reps: '10-12', restSec: 60 },
+        ],
+      },
+      {
+        sessionNumber: 4,
+        theme: 'hypertrophy_lower',
+        titleSeed: 'هیپرتروفی پایین‌تنه (Hypertrophy Lower)',
+        requiredSlots: [
+          { role: 'main', muscle: 'legs', pattern: 'squat', subTarget: 'quads_compound', sets: 4, reps: '8-12', restSec: 90 },
+          { role: 'main', muscle: 'legs', pattern: 'hinge', subTarget: 'leg_extension', sets: 3, reps: '10-15', restSec: 60 },
+          { role: 'main', muscle: 'glutes', pattern: 'hinge', subTarget: 'hamstrings_hinge', sets: 3, reps: '8-12', restSec: 75 },
+          { role: 'main', muscle: 'legs', pattern: 'hinge', subTarget: 'leg_curl', sets: 3, reps: '10-15', restSec: 60 },
+          { role: 'main', muscle: 'legs', pattern: 'lunge', subTarget: 'quads_lunge', sets: 3, reps: '10-12', restSec: 75 },
+          { role: 'main', muscle: 'calves', pattern: 'squat', subTarget: 'calves', sets: 4, reps: '12-15', restSec: 45 },
+          { role: 'main', muscle: 'core', pattern: 'core', subTarget: 'abs', sets: 3, reps: '12-15', restSec: 45 },
+        ],
+      },
+    ],
+  },
+
   bro_split: {
     3: [
       {

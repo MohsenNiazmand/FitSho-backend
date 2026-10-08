@@ -260,3 +260,46 @@ describe('interval cardio, pilates and accessory rotation (remaining E2E notes)'
     expect(all.size).toBeGreaterThanOrEqual(6);
   });
 });
+
+describe('Round 2 findings: PHUL template, beginner yoga size, legacy elite level', () => {
+  test('PHUL: power/hypertrophy upper and lower days keep their muscle groups with power vs volume prescriptions', async () => {
+    const profile = { ...base, disciplines: ['bodybuilding'], styles: { bodybuilding: 'phul' }, primaryGoal: 'muscle_gain', level: 'advanced', daysPerWeek: 4, sessionMinutes: 75 };
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(5) });
+    expect(skeleton.sessions.map((s) => s.theme)).toEqual(['power_upper', 'power_lower', 'hypertrophy_upper', 'hypertrophy_lower']);
+    for (const s of skeleton.sessions.filter((x) => x.theme.endsWith('lower'))) {
+      for (const slot of s.slots.main) expect(['legs', 'glutes', 'calves', 'core']).toContain(slot.muscle);
+    }
+    for (const s of skeleton.sessions.filter((x) => x.theme.endsWith('upper'))) {
+      for (const slot of s.slots.main) expect(['chest', 'back', 'shoulders', 'arms']).toContain(slot.muscle);
+    }
+    const power = skeleton.sessions[0].slots.main[0];
+    const volume = skeleton.sessions[2].slots.main[0];
+    expect(power.reps).toBe('4-6');
+    expect(power.restSec).toBeGreaterThanOrEqual(120);
+    expect(volume.reps).toBe('8-12');
+    expect(volume.restSec).toBeLessThanOrEqual(90);
+    const result = validateWorkoutPlan({ rawPlan: idealPlan(skeleton), workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(result.hardIssues).toEqual([]);
+  });
+
+  test.each([
+    ['beginner', 45],
+    ['beginner', 60],
+    ['intermediate', 60],
+    ['advanced', 75],
+  ])('single-discipline yoga flow for a %s user of %i minutes reaches the 75%% floor (R2-U2-C was a 502)', async (level, minutes) => {
+    const profile = { ...base, disciplines: ['flexibility'], styles: { flexibility: 'yoga_basic' }, primaryGoal: 'flexibility', level, daysPerWeek: 3, sessionMinutes: minutes, location: 'home', equipment: ['mat'] };
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(7) });
+    const result = validateWorkoutPlan({ rawPlan: idealPlan(skeleton), workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(result.hardIssues.filter((i) => i.includes('زمان تخمینی'))).toEqual([]);
+  });
+
+  test('advanced-only exercises are never offered to beginners, even for rows that still carry the removed "elite" level', async () => {
+    const beginner = { ...base, disciplines: ['bodybuilding'], styles: { bodybuilding: 'full_body' }, level: 'beginner', daysPerWeek: 2, sessionMinutes: 45, location: 'home', equipment: ['dumbbell', 'bench', 'resistance_band'] };
+    const allowed = await filterCatalog(beginner);
+    expect(allowed.some((e) => e.id === 'nordic_hamstring_curl')).toBe(false);
+    expect(allowed.some((e) => e.id === 'depth_jump' || e.id === 'muscle_up')).toBe(false);
+  });
+});

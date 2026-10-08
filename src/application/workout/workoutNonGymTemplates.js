@@ -159,10 +159,16 @@ function holdSecondsForLevel(level) {
 }
 
 function buildPoseFlowSlots({ theme, targetMinutes, level, ctx, weekState, usedInThisSession }) {
-  // Minutes per flow item: yoga holds are doubled for unilateral poses (~4.2), pilates reps (~3.8), short stretches (~2.7).
-  const minutesPerItem = theme === 'yoga_basic' ? 4.2 : theme === 'pilates_basic' ? 3.8 : 2.7;
-  const n = Math.min(theme === 'stretching' || theme === 'mobility' ? 14 : 12, Math.max(6, Math.round((targetMinutes - 10) / minutesPerItem)));
+  // Items needed to fill the budget minus warm-up/cool-down (~9 min). Minutes per item are calibrated against the
+  // time model on real catalog picks (about 40% of yoga poses are held on each side and counted twice).
   const hold = holdSecondsForLevel(level);
+  const minutesPerItem =
+    theme === 'yoga_basic'
+      ? { beginner: 3.8, intermediate: 3.6, advanced: 4.3 }[level] ?? 3.8
+      : theme === 'pilates_basic'
+        ? 4.1
+        : 3.4;
+  const n = Math.min(16, Math.max(6, Math.round((targetMinutes - 9) / minutesPerItem)));
 
   let phases;
   if (theme === 'yoga_basic') {
@@ -209,7 +215,7 @@ function buildPoseFlowSlots({ theme, targetMinutes, level, ctx, weekState, usedI
       // Pilates movements are repetition based ("the hundred", roll-up...): reps instead of 60-second holds.
       const prescription = theme === 'pilates_basic'
         ? { sets: 3, reps: '10-12', restSec: 20 }
-        : { sets: 2, durationSec: hold, restSec: 10 };
+        : { sets: level === 'beginner' ? 3 : 2, durationSec: hold, restSec: 10 }; // beginners hold shorter, so more rounds fill the session
       mainSlots.push({
         role: 'main',
         kind: 'pose',

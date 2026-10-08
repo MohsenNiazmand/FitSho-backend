@@ -26,7 +26,9 @@ export const LEVEL_HIERARCHY = {
   beginner: 1,
   intermediate: 2,
   advanced: 3,
+  elite: 3, // legacy alias of advanced (the level was removed; kept so unmigrated rows never widen access)
 };
+const LEGACY_LEVEL_RANK = 3;
 
 export const ALWAYS_AVAILABLE_EQUIPMENT = new Set(['none', 'bodyweight']);
 export const WARMUP_CATEGORIES = new Set(['mobility']);
@@ -98,8 +100,10 @@ export async function filterCatalog({
 
     // 2. Level check (hierarchical: exercise minimum required level must not exceed user's level rank)
     if (exercise.levels && exercise.levels.length > 0) {
+      // Unknown (legacy) level values never widen access: an unmigrated "elite" counts as advanced, anything
+      // else unknown as the strictest level, so advanced-only exercises are not offered to beginners.
       const minExerciseLevel = Math.min(
-        ...exercise.levels.map((l) => LEVEL_HIERARCHY[l] ?? 1)
+        ...exercise.levels.map((l) => LEVEL_HIERARCHY[l] ?? LEGACY_LEVEL_RANK)
       );
       if (minExerciseLevel > userLevelRank) {
         return false;

@@ -1,25 +1,43 @@
-# Workout Plan E2E Test Plan — 5 test users × 3 scenarios
+# Workout Plan E2E Test Plan — Round 2 (after the fixes of commits `f7ff42a` and `1c4d268`)
 
-> **For AI agents:** Read this whole file first. Execute the plan against the **local** backend (`http://localhost:3000`), create the five test accounts through the real API, generate the workout plans exactly as listed and record **every request and response** in `../text.txt` (path from this file: `/mnt/D/projects/mine/fitSho/text.txt`). Do not change application code, do not run `git commit`/`git push`, do not start/stop the user's server, do not touch the database directly. After recording, stop and report; the owner will ask for the analysis.
-> The flows below mirror what the Flutter app does: onboarding (OTP login → name → diet profile) and then the workout profile wizard (disciplines → styles/level → goals → conditions → injuries) followed by plan generation.
+> **For AI agents:** Read this whole file first. Execute the plan against the **local** backend (`http://localhost:3000`) with the five existing test accounts, generate the workout plans exactly as listed and record **only what section 7 allows** in `/mnt/D/projects/mine/fitSho/text.txt`. Do not change application code, do not run `git commit`/`git push`, do not start/stop the user's server, do not touch the database directly. After recording, stop and report; the owner will ask for the analysis.
+> The flows mirror the Flutter app: onboarding (OTP login → name → diet profile) then the workout-profile wizard and plan generation.
+
+## 0. Where Round 1 ended (context)
+
+Round 1 (15 scenarios, 2026-10-08) produced 13 plans and two HTTP 502 (`U4-B` strength 5x5 too long, `U5-A` upper/lower repetition rule). The backend was fixed afterwards: repetition policy by style, a real 5x5 template, split templates inside two-discipline plans, corrective session sizing for short budgets, unique titles, trimming of over-long plans, run/walk interval rounds for Couch-to-5K and interval cardio, repetition-based pilates, rotating cardio accessories. Round 2 re-tests exactly those cases and adds coverage that Round 1 did not exercise (PHUL, 5-day bro split, 6-day PPL, 90-minute and 4-day 5x5, home bodybuilding, shoulder-care, single-discipline yoga, cross-training).
+
+Remaining workout quota of the accounts at the end of Round 1 (`remaining_full_generations`): **U1 0, U2 0, U3 0, U4 1, U5 1** (failed generations did not consume quota).
 
 ## 1. Hard limits and rules
 
-- **Quota:** each user may generate at most **3 full workout plans per 7 days** (`remaining_full_generations` in the generate response). This plan uses exactly 3 scenarios per user, so there is **no spare generation**. Never re-run a scenario that returned HTTP 201.
-- A failed generation (HTTP 502/5xx from the AI) does **not** consume quota: retry that scenario **once** after 20 s. If it fails twice, record both failures and continue with the next scenario.
-- If a response is 429 (`RATE_LIMIT_EXCEEDED`) record it and skip the remaining scenarios of that user. To reset quotas for a user (only if the owner asked for a re-run): admin login (`POST /api/v1/admin/auth/login`, credentials from the owner's `.env`/seed, never print them) then `POST /api/v1/admin/users/:id/reset-quotas`.
-- Order inside a user: diet profile (once) → scenario A → B → C. Each scenario = `PUT /workout-profile` then `POST /workout-plans/generate`. Each new generation archives the previous active plan (that is expected).
-- Run users **sequentially** (AI calls take 15-60 s each); do not parallelize.
-- Preserve the previous `text.txt`: copy it to `../text_backup_2026-10-08.txt` before writing (never delete it).
+- **Quota:** each user may generate at most **3 full workout plans per 7 days**. Round 2 uses exactly 3 scenarios per user, so **reset the workout quota of all five users before starting** (section 2). Never re-run a scenario that returned HTTP 201.
+- A failed generation (HTTP 502/5xx) does **not** consume quota: retry that scenario **once** after 20 s; if it fails twice, record both failures and continue.
+- HTTP 429 (`RATE_LIMIT_EXCEEDED`) → record it and skip the remaining scenarios of that user.
+- Order inside a user: scenario A → B → C. Each scenario = `PUT /workout-profile` then `POST /workout-plans/generate`. Each new generation archives the previous active plan (expected).
+- Run users **sequentially** (AI calls take 10-40 s each); no parallel calls.
+- Preserve the previous results: copy the current `text.txt` to `/mnt/D/projects/mine/fitSho/text_run1_2026-10-08.txt` (never delete or overwrite an existing backup; `text_backup_2026-10-08.txt` also exists and must stay).
 
-## 2. Prerequisites check (stop if any fails)
+## 2. Prerequisites (stop if any step fails)
 
 ```bash
 BASE=http://localhost:3000
-curl -s $BASE/health                     # expect {"status":"UP",... "database":"UP"}
+curl -s $BASE/health      # expect {"status":"UP",... "database":"UP"}
 ```
-- The server must run with `NODE_ENV=development` (the repo `.env` does). In this mode OTP verification accepts the fixed code **`123456`** (`DEV_OTP` in `AuthService.js`); if `SMS_IR_SANDBOX_API_KEY` is empty the code is also `123456` (noop mode). If verify returns `INVALID_OTP`, stop and report.
-- Optional: if the owner's server terminal shows the `AI PROMPT LOG (DEV)` blocks, ask the owner to paste them; otherwise skip (you cannot read another process' terminal).
+
+1. The server runs with `NODE_ENV=development`; OTP verification accepts the fixed code **`123456`**. If verify returns `INVALID_OTP`, stop and report.
+2. **Reset the workout quota of the five users** (the owner approved this for Round 2). Admin credentials come from the owner (env/seed) — never print them, never write them into any file:
+   ```bash
+   ADMIN_TOKEN=$(curl -s -X POST $BASE/api/v1/admin/auth/login -H 'Content-Type: application/json' \
+     -d "{\"mobile\":\"$ADMIN_MOBILE\",\"password\":\"$ADMIN_PASSWORD\",\"deviceId\":\"e2e-admin\"}" | jq -r '.accessToken // .data.accessToken')
+   # find user ids by mobile
+   curl -s "$BASE/api/v1/admin/users?search=0999999991" -H "Authorization: Bearer $ADMIN_TOKEN" | jq '.data.items // .items'
+   # reset ONLY the workout quota of each of the five users
+   curl -s -X POST $BASE/api/v1/admin/users/<USER_ID>/reset-quotas -H "Authorization: Bearer $ADMIN_TOKEN" \
+     -H 'Content-Type: application/json' -d '{"target":"workout"}'
+   ```
+   If admin credentials are not available, ask the owner; **do not guess passwords**. Without a reset only `U4-A` and `U5-A` below can run (U4 and U5 have one generation left); say so in the report.
+3. Verify the reset: after login, `GET /api/v1/workout-plans` shows `remaining_full_generations: 3` for each user (that field also appears in the generate response; if it is missing from GET, check it on the first generate response instead).
 
 ## 3. API reference (all JSON, `Content-Type: application/json`)
 
@@ -29,123 +47,123 @@ Authenticated calls need `Authorization: Bearer <accessToken>`. Success envelope
 |---|---|---|
 | Health | `GET /health` | — |
 | Request OTP | `POST /api/v1/auth/otp/request` | `{ "mobileNumber": "09999999919", "deviceId": "e2e-device-19" }` |
-| Verify OTP (creates the account on first login) | `POST /api/v1/auth/otp/verify` | `{ "mobileNumber": "09999999919", "otpCode": "123456", "deviceId": "e2e-device-19" }` → `accessToken`, `refreshToken` |
-| Set display name (onboarding name step) | `PATCH /api/v1/auth/me` | `{ "name": "..." }` |
-| Current user | `GET /api/v1/auth/me` | — |
-| Diet options | `GET /api/v1/diet-profile/options` | goals, activity levels, genders, preferences |
-| **Create diet profile** (required before any workout profile) | `PUT /api/v1/diet-profile` | see §4 |
-| Workout options | `GET /api/v1/workout-profile/options` | disciplines, styles (`minDays/maxDays/recommendedDays/levels`), goals, levels, equipment, injuryAreas, medicalConditions |
-| **Save workout profile** (wizard) | `PUT /api/v1/workout-profile` | see §5; returns `shouldRegeneratePlan` |
-| Read workout profile | `GET /api/v1/workout-profile` | — |
+| Verify OTP | `POST /api/v1/auth/otp/verify` | `{ "mobileNumber": "09999999919", "otpCode": "123456", "deviceId": "e2e-device-19" }` → `accessToken` |
+| Diet profile | `GET /api/v1/diet-profile` | already created in Round 1; if a user has none (`404`), create it with the body of section 4 via `PUT /api/v1/diet-profile` |
+| **Save workout profile** | `PUT /api/v1/workout-profile` | body per scenario (section 5); returns `shouldRegeneratePlan` |
 | **Generate plan** | `POST /api/v1/workout-plans/generate` | no body; 201 with `sessions`, `remaining_full_generations`, `remaining_exercise_swaps` |
-| Active plan | `GET /api/v1/workout-plans` | — |
-| History | `GET /api/v1/workout-plans/history?page=1&limit=10` | — |
-| Swap one exercise (optional, 5/day) | `POST /api/v1/workout-plans/:id/swap-exercise` | `{ "sessionId": "session_1", "itemId": "<itemId>" }` — only for U1-A as a smoke check |
-| Admin quota reset (only on request) | `POST /api/v1/admin/auth/login`, `POST /api/v1/admin/users/:id/reset-quotas` | needs admin token |
+| Admin | `POST /api/v1/admin/auth/login`, `GET /api/v1/admin/users?search=`, `POST /api/v1/admin/users/:id/reset-quotas` | only for the quota reset |
 
-Error shapes to expect: `422 MEDICAL_REFERRAL_REQUIRED` (heart condition / pregnancy / recent surgery selected or pain ≥ 7), `400 ValidationError` (profile rules), `502` (AI failure), `429` (quota).
+Errors to expect: `422 MEDICAL_REFERRAL_REQUIRED` (heart condition/pregnancy/recent surgery or pain ≥ 7), `400` validation, `502` AI/validation failure (the message lists the failed hard checks — record it fully), `429` quota.
 
-### Helper (bash + curl + jq)
+### Helper (bash + curl + jq) — quiet by default
 
 ```bash
 BASE=http://localhost:3000
 OUT=/mnt/D/projects/mine/fitSho/text.txt
 
-login() { # $1 mobile  $2 deviceId  -> prints access token
+login() { # $1 mobile  $2 deviceId -> prints access token (nothing is written to $OUT)
   curl -s -X POST $BASE/api/v1/auth/otp/request -H 'Content-Type: application/json' \
     -d "{\"mobileNumber\":\"$1\",\"deviceId\":\"$2\"}" >/dev/null
   curl -s -X POST $BASE/api/v1/auth/otp/verify -H 'Content-Type: application/json' \
     -d "{\"mobileNumber\":\"$1\",\"otpCode\":\"123456\",\"deviceId\":\"$2\"}" | jq -r .accessToken
 }
 
-call() { # $1 METHOD $2 path $3 token [$4 json body]  -> appends request/response to $OUT, prints HTTP code
-  local start=$(date +%s%3N)
-  local tmp=$(mktemp)
-  local code=$(curl -s -o "$tmp" -w '%{http_code}' -X "$1" "$BASE$2" \
-    -H "Authorization: Bearer $3" -H 'Content-Type: application/json' ${4:+-d "$4"})
+# $1 METHOD $2 path $3 token $4 json body (optional) $5 "full" to record the response body (default: status only)
+call() {
+  local start=$(date +%s%3N); local tmp=$(mktemp)
+  local code=$(curl -s -o "$tmp" -w '%{http_code}' -X "$1" "$BASE$2" -H "Authorization: Bearer $3" \
+    -H 'Content-Type: application/json' ${4:+-d "$4"})
   local ms=$(( $(date +%s%3N) - start ))
-  { echo "--- REQUEST: $1 $2  (HTTP $code, ${ms} ms) ---"; [ -n "$4" ] && echo "$4" | jq .; echo "--- RESPONSE ---"; jq . "$tmp" 2>/dev/null || cat "$tmp"; echo; } >> "$OUT"
-  rm -f "$tmp"; echo "$code"
+  { echo "--- $1 $2  (HTTP $code, ${ms} ms) ---"
+    [ -n "$4" ] && { echo "REQUEST:"; echo "$4" | jq -c .; }
+    if [ "$5" = "full" ] || [ "$code" -ge 400 ]; then echo "RESPONSE:"; jq . "$tmp" 2>/dev/null || cat "$tmp"; fi
+    echo; } >> "$OUT"
+  cp "$tmp" /tmp/last_response.json; rm -f "$tmp"; echo "$code"
 }
 ```
-(Run each user in its own shell block; the helper only appends to `text.txt`.)
+(Responses of calls other than the generate call are **not** stored unless they are errors; see section 7.)
 
-## 4. Test users and their diet profiles (onboarding)
+## 4. Users (diet profiles already exist; shown only for re-creation)
 
-`deviceId` must be the same for request and verify of a user; use `e2e-device-<last two digits>`. Meal slots keep their defaults (breakfast, lunch, dinner enabled). `exerciseType`/`exerciseDaysPerWeek` are **required when `doesExercise` is true and must be omitted when false**. Use only available dietary preferences (`vegan`, `vegetarian`, `halal`, `gluten_free`, `dairy_free`).
+`deviceId` = `e2e-device-<last two digits>`. Meal slots keep defaults.
 
-| User | Mobile | Name | Diet profile body |
-|---|---|---|---|
-| U1 | 09999999919 | تست یک | `{"age":28,"heightCm":178,"weightKg":82,"gender":"male","job":"برنامه‌نویس","goal":"muscle_gain","activityLevel":"moderate","doesExercise":true,"exerciseType":"بدنسازی","exerciseDaysPerWeek":4,"dietaryPreferences":[],"allergiesNotes":null}` |
-| U2 | 09999999929 | تست دو | `{"age":31,"heightCm":165,"weightKg":68,"gender":"female","job":"کارمند","goal":"weight_loss","activityLevel":"light","doesExercise":true,"exerciseType":"تمرین در خانه","exerciseDaysPerWeek":3,"dietaryPreferences":[],"allergiesNotes":null}` |
-| U3 | 09999999939 | تست سه | `{"age":52,"heightCm":172,"weightKg":95,"gender":"male","job":"بازنشسته","goal":"weight_loss","activityLevel":"sedentary","doesExercise":false,"dietaryPreferences":[],"allergiesNotes":null}` |
-| U4 | 09999999949 | تست چهار | `{"age":24,"heightCm":168,"weightKg":58,"gender":"female","job":"دانشجو","goal":"fitness","activityLevel":"moderate","doesExercise":true,"exerciseType":"پیلاتس و کاردیو","exerciseDaysPerWeek":4,"dietaryPreferences":[],"allergiesNotes":null}` |
-| U5 | 09999999959 | تست پنج | `{"age":35,"heightCm":180,"weightKg":78,"gender":"male","job":"مهندس","goal":"maintenance","activityLevel":"active","doesExercise":true,"exerciseType":"بدنسازی و فانکشنال","exerciseDaysPerWeek":4,"dietaryPreferences":[],"allergiesNotes":null}` |
+| User | Mobile | Diet profile body (only if missing) |
+|---|---|---|
+| U1 | 09999999919 | `{"age":28,"heightCm":178,"weightKg":82,"gender":"male","job":"برنامه‌نویس","goal":"muscle_gain","activityLevel":"moderate","doesExercise":true,"exerciseType":"بدنسازی","exerciseDaysPerWeek":4,"dietaryPreferences":[],"allergiesNotes":null}` |
+| U2 | 09999999929 | `{"age":31,"heightCm":165,"weightKg":68,"gender":"female","job":"کارمند","goal":"weight_loss","activityLevel":"light","doesExercise":true,"exerciseType":"تمرین در خانه","exerciseDaysPerWeek":3,"dietaryPreferences":[],"allergiesNotes":null}` |
+| U3 | 09999999939 | `{"age":52,"heightCm":172,"weightKg":95,"gender":"male","job":"بازنشسته","goal":"weight_loss","activityLevel":"sedentary","doesExercise":false,"dietaryPreferences":[],"allergiesNotes":null}` |
+| U4 | 09999999949 | `{"age":24,"heightCm":168,"weightKg":58,"gender":"female","job":"دانشجو","goal":"fitness","activityLevel":"moderate","doesExercise":true,"exerciseType":"پیلاتس و کاردیو","exerciseDaysPerWeek":4,"dietaryPreferences":[],"allergiesNotes":null}` |
+| U5 | 09999999959 | `{"age":35,"heightCm":180,"weightKg":78,"gender":"male","job":"مهندس","goal":"maintenance","activityLevel":"active","doesExercise":true,"exerciseType":"بدنسازی و فانکشنال","exerciseDaysPerWeek":4,"dietaryPreferences":[],"allergiesNotes":null}` |
 
-## 5. Workout scenarios (3 per user = 15 generations)
+## 5. Round 2 scenarios (15 = 3 per user)
 
-All scenarios were checked against the config rules: style level/day ranges (single discipline: the style's `minDays-maxDays`; two disciplines: 2-6), goal ↔ discipline compatibility, at most 2 disciplines, at most 2 injury areas, `painLevel` must be 0 when `injuryAreas` is empty, `sessionMinutes` 10-180. Common fields not repeated below: `medicalConditions: []`, `injuryNotes: null`, `painLevel: 0`, `injuryAreas: []`, `secondaryGoal: null` unless listed.
+Common fields not repeated: `medicalConditions: []`, `injuryNotes: null`, `painLevel: 0`, `injuryAreas: []`, `equipment: []` (gym = all gym equipment), `secondaryGoal: null` unless listed. All bodies were checked against the config rules (style level/day ranges, goal ↔ discipline compatibility, ≤ 2 disciplines, ≤ 2 injury areas, `painLevel` 0 when no injury area).
 
-| ID | User | Title | Workout profile body (`PUT /api/v1/workout-profile`) | What it tests |
+Legend of "Retest" = case that failed or was weak in Round 1; "New" = not covered in Round 1.
+
+| ID | User | Title | `PUT /api/v1/workout-profile` body | What it verifies |
 |---|---|---|---|---|
-| U1-A | 09999999919 | Advanced bro split, 3 d, 90 min | `{"disciplines":["bodybuilding"],"styles":{"bodybuilding":"bro_split"},"primaryGoal":"muscle_gain","secondaryGoal":null,"level":"advanced","daysPerWeek":3,"sessionMinutes":90,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Regression of the good case: time fill ≥ 70%, leg extension/curl, traps, forearms, abs |
-| U1-B | 09999999919 | PPL, 5 d, 75 min | `{"disciplines":["bodybuilding"],"styles":{"bodybuilding":"push_pull_legs"},"primaryGoal":"muscle_gain","secondaryGoal":"strength","level":"intermediate","daysPerWeek":5,"sessionMinutes":75,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Repeating split cycle, compound repeats policy, goal priority |
-| U1-C | 09999999919 | Bodybuilding + HIIT, 5 d, 60 min | `{"disciplines":["bodybuilding","fitness"],"styles":{"bodybuilding":"push_pull_legs","fitness":"hiit"},"primaryGoal":"muscle_gain","secondaryGoal":"fat_loss","level":"intermediate","daysPerWeek":5,"sessionMinutes":60,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Two-discipline theme alternation, circuit template, distinct titles |
-| U2-A | 09999999929 | Home circuit, 3 d, 45 min | `{"disciplines":["fitness"],"styles":{"fitness":"circuit"},"primaryGoal":"fat_loss","secondaryGoal":null,"level":"beginner","daysPerWeek":3,"sessionMinutes":45,"location":"home","equipment":["dumbbell","resistance_band","mat"],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Home equipment filter, circuit stations, beginner volume |
-| U2-B | 09999999929 | Bodyweight only, 4 d, 30 min | `{"disciplines":["fitness"],"styles":{"fitness":"bodyweight"},"primaryGoal":"fat_loss","secondaryGoal":"general_fitness","level":"beginner","daysPerWeek":4,"sessionMinutes":30,"location":"home","equipment":["none"],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | No-equipment pool, short session counts (3-4 movements) |
-| U2-C | 09999999929 | HIIT + Yoga, 4 d, 45 min | `{"disciplines":["fitness","flexibility"],"styles":{"fitness":"hiit","flexibility":"yoga_basic"},"primaryGoal":"fat_loss","secondaryGoal":"flexibility","level":"intermediate","daysPerWeek":4,"sessionMinutes":45,"location":"home","equipment":["mat"],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Circuit + pose-flow templates together, home, 45-minute flow size |
-| U3-A | 09999999939 | Walking progression, 3 d, 30 min | `{"disciplines":["cardio"],"styles":{"cardio":"walking_progression"},"primaryGoal":"general_fitness","secondaryGoal":null,"level":"beginner","daysPerWeek":3,"sessionMinutes":30,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":["hypertension"],"injuryNotes":null,"painLevel":0}` | Cardio-block for an older obese user, hypertension (allowed, no referral) |
-| U3-B | 09999999939 | Disc care + LISS, 4 d, 45 min | `{"disciplines":["corrective","cardio"],"styles":{"corrective":"low_back_disc","cardio":"liss"},"primaryGoal":"pain_relief","secondaryGoal":"fat_loss","level":"beginner","daysPerWeek":4,"sessionMinutes":45,"location":"gym","equipment":[],"injuryAreas":["low_back_disc"],"medicalConditions":["hypertension"],"injuryNotes":"دیسک کمر دارم و گاهی درد به پا می‌زند","painLevel":3}` | Corrective low-back template, caution mode, safety notes |
-| U3-C | 09999999939 | Knee care + Mobility, 5 d, 30 min | `{"disciplines":["corrective","flexibility"],"styles":{"corrective":"knee_care","flexibility":"mobility"},"primaryGoal":"pain_relief","secondaryGoal":"flexibility","level":"beginner","daysPerWeek":5,"sessionMinutes":30,"location":"gym","equipment":[],"injuryAreas":["knee"],"medicalConditions":[],"injuryNotes":"چند سال پیش منیسک زانو را عمل کردم","painLevel":2}` | Free-text surgery note → caution mode, short corrective sessions |
-| U4-A | 09999999949 | Full body, 3 d, 60 min | `{"disciplines":["bodybuilding"],"styles":{"bodybuilding":"full_body"},"primaryGoal":"general_fitness","secondaryGoal":null,"level":"beginner","daysPerWeek":3,"sessionMinutes":60,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Full-body A/B repetition policy, beginner female |
-| U4-B | 09999999949 | Strength 5x5, 3 d, 60 min | `{"disciplines":["bodybuilding"],"styles":{"bodybuilding":"strength_5x5"},"primaryGoal":"strength","secondaryGoal":null,"level":"intermediate","daysPerWeek":3,"sessionMinutes":60,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | 5x5 prescription (5 sets × 5 reps, long rests), A/B alternation |
-| U4-C | 09999999949 | Pilates + Interval cardio, 4 d, 60 min | `{"disciplines":["flexibility","cardio"],"styles":{"flexibility":"pilates_basic","cardio":"interval_cardio"},"primaryGoal":"general_fitness","secondaryGoal":"flexibility","level":"intermediate","daysPerWeek":4,"sessionMinutes":60,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Pilates pose flow (generic pool) and interval cardio blocks |
-| U5-A | 09999999959 | Upper/Lower with shoulder+wrist injury, 4 d, 60 min | `{"disciplines":["bodybuilding"],"styles":{"bodybuilding":"upper_lower"},"primaryGoal":"muscle_gain","secondaryGoal":"strength","level":"intermediate","daysPerWeek":4,"sessionMinutes":60,"location":"gym","equipment":[],"injuryAreas":["shoulder","wrist"],"medicalConditions":[],"injuryNotes":"درد خفیف شانه راست هنگام پرس بالای سر","painLevel":3}` | Upper-body injury filtering (contraindications), upper/lower alternation |
-| U5-B | 09999999959 | Functional at home, 3 d, 45 min | `{"disciplines":["fitness"],"styles":{"fitness":"functional"},"primaryGoal":"general_fitness","secondaryGoal":null,"level":"intermediate","daysPerWeek":3,"sessionMinutes":45,"location":"home","equipment":["dumbbell","kettlebell","resistance_band","mat"],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Functional circuit with kettlebell/dumbbell/band equipment |
-| U5-C | 09999999959 | Couch-to-5K + Stretching, 3 d, 40 min | `{"disciplines":["cardio","flexibility"],"styles":{"cardio":"couch_to_5k","flexibility":"stretching"},"primaryGoal":"endurance","secondaryGoal":"flexibility","level":"beginner","daysPerWeek":3,"sessionMinutes":40,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Run/walk blocks and a stretching flow (different themes per session) |
+| R2-U1-A | 09999999919 | Retest: PPL + HIIT, 5 d, 60 min | `{"disciplines":["bodybuilding","fitness"],"styles":{"bodybuilding":"push_pull_legs","fitness":"hiit"},"primaryGoal":"muscle_gain","secondaryGoal":"fat_loss","level":"intermediate","daysPerWeek":5,"sessionMinutes":60,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Sessions 1/3/5 must be real Push, Pull and Legs days (chest and quad/hamstring exercises present, no arm exercises in the legs day); sessions 2/4 HIIT circuits with ~10 stations |
+| R2-U1-B | 09999999919 | New: PHUL, 4 d, 75 min | `{"disciplines":["bodybuilding"],"styles":{"bodybuilding":"phul"},"primaryGoal":"muscle_gain","secondaryGoal":"strength","level":"advanced","daysPerWeek":4,"sessionMinutes":75,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | PHUL has no dedicated template: check power vs hypertrophy structure, muscle coverage, time fill |
+| R2-U1-C | 09999999919 | New: bro split 5 d, 60 min | `{"disciplines":["bodybuilding"],"styles":{"bodybuilding":"bro_split"},"primaryGoal":"muscle_gain","secondaryGoal":null,"level":"intermediate","daysPerWeek":5,"sessionMinutes":60,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | 5-day bro split (templates exist for 3/4 days): one muscle group per day, abs/traps/forearms present, no repeated mains |
+| R2-U2-A | 09999999929 | New: cross training at home, 4 d, 45 min | `{"disciplines":["fitness"],"styles":{"fitness":"cross_training"},"primaryGoal":"fat_loss","secondaryGoal":"strength","level":"intermediate","daysPerWeek":4,"sessionMinutes":45,"location":"home","equipment":["dumbbell","kettlebell","mat"],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Circuit template for cross training, home equipment filter, no walking as a main |
+| R2-U2-B | 09999999929 | New: home full body, 2 d, 45 min | `{"disciplines":["bodybuilding"],"styles":{"bodybuilding":"full_body"},"primaryGoal":"general_fitness","secondaryGoal":null,"level":"beginner","daysPerWeek":2,"sessionMinutes":45,"location":"home","equipment":["dumbbell","bench","resistance_band"],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Bodybuilding at home with limited equipment, 2-day full-body coverage |
+| R2-U2-C | 09999999929 | New: single-discipline yoga, 3 d, 60 min | `{"disciplines":["flexibility"],"styles":{"flexibility":"yoga_basic"},"primaryGoal":"flexibility","secondaryGoal":null,"level":"beginner","daysPerWeek":3,"sessionMinutes":60,"location":"home","equipment":["mat"],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | 9-12 poses per session, 45-s holds for beginners, time fill ≥ 75%, repeated poses only because of the small pool |
+| R2-U3-A | 09999999939 | Retest: walking progression, 3 d, 30 min | `{"disciplines":["cardio"],"styles":{"cardio":"walking_progression"},"primaryGoal":"general_fitness","secondaryGoal":null,"level":"beginner","daysPerWeek":3,"sessionMinutes":30,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":["hypertension"],"injuryNotes":null,"painLevel":0}` | Three **different** titles; accessories not identical in all three sessions; ≥ 70% time fill |
+| R2-U3-B | 09999999939 | Retest: knee care + mobility, 5 d, 30 min | `{"disciplines":["corrective","flexibility"],"styles":{"corrective":"knee_care","flexibility":"mobility"},"primaryGoal":"pain_relief","secondaryGoal":"flexibility","level":"beginner","daysPerWeek":5,"sessionMinutes":30,"location":"gym","equipment":[],"injuryAreas":["knee"],"medicalConditions":[],"injuryNotes":"چند سال پیش منیسک زانو را عمل کردم","painLevel":2}` | Knee-care sessions with 3-4 mains each, total ≤ 110% of 30 min (Round 1: 114-117%) |
+| R2-U3-C | 09999999939 | New: shoulder care + LISS, 3 d, 45 min | `{"disciplines":["corrective","cardio"],"styles":{"corrective":"shoulder_care","cardio":"liss"},"primaryGoal":"pain_relief","secondaryGoal":"endurance","level":"beginner","daysPerWeek":3,"sessionMinutes":45,"location":"gym","equipment":[],"injuryAreas":["shoulder"],"medicalConditions":["hypertension"],"injuryNotes":"درد شانه چپ هنگام بالا بردن دست","painLevel":3}` | Shoulder-care region template (rotator cuff, scapular, thoracic) plus a cardio block that does not load the shoulder |
+| R2-U4-A | 09999999949 | Retest: strength 5x5, 3 d, 60 min | `{"disciplines":["bodybuilding"],"styles":{"bodybuilding":"strength_5x5"},"primaryGoal":"strength","secondaryGoal":null,"level":"intermediate","daysPerWeek":3,"sessionMinutes":60,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | **Must return 201** (Round 1: 502). 3 lifts at 5×5 with ≥ 120 s rest + 1 abs accessory, A/B alternation, 60-65 minutes |
+| R2-U4-B | 09999999949 | New: strength 5x5, 4 d, 90 min | `{"disciplines":["bodybuilding"],"styles":{"bodybuilding":"strength_5x5"},"primaryGoal":"strength","secondaryGoal":"muscle_gain","level":"intermediate","daysPerWeek":4,"sessionMinutes":90,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Larger budget → 4 lifts (squat, bench/press, row/hinge, pull) + abs, within 90 minutes |
+| R2-U4-C | 09999999949 | Retest: pilates + interval cardio, 4 d, 60 min | `{"disciplines":["flexibility","cardio"],"styles":{"flexibility":"pilates_basic","cardio":"interval_cardio"},"primaryGoal":"general_fitness","secondaryGoal":"flexibility","level":"intermediate","daysPerWeek":4,"sessionMinutes":60,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Pilates items as 3 sets × 10-12 reps (no 60-s holds); interval cardio block as hard/easy rounds (e.g. 10 × 60 s / 60 s) |
+| R2-U5-A | 09999999959 | Retest: upper/lower with shoulder+wrist injury, 4 d, 60 min | `{"disciplines":["bodybuilding"],"styles":{"bodybuilding":"upper_lower"},"primaryGoal":"muscle_gain","secondaryGoal":"strength","level":"intermediate","daysPerWeek":4,"sessionMinutes":60,"location":"gym","equipment":[],"injuryAreas":["shoulder","wrist"],"medicalConditions":[],"injuryNotes":"درد خفیف شانه راست هنگام پرس بالای سر","painLevel":3}` | **Must return 201** (Round 1: 502 repetition rule). No exercise contraindicated for shoulder/wrist |
+| R2-U5-B | 09999999959 | Retest: Couch-to-5K + stretching, 3 d, 40 min | `{"disciplines":["cardio","flexibility"],"styles":{"cardio":"couch_to_5k","flexibility":"stretching"},"primaryGoal":"endurance","secondaryGoal":"flexibility","level":"beginner","daysPerWeek":3,"sessionMinutes":40,"location":"gym","equipment":[],"injuryAreas":[],"medicalConditions":[],"injuryNotes":null,"painLevel":0}` | Treadmill run/walk rounds (beginner: 60 s run / 120 s walk, ~8 rounds) instead of one flat block; stretching sessions ≥ 75% (≥ 10 stretches) |
+| R2-U5-C | 09999999959 | New: 6-day PPL with low-back pain, 6 d, 60 min | `{"disciplines":["bodybuilding"],"styles":{"bodybuilding":"push_pull_legs"},"primaryGoal":"muscle_gain","secondaryGoal":null,"level":"advanced","daysPerWeek":6,"sessionMinutes":60,"location":"gym","equipment":[],"injuryAreas":["low_back_pain"],"medicalConditions":[],"injuryNotes":null,"painLevel":2}` | 6-day cycle (each muscle twice), low-back caution (no heavy spinal-loading choices that are contraindicated), distinct titles |
 
-### Negative checks (do **not** consume quota; run once for U3 after U3-C, record the responses)
+Scenario letters inside a user are the execution order (A → B → C).
 
-1. `PUT /workout-profile` with `"medicalConditions":["heart_condition"]` (other fields as U3-A) → profile is saved; then `POST /workout-plans/generate` must return **422 `MEDICAL_REFERRAL_REQUIRED`**.
-2. `PUT /workout-profile` with `"injuryAreas":["knee"],"painLevel":7` → generate must return **422 `MEDICAL_REFERRAL_REQUIRED`**.
-3. Restore U3-C's profile afterwards (so the stored profile matches the last generated plan).
+## 6. Execution procedure
 
-## 6. Execution procedure (per user)
-
-1. Copy the old `text.txt` to `text_backup_2026-10-08.txt` (only once, before the first write), then create a new `text.txt` that starts with a header line (date, server URL, git branch/commit of `fitsho-backend` read with `git log --oneline -1`).
-2. For each user in order U1…U5:
-   1. `token=$(login <mobile> e2e-device-<nn>)`; if empty → record the failure and continue with the next user.
-   2. `call PATCH /api/v1/auth/me` with the name; `call GET /api/v1/auth/me`.
-   3. `call PUT /api/v1/diet-profile` with the user's diet body (expect 200; record `bmi` and `dailyCalorieTarget`).
-   4. `call GET /api/v1/workout-profile/options` **only once for the first user** (record it; it is large).
-   5. For scenario A, B, C: write a section header, then `call PUT /api/v1/workout-profile` (expect 200), then `call POST /api/v1/workout-plans/generate` (expect 201; record the duration shown by the helper), then `call GET /api/v1/workout-plans` only for the **first** scenario of each user (to confirm the active plan format).
-   6. U1-A only: also one `POST .../swap-exercise` smoke test using the first main `itemId` of `session_1`.
-3. Section header format (use exactly this so the analysis scripts can split the file):
+1. Do the prerequisites of section 2 (health, **quota reset**, backup copy of the old `text.txt`).
+2. Create a new `text.txt` that starts with the header (see section 7). Then for each user U1…U5 in order:
+   1. `token=$(login <mobile> e2e-device-<nn>)`; if empty → record the failure and continue with the next user. Do **not** write the login response anywhere.
+   2. For scenarios A, B, C: write the scenario header, `call PUT /api/v1/workout-profile <body> <token>` (status only), then `call POST /api/v1/workout-plans/generate <token> "" full` (full response is recorded).
+   3. If a generate call returns ≥ 500, wait 20 s and retry it **once**; record both attempts (the second one in full).
+3. Section header format (use exactly this so the owner's scripts can split the file):
 
 ```
 ================================================================================
-USER 09999999919 (U1) | SCENARIO A | Advanced bro split, 3 d, 90 min
+USER 09999999919 (U1) | SCENARIO A | R2-U1-A Retest: PPL + HIIT, 5 d, 60 min
 ================================================================================
 ```
 4. Between users write `############ END USER 09999999919 ############`.
+5. After all runs fill the summary table at the top.
 
-## 7. Output file layout (`../text.txt`)
+## 7. What to write into `text.txt` — and what NOT to write
 
-1. Header (date, server, commit).
-2. **Summary table** (filled at the end; write it at the top after all runs, or at the bottom if rewriting the file is awkward — say which in your report): one row per scenario: `ID | HTTP | duration | sessions | per-session estimated minutes vs budget (use the formula 40 s per set + rest + 60 s per gym main exercise) | notes (errors, retries, remaining generations)`.
-3. Per-user sections with every request/response in order (diet profile, workout profile, generate, active plan).
-4. Negative checks section.
-5. A final "Run log" with anything unexpected (failed calls, retries, skipped scenarios, quota messages).
+**Write (and only this):**
+1. Header: date/time, server URL, `git log --oneline -1` of `fitsho-backend`.
+2. Summary table, one row per scenario: `ID | HTTP | duration | sessions | per-session estimated minutes vs budget | notes (retry, error codes, remaining generations)`. Estimated minutes: 40 s per set + rest + 60 s transition per gym main exercise (the same formula as Round 1); write `N/A` for failures.
+3. Per scenario: the section header, the **request line + compact request body of `PUT /workout-profile` with its HTTP status only**, and the **full generate response** (pretty JSON, HTTP status and duration). For errors write the status and the full error body (502 messages list the failed hard checks).
+4. A short "Run log": quota reset result (only "done" / "failed", no credentials), retries, skipped scenarios, anything unexpected.
+
+**Do NOT write (this was noise in Round 1 and made the file ~500 KB):**
+- OTP request/verify requests or responses (they contain access/refresh tokens), `Authorization` headers, admin credentials, any token or password.
+- `GET /api/v1/workout-profile/options` (huge, unchanged) and `GET /api/v1/diet-profile/options`.
+- `PATCH/GET /api/v1/auth/me`, diet-profile requests and responses (profiles already exist; just confirm HTTP 200 in the run log if you had to create one).
+- `GET /api/v1/workout-plans` (active plan) and history: the generate response already contains the full plan.
+- The negative `MEDICAL_REFERRAL_REQUIRED` checks and the exercise-swap smoke test: already verified in Round 1; do not repeat them.
+- The `PUT /workout-profile` **response body** (it only echoes the profile) — keep the status code only.
+- Any data of Round 1 (it stays in `text_run1_2026-10-08.txt`), server dev prompt logs, stack traces, or your own commentary inside the JSON blocks.
 
 ## 8. Acceptance checklist for the run itself
 
-- [ ] 5 accounts created through OTP (`123456`), names set, diet profiles saved (HTTP 200)
-- [ ] 15 scenarios attempted; every 201 response stored in full; failures stored with status and body
-- [ ] No scenario with a 201 was repeated (quota respected); `remaining_full_generations` goes 2 → 1 → 0 for each user that succeeded three times
-- [ ] Negative checks recorded (422 expected twice)
-- [ ] `text.txt` follows the layout above; the old file is preserved as `text_backup_2026-10-08.txt`
-- [ ] No source files or database rows were modified by hand; no credentials were written into any file
+- [ ] Quota reset done for the 5 users (log "done"); old results backed up as `text_run1_2026-10-08.txt`
+- [ ] 15 scenarios attempted; every 201 generate response stored in full; failures stored with status and full body
+- [ ] `R2-U4-A` and `R2-U5-A` returned 201 (or their 502 messages are recorded in full)
+- [ ] No scenario with a 201 was repeated; `remaining_full_generations` goes 2 → 1 → 0 per user that succeeded three times
+- [ ] `text.txt` contains none of the "do NOT write" items and is far smaller than Round 1 (expect roughly 150-250 KB)
+- [ ] No source files or database rows were modified by hand; no credentials appear in any file
 
-## 9. What the owner will review afterwards (for context, not for the executor)
+## 9. What the owner will review afterwards (context only)
 
-Time fill vs budget per style, muscle/slot coverage (bodybuilding), cardio-block and pose-flow structure, injury safety (no impact/ballistic for cautioned users), repetition policy per style, title uniqueness, home-equipment correctness, 5x5 prescription, two-discipline theme alternation, retry/fallback behavior seen in the server log, and the validation messages for the negative checks.
+PPL/PHUL/bro-split muscle coverage and day structure, 5x5 prescription and time (60 and 90 min), upper/lower with injuries (no contraindicated exercises, no 502), interval rounds for Couch-to-5K and interval cardio, pilates reps, yoga flow size and pose repetition, accessory rotation and unique titles, short-session corrective sizing, home-equipment correctness, time fill vs budget per style, caution-mode safety for knee/shoulder/low-back users, and the retry/fallback behavior visible in the 502 messages.
