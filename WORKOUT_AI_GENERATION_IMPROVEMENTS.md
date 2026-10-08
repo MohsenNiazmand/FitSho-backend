@@ -65,8 +65,8 @@ Verified findings (✔ = confirmed in the data, ✎ = the first draft of this fi
 | **W1** | Style pools + weekly skeleton + shortlists | `workoutStyleConfig.js`, `workoutWeeklySkeleton.js` | ☑ |
 | **W2** | Prompt builder overhaul | `WorkoutPlanPromptBuilder.js` | ☑ |
 | **W3** | Deep validator and true time model | `workoutPlanValidator.js`, `workoutTimeEstimator.js` | ☑ |
-| **W4** | Retry loop, fallback completion, AI client config | `GenerateWeeklyWorkoutPlanUseCase.js`, `WorkoutPlanAiClient.js`, `aiConfig.js` | ☐ |
-| **W5** | Evaluation script, fixtures, regression | `scripts/evaluateWorkoutPlan.js`, `tests/fixtures/workoutPlanSamples/` | ☐ |
+| **W4** | Retry loop, fallback completion, AI client config | `GenerateWeeklyWorkoutPlanUseCase.js`, `WorkoutPlanAiClient.js`, `aiConfig.js` | ☑ |
+| **W5** | Evaluation script, fixtures, regression | `scripts/evaluateWorkoutPlan.js`, `tests/fixtures/workoutPlanSamples/` | ☑ |
 
 ---
 
