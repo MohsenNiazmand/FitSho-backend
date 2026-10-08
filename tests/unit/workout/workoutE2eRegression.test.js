@@ -218,7 +218,7 @@ describe('interval cardio, pilates and accessory rotation (remaining E2E notes)'
     const block = run.slots.main.find((sl) => sl.kind === 'cardio_block');
     expect(block.intervalWorkSec).toBe(60);
     expect(block.intervalEasySec).toBe(120);
-    expect(block.sets).toBeGreaterThanOrEqual(6);
+    expect(block.sets).toBeGreaterThanOrEqual(5);
     expect((block.sets * (block.durationSec + block.restSec)) / 60).toBeGreaterThanOrEqual(block.blockMinutes * 0.85);
     expect(['treadmill_running', 'zone_2_run']).toContain(block.candidates[0]);
 
@@ -345,5 +345,58 @@ describe('Round 2 minor findings', () => {
     const allowed90 = await filterCatalog(p90);
     const sk90 = buildWeeklyWorkoutSkeleton({ profile: p90, allowedExercises: allowed90, rng: seededRng(8) });
     expect(sk90.sessions[0].slots.main[0].restSec).toBe(150);
+  });
+});
+
+describe('Round 3 findings', () => {
+  test('PHUL: an upper-body exercise on a lower-body day is a hard issue and the fallback removes it', async () => {
+    const profile = { ...base, disciplines: ['bodybuilding'], styles: { bodybuilding: 'phul' }, primaryGoal: 'muscle_gain', level: 'advanced', daysPerWeek: 4, sessionMinutes: 75 };
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(5) });
+    const plan = idealPlan(skeleton);
+    const chestPress = allowed.find((e) => e.primaryMuscle === 'chest' && e.category === 'strength');
+    plan.sessions[1].main.push({ exerciseId: chestPress.id, sets: 3, reps: '8-10', durationSec: null, restSec: 90, rpe: 7 });
+
+    const result = validateWorkoutPlan({ rawPlan: plan, workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(result.hardOk).toBe(false);
+    expect(result.hardIssues.some((i) => i.includes('سازگار نیست') && i.includes('پایین‌تنه'))).toBe(true);
+
+    const completed = applyWorkoutPlanFallbackCompletion({ plan: result.normalizedPlan, workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(completed).not.toBeNull();
+    expect(completed.sessions[1].main.some((m) => m.exerciseId === chestPress.id)).toBe(false);
+  });
+
+  test('mixed-region sessions (bro split legs + shoulders, full body) are not restricted', async () => {
+    const bro = { ...base, disciplines: ['bodybuilding'], styles: { bodybuilding: 'bro_split' }, level: 'advanced', daysPerWeek: 3, sessionMinutes: 90 };
+    const allowed = await filterCatalog(bro);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile: bro, allowedExercises: allowed, rng: seededRng(4) });
+    const result = validateWorkoutPlan({ rawPlan: idealPlan(skeleton), workoutProfile: bro, allowedExercises: allowed, skeleton });
+    expect(result.hardIssues.filter((i) => i.includes('سازگار نیست'))).toEqual([]);
+  });
+
+  test('beginner yoga that the model under-fills (R3-U2-A 502) is completed by the fallback', async () => {
+    const profile = { ...base, disciplines: ['flexibility'], styles: { flexibility: 'yoga_basic' }, primaryGoal: 'flexibility', level: 'beginner', daysPerWeek: 3, sessionMinutes: 60, location: 'home', equipment: ['mat'] };
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(7) });
+    const plan = idealPlan(skeleton);
+    // 10 poses, 2 rounds of 45 s instead of the suggested ~13 poses x 3 rounds (about 32 minutes instead of 45+)
+    plan.sessions.forEach((s) => {
+      s.main = s.main.slice(0, 10).map((m) => ({ ...m, sets: 2, durationSec: 45, restSec: 10 }));
+    });
+    const before = validateWorkoutPlan({ rawPlan: plan, workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(before.hardOk).toBe(false);
+    const completed = applyWorkoutPlanFallbackCompletion({ plan: before.normalizedPlan, workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(completed).not.toBeNull();
+    const after = validateWorkoutPlan({ rawPlan: completed, workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(after.hardIssues).toEqual([]);
+  });
+
+  test('single-discipline Couch-to-5K at 40 minutes stays within 108% of the budget', async () => {
+    const profile = { ...base, disciplines: ['cardio'], styles: { cardio: 'couch_to_5k' }, primaryGoal: 'endurance', level: 'beginner', daysPerWeek: 3, sessionMinutes: 40 };
+    const allowed = await filterCatalog(profile);
+    const skeleton = buildWeeklyWorkoutSkeleton({ profile, allowedExercises: allowed, rng: seededRng(9) });
+    const result = validateWorkoutPlan({ rawPlan: idealPlan(skeleton), workoutProfile: profile, allowedExercises: allowed, skeleton });
+    expect(result.hardIssues).toEqual([]);
+    result.normalizedPlan.sessions.forEach((s) => expect(s.durationMin).toBeLessThanOrEqual(43));
   });
 });

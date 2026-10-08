@@ -6,6 +6,7 @@ import {
   SPLIT_TEMPLATES,
   REPETITION_POLICY_BY_STYLE,
   STYLE_KIND,
+  BODY_REGION_MUSCLES,
 } from './workoutStyleConfig.js';
 import { buildNonGymMainSlots, createWeekState } from './workoutNonGymTemplates.js';
 import { STYLES } from './workoutOptionsConfig.js';
@@ -193,12 +194,6 @@ function matchesSubTarget(ex, subTarget) {
       return true;
   }
 }
-
-const BODY_REGION_MUSCLES = [
-  ['chest', 'back', 'shoulders', 'arms'],
-  ['legs', 'glutes', 'calves'],
-  ['core'],
-];
 
 const FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
 function toFaDigits(n) {

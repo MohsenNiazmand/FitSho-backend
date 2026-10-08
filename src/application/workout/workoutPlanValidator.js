@@ -12,7 +12,27 @@ import {
   STYLE_KIND,
   CARDIO_BLOCK_KEYS,
   CORRECTIVE_REGIONS,
+  bodyRegionOf,
+  requiredCardioBlockSeconds,
 } from './workoutStyleConfig.js';
+
+/**
+ * Gym sessions whose slots all belong to one body region (upper or lower) may not contain exercises of the
+ * other region. Core fits both; mixed sessions (e.g. legs + shoulders) and full-body sessions are not restricted.
+ */
+export function offRegionMessageFor(item, catalogItem, skelSession) {
+  if (!skelSession || skelSession.kind || !catalogItem) return null;
+  // Exercises the skeleton itself offered as candidates are sanctioned (e.g. the hinge slot of a bro-split back day).
+  const offered = (skelSession.slots?.main || []).some((sl) => (sl.candidates || []).includes(catalogItem.id));
+  if (offered) return null;
+  const regions = new Set(
+    (skelSession.slots?.main || []).map((sl) => bodyRegionOf(sl.muscle)).filter((r) => r !== null && r !== 2)
+  );
+  if (regions.size !== 1) return null;
+  const itemRegion = bodyRegionOf(catalogItem.primaryMuscle);
+  if (itemRegion === null || itemRegion === 2 || regions.has(itemRegion)) return null;
+  return `حرکت «${catalogItem.name}» با ناحیه‌ی بدنی این جلسه (${[...regions][0] === 0 ? 'بالاتنه' : 'پایین‌تنه'}) سازگار نیست.`;
+}
 
 /**
  * Minimum share of the session budget a plan session must reach, by template kind.
@@ -139,11 +159,17 @@ export function validateWorkoutPlan({
       }
     }
 
+    // Region purity of single-region gym sessions (e.g. a chest press on a lower-body day)
+    for (const m of main) {
+      const message = offRegionMessageFor(m, allowedMap.get(m.exerciseId), skelSessionForTheme);
+      if (message) hardIssues.push(`جلسه ${sessionNumber}: ${message}`);
+    }
+
     // W6: template-specific hard checks
     if (sessionKind === 'cardio_block') {
       const whitelist = new Set(CARDIO_BLOCK_KEYS[sessionTheme] || CARDIO_BLOCK_KEYS.liss);
       const blockSlots = (skelSessionForTheme.slots?.main || []).filter((sl) => sl.kind === 'cardio_block');
-      const requiredBlockSec = Math.max(15 * 60, Math.round(0.4 * targetMinutes * 60));
+      const requiredBlockSec = requiredCardioBlockSeconds(targetMinutes);
       const cardioSec = main
         .filter((m) => allowedMap.get(m.exerciseId)?.category === 'cardio' && m.durationSec > 0)
         .reduce((sum, m) => sum + (m.sets || 1) * (m.durationSec + (m.restSec || 0)), 0);

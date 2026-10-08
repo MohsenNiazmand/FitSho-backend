@@ -163,10 +163,10 @@ describe('W6 non-gym templates: LISS + yoga (intermediate, 60 min, no injuries)'
     const plan = planFromSkeleton(skeleton);
     const lissIdx = skeleton.sessions.findIndex((s) => s.theme === 'liss');
     const yogaIdx = skeleton.sessions.findIndex((s) => s.theme === 'yoga_basic');
-    // The model shortens the long cardio block to 12 minutes (below the 24-minute minimum) and gives only 7 poses.
+    // The model shortens the long cardio block to 8 minutes (total 18 minutes, below the 21-minute minimum) and gives only 7 poses.
     const firstBlockId = skeleton.sessions[lissIdx].slots.main[0].candidates[0];
     plan.sessions[lissIdx].main = plan.sessions[lissIdx].main.map((m) =>
-      m.exerciseId === firstBlockId ? { ...m, durationSec: 720 } : m
+      m.exerciseId === firstBlockId ? { ...m, durationSec: 480 } : m
     );
     plan.sessions[yogaIdx].main = plan.sessions[yogaIdx].main.slice(0, 7);
     const before = validateWorkoutPlan({ rawPlan: plan, workoutProfile: profiles.lissYoga, allowedExercises: allowed, skeleton });

@@ -10,8 +10,8 @@
  */
 
 import { classifyImpact, detectLowerLimbCaution } from './workoutSafetyRules.js';
-import { BANNED_MAINS_BY_STYLE, CORRECTIVE_REGIONS } from './workoutStyleConfig.js';
-import { getSessionTimeFloorPercent } from './workoutPlanValidator.js';
+import { BANNED_MAINS_BY_STYLE, CORRECTIVE_REGIONS, requiredCardioBlockSeconds } from './workoutStyleConfig.js';
+import { getSessionTimeFloorPercent, offRegionMessageFor } from './workoutPlanValidator.js';
 import { estimateSessionSeconds } from './workoutTimeEstimator.js';
 
 function buildDefaultPrescription(catItem, primaryStyle, level = 'beginner') {
@@ -175,9 +175,17 @@ export function applyWorkoutPlanFallbackCompletion({
     const minRequiredSeconds =
       targetMinutes * 60 * getSessionTimeFloorPercent({ kind: sessionKind, lowIntensity: false });
 
+    // Remove exercises that do not belong to the session's body region (e.g. a chest press on a lower-body day).
+    for (let i = main.length - 1; i >= 0; i--) {
+      if (offRegionMessageFor(main[i], allowedMap.get(main[i].exerciseId), skelSession)) {
+        usedIdsInSession.delete(main[i].exerciseId);
+        main.splice(i, 1);
+      }
+    }
+
     // W6: template-specific completion (cardio block / pose flow) before the generic muscle-slot completion.
     if (sessionKind === 'cardio_block' && skelSession?.slots?.main) {
-      const requiredSec = Math.max(15 * 60, Math.round(0.4 * targetMinutes * 60));
+      const requiredSec = requiredCardioBlockSeconds(targetMinutes);
       const cardioSec = () =>
         main
           .filter((m) => allowedMap.get(m.exerciseId)?.category === 'cardio' && m.durationSec > 0)
@@ -310,7 +318,11 @@ export function applyWorkoutPlanFallbackCompletion({
         if (isCautionMode && classifyImpact(cat) === 'high') continue;
         if (sessionBans.has(id)) continue;
 
-        const prescription = buildDefaultPrescription(cat, sessionTheme, workoutProfile.level);
+        // Poses and circuit stations keep the skeleton's own prescription (sets / hold / reps / rest).
+        const ownSlot = (skelSession?.slots?.main || []).find((sl) => (sl.candidates || []).includes(id) && ['pose', 'circuit_station'].includes(sl.kind));
+        const prescription = ownSlot
+          ? { sets: ownSlot.sets || 2, ...(ownSlot.reps ? { reps: ownSlot.reps } : { durationSec: ownSlot.durationSec || 60 }), restSec: ownSlot.restSec ?? 10, rpe: 4 }
+          : buildDefaultPrescription(cat, sessionTheme, workoutProfile.level);
         main.push({
           exerciseId: id,
           ...prescription,
@@ -359,6 +371,21 @@ export function applyWorkoutPlanFallbackCompletion({
       }
       if (removeIdx < 0) break;
       main.splice(removeIdx, 1);
+    }
+
+    // Pose flows that are still short get extra rounds (up to 4) on the existing poses.
+    if (sessionKind === 'pose_flow') {
+      const est = () =>
+        estimateSessionSeconds(
+          { warmup: session.warmup || [], main, cooldown: session.cooldown || [] },
+          allowedMap,
+          { location: workoutProfile.location || 'gym' }
+        );
+      for (let guard = 0; guard < 60 && est() < minRequiredSeconds && main.some((m) => (m.sets || 1) < 4); guard++) {
+        const target = main.find((m) => (m.sets || 1) < 4 && (m.sets || 1) === Math.min(...main.map((x) => x.sets || 1)));
+        if (!target) break;
+        target.sets = (target.sets || 1) + 1;
+      }
     }
 
     session.main = main;

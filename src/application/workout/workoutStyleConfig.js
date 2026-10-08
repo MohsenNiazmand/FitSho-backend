@@ -577,3 +577,20 @@ export const CIRCUIT_STATIONS = [
 export const CIRCUIT_BANNED_KEYS = new Set([
   'brisk_walking', 'nordic_walking', 'graded_walking_program', 'backward_walking', 'stationary_cycling_rom', 'arm_ergometer',
 ]);
+
+/** Body regions used to keep gym sessions pure (upper / lower; core fits both). */
+export const BODY_REGION_MUSCLES = [
+  ['chest', 'back', 'shoulders', 'arms'],
+  ['legs', 'glutes', 'calves'],
+  ['core'],
+];
+
+export function bodyRegionOf(muscle) {
+  const index = BODY_REGION_MUSCLES.findIndex((group) => group.includes(muscle));
+  return index < 0 ? null : index;
+}
+
+/** Minimum minutes of continuous cardio a cardio-block session must contain. */
+export function requiredCardioBlockSeconds(targetMinutes) {
+  return Math.max(12 * 60, Math.round(0.35 * (Number(targetMinutes) || 60) * 60));
+}

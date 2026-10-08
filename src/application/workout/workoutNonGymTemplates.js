@@ -89,7 +89,7 @@ function buildCardioBlockSlots({ theme, targetMinutes, level, ctx, weekState }) 
   }
 
   const twoBlocks = targetMinutes >= 60 && pool.length >= 2;
-  const firstMinutes = twoBlocks ? roundTo5(targetMinutes * 0.4) : roundTo5(Math.max(15, targetMinutes * 0.5));
+  const firstMinutes = twoBlocks ? roundTo5(targetMinutes * 0.4) : roundTo5(Math.max(15, targetMinutes * 0.4)); // 0.5 overshot short Couch-to-5K sessions (110-116%)
   const secondMinutes = twoBlocks ? roundTo5(targetMinutes * 0.2) : 0;
   const intervalStyle = theme === 'interval_cardio' || theme === 'couch_to_5k';
 
