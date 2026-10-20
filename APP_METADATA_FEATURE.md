@@ -61,7 +61,7 @@ workout_type: strength_training, HIIT, circuit, endurance, yoga, pilates, crossf
 equipment: bodyweight, dumbbell, barbell, cable, resistance_band, machine, kettlebell, pull_up_bar
 injury_type: knee, shoulder, lower_back, upper_back, ankle, wrist, neck, hip, elbow
 goal: weight_loss, muscle_gain, endurance, flexibility, general_fitness, rehabilitation
-difficulty_level: beginner, intermediate, advanced, elite
+difficulty_level: beginner, intermediate, advanced (elite removed and merged into advanced in B13)
 ```
 
 **Commit Message:** `feat(metadata): add AppMetadata schema and seed initial catalog values`

@@ -140,5 +140,25 @@ describe('WorkoutProfile API Integration Tests', () => {
       expect(response.body.success).toBe(true);
       expect(response.body.data.disciplines).toEqual(['bodybuilding']);
     });
+
+    it('should accept PUT with widened day range for bro_split (3 daysPerWeek)', async () => {
+      const user = await prisma.user.findUnique({ where: { mobile: TEST_MOBILE } });
+      const session = await prisma.session.findFirst({ where: { userId: user.id } });
+
+      const response = await request(app)
+        .put('/api/v1/workout-profile')
+        .set('Authorization', `Bearer ${session.token}`)
+        .send({
+          ...validWorkoutProfilePayload,
+          level: 'intermediate',
+          styles: { bodybuilding: 'bro_split' },
+          daysPerWeek: 3,
+        });
+
+      expect(response.status).toBe(200);
+      expect(response.body.success).toBe(true);
+      expect(response.body.data.daysPerWeek).toBe(3);
+      expect(response.body.data.styles).toEqual({ bodybuilding: 'bro_split' });
+    });
   });
 });

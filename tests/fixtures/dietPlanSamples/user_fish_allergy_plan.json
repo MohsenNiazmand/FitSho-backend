@@ -1,0 +1,993 @@
+{
+  "success": true,
+  "data": {
+    "id": "3490482a-68dd-4912-abb6-b12e72aa242a",
+    "status": "active",
+    "dailyCalorieTarget": 3187,
+    "days": [
+      {
+        "day": "saturday",
+        "meals": {
+          "lunch": {
+            "fatG": 32,
+            "title": "سوپ جو با گوشت گوساله و سبزیجات",
+            "carbsG": 120,
+            "calories": 1016,
+            "proteinG": 62,
+            "description": "سوپ مقوی جو با تکه‌های گوشت گوساله، هویج و کرفس، مناسب برای ناهار",
+            "ingredients": [
+              {
+                "name": "جو",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "گوشت گوساله",
+                "unit": "گرم",
+                "amount": 180
+              },
+              {
+                "name": "هویج",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "کرفس",
+                "unit": "گرم",
+                "amount": 80
+              },
+              {
+                "name": "پیاز",
+                "unit": "گرم",
+                "amount": 50
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              },
+              {
+                "name": "نان سنگک",
+                "unit": "گرم",
+                "amount": 60
+              }
+            ]
+          },
+          "dinner": {
+            "fatG": 28,
+            "title": "ماکارونی با مرغ و سس گوجه",
+            "carbsG": 100,
+            "calories": 872,
+            "proteinG": 55,
+            "description": "ماکارونی پخته با تکه‌های سینه مرغ و سس گوجه‌فرنگی خانگی",
+            "ingredients": [
+              {
+                "name": "ماکارونی",
+                "unit": "گرم",
+                "amount": 150
+              },
+              {
+                "name": "سینه مرغ",
+                "unit": "گرم",
+                "amount": 150
+              },
+              {
+                "name": "سس گوجه‌فرنگی",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              },
+              {
+                "name": "پنیر پارمزان",
+                "unit": "گرم",
+                "amount": 20
+              }
+            ]
+          },
+          "breakfast": {
+            "fatG": 48,
+            "title": "املت گوجه‌فرنگی با نان سنگک و پنیر",
+            "carbsG": 70,
+            "calories": 880,
+            "proteinG": 42,
+            "description": "املت تخم‌مرغ با گوجه‌فرنگی تازه، همراه با نان سنگک و پنیر کم‌چرب برای صبحانه‌ای پرانرژی",
+            "ingredients": [
+              {
+                "name": "تخم‌مرغ",
+                "unit": "عدد",
+                "amount": 4
+              },
+              {
+                "name": "گوجه‌فرنگی",
+                "unit": "گرم",
+                "amount": 200
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              },
+              {
+                "name": "نان سنگک",
+                "unit": "گرم",
+                "amount": 120
+              },
+              {
+                "name": "پنیر کم‌چرب",
+                "unit": "گرم",
+                "amount": 40
+              },
+              {
+                "name": "گردو",
+                "unit": "گرم",
+                "amount": 15
+              }
+            ]
+          },
+          "afternoon_snack": {
+            "fatG": 12,
+            "title": "اسموتی موز و کره بادام‌زمینی",
+            "carbsG": 50,
+            "calories": 368,
+            "proteinG": 15,
+            "description": "اسموتی خوشمزه و مقوی با موز، شیر و کره بادام‌زمینی برای میان‌وعده",
+            "ingredients": [
+              {
+                "name": "موز",
+                "unit": "عدد",
+                "amount": 1
+              },
+              {
+                "name": "شیر کم‌چرب",
+                "unit": "میلی‌لیتر",
+                "amount": 250
+              },
+              {
+                "name": "کره بادام‌زمینی",
+                "unit": "گرم",
+                "amount": 20
+              },
+              {
+                "name": "عسل",
+                "unit": "گرم",
+                "amount": 10
+              }
+            ]
+          }
+        }
+      },
+      {
+        "day": "sunday",
+        "meals": {
+          "lunch": {
+            "fatG": 35,
+            "title": "خوراک سیب‌زمینی با میگو و سبزیجات",
+            "carbsG": 130,
+            "calories": 1035,
+            "proteinG": 50,
+            "description": "خوراک سیب‌زمینی سرخ‌شده با میگو و فلفل دلمه‌ای",
+            "ingredients": [
+              {
+                "name": "سیب‌زمینی",
+                "unit": "گرم",
+                "amount": 300
+              },
+              {
+                "name": "میگو",
+                "unit": "گرم",
+                "amount": 180
+              },
+              {
+                "name": "فلفل دلمه‌ای",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              },
+              {
+                "name": "پیاز",
+                "unit": "گرم",
+                "amount": 50
+              }
+            ]
+          },
+          "dinner": {
+            "fatG": 45,
+            "title": "کوکو سبزی با نان و ماست",
+            "carbsG": 90,
+            "calories": 905,
+            "proteinG": 35,
+            "description": "کوکو سبزی خانگی همراه با نان سنگک و ماست",
+            "ingredients": [
+              {
+                "name": "کوکو سبزی",
+                "unit": "گرم",
+                "amount": 200
+              },
+              {
+                "name": "نان سنگک",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "ماست کم‌چرب",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              }
+            ]
+          },
+          "breakfast": {
+            "fatG": 45,
+            "title": "ساندویچ تخم‌مرغ و پنیر با نان تست",
+            "carbsG": 80,
+            "calories": 885,
+            "proteinG": 40,
+            "description": "ساندویچ سبک با تخم‌مرغ آب‌پز، پنیر و سبزیجات تازه",
+            "ingredients": [
+              {
+                "name": "نان تست",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "تخم‌مرغ",
+                "unit": "عدد",
+                "amount": 3
+              },
+              {
+                "name": "پنیر کم‌چرب",
+                "unit": "گرم",
+                "amount": 40
+              },
+              {
+                "name": "خیار",
+                "unit": "گرم",
+                "amount": 50
+              },
+              {
+                "name": "گوجه‌فرنگی",
+                "unit": "گرم",
+                "amount": 50
+              },
+              {
+                "name": "کره بادام‌زمینی",
+                "unit": "گرم",
+                "amount": 15
+              }
+            ]
+          },
+          "afternoon_snack": {
+            "fatG": 12,
+            "title": "ماست و میوه",
+            "carbsG": 45,
+            "calories": 348,
+            "proteinG": 15,
+            "description": "ماست کم‌چرب با توت‌فرنگی و عسل",
+            "ingredients": [
+              {
+                "name": "ماست کم‌چرب",
+                "unit": "گرم",
+                "amount": 200
+              },
+              {
+                "name": "توت‌فرنگی",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "عسل",
+                "unit": "گرم",
+                "amount": 15
+              },
+              {
+                "name": "گردو",
+                "unit": "گرم",
+                "amount": 10
+              }
+            ]
+          }
+        }
+      },
+      {
+        "day": "monday",
+        "meals": {
+          "lunch": {
+            "fatG": 20,
+            "title": "عدس پلو با کشمش و خرما",
+            "carbsG": 180,
+            "calories": 1040,
+            "proteinG": 35,
+            "description": "عدس پلو خوشمزه با کشمش و خرما، همراه با سالاد شیرازی",
+            "ingredients": [
+              {
+                "name": "برنج",
+                "unit": "گرم",
+                "amount": 250
+              },
+              {
+                "name": "عدس",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "کشمش",
+                "unit": "گرم",
+                "amount": 30
+              },
+              {
+                "name": "خرما",
+                "unit": "گرم",
+                "amount": 30
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              },
+              {
+                "name": "سالاد شیرازی",
+                "unit": "گرم",
+                "amount": 100
+              }
+            ]
+          },
+          "dinner": {
+            "fatG": 40,
+            "title": "کتلت سیب‌زمینی با تخم‌مرغ",
+            "carbsG": 100,
+            "calories": 900,
+            "proteinG": 35,
+            "description": "کتلت سیب‌زمینی و تخم‌مرغ، همراه با سبزیجات",
+            "ingredients": [
+              {
+                "name": "سیب‌زمینی",
+                "unit": "گرم",
+                "amount": 250
+              },
+              {
+                "name": "تخم‌مرغ",
+                "unit": "عدد",
+                "amount": 3
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              },
+              {
+                "name": "پیاز",
+                "unit": "گرم",
+                "amount": 50
+              }
+            ]
+          },
+          "breakfast": {
+            "fatG": 30,
+            "title": "حلیم گندم با دارچین و شکر",
+            "carbsG": 120,
+            "calories": 870,
+            "proteinG": 30,
+            "description": "حلیم گرم و مقوی با دارچین و شکر برای صبحانه",
+            "ingredients": [
+              {
+                "name": "حلیم",
+                "unit": "گرم",
+                "amount": 300
+              },
+              {
+                "name": "دارچین",
+                "unit": "گرم",
+                "amount": 5
+              },
+              {
+                "name": "شکر",
+                "unit": "گرم",
+                "amount": 20
+              },
+              {
+                "name": "گردو",
+                "unit": "گرم",
+                "amount": 15
+              },
+              {
+                "name": "شیر کم‌چرب",
+                "unit": "میلی‌لیتر",
+                "amount": 200
+              }
+            ]
+          },
+          "afternoon_snack": {
+            "fatG": 18,
+            "title": "میوه و آجیل",
+            "carbsG": 40,
+            "calories": 370,
+            "proteinG": 12,
+            "description": "سیب و بادام برای میان‌وعده",
+            "ingredients": [
+              {
+                "name": "سیب",
+                "unit": "عدد",
+                "amount": 1
+              },
+              {
+                "name": "بادام",
+                "unit": "گرم",
+                "amount": 20
+              },
+              {
+                "name": "پنیر کم‌چرب",
+                "unit": "گرم",
+                "amount": 30
+              }
+            ]
+          }
+        }
+      },
+      {
+        "day": "tuesday",
+        "meals": {
+          "lunch": {
+            "fatG": 30,
+            "title": "سوپ جو با مرغ و سبزیجات",
+            "carbsG": 120,
+            "calories": 990,
+            "proteinG": 60,
+            "description": "سوپ جو مقوی با مرغ و سبزیجات تازه",
+            "ingredients": [
+              {
+                "name": "جو",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "سینه مرغ",
+                "unit": "گرم",
+                "amount": 180
+              },
+              {
+                "name": "هویج",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "کرفس",
+                "unit": "گرم",
+                "amount": 80
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              },
+              {
+                "name": "نان سنگک",
+                "unit": "گرم",
+                "amount": 60
+              }
+            ]
+          },
+          "dinner": {
+            "fatG": 30,
+            "title": "چلوکباب کوبیده با گوجه کبابی",
+            "carbsG": 100,
+            "calories": 870,
+            "proteinG": 50,
+            "description": "چلوکباب کوبیده با برنج ایرانی و گوجه کبابی",
+            "ingredients": [
+              {
+                "name": "برنج",
+                "unit": "گرم",
+                "amount": 250
+              },
+              {
+                "name": "گوشت گوساله",
+                "unit": "گرم",
+                "amount": 150
+              },
+              {
+                "name": "گوجه‌فرنگی",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              }
+            ]
+          },
+          "breakfast": {
+            "fatG": 45,
+            "title": "نان، پنیر و گردو",
+            "carbsG": 90,
+            "calories": 905,
+            "proteinG": 35,
+            "description": "صبحانه سنتی ایرانی با نان سنگک، پنیر و گردو",
+            "ingredients": [
+              {
+                "name": "نان سنگک",
+                "unit": "گرم",
+                "amount": 150
+              },
+              {
+                "name": "پنیر کم‌چرب",
+                "unit": "گرم",
+                "amount": 60
+              },
+              {
+                "name": "گردو",
+                "unit": "گرم",
+                "amount": 30
+              },
+              {
+                "name": "خیار",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "گوجه‌فرنگی",
+                "unit": "گرم",
+                "amount": 100
+              }
+            ]
+          },
+          "afternoon_snack": {
+            "fatG": 12,
+            "title": "اسموتی توت‌فرنگی و ماست",
+            "carbsG": 45,
+            "calories": 348,
+            "proteinG": 15,
+            "description": "اسموتی خنک با توت‌فرنگی و ماست",
+            "ingredients": [
+              {
+                "name": "توت‌فرنگی",
+                "unit": "گرم",
+                "amount": 150
+              },
+              {
+                "name": "ماست کم‌چرب",
+                "unit": "گرم",
+                "amount": 200
+              },
+              {
+                "name": "عسل",
+                "unit": "گرم",
+                "amount": 15
+              },
+              {
+                "name": "بادام",
+                "unit": "گرم",
+                "amount": 15
+              }
+            ]
+          }
+        }
+      },
+      {
+        "day": "wednesday",
+        "meals": {
+          "lunch": {
+            "fatG": 50,
+            "title": "املت تخم‌مرغ با نان و پنیر",
+            "carbsG": 100,
+            "calories": 1050,
+            "proteinG": 50,
+            "description": "املت تخم‌مرغ با نان سنگک و پنیر",
+            "ingredients": [
+              {
+                "name": "تخم‌مرغ",
+                "unit": "عدد",
+                "amount": 4
+              },
+              {
+                "name": "نان سنگک",
+                "unit": "گرم",
+                "amount": 120
+              },
+              {
+                "name": "پنیر کم‌چرب",
+                "unit": "گرم",
+                "amount": 40
+              },
+              {
+                "name": "گوجه‌فرنگی",
+                "unit": "گرم",
+                "amount": 150
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              }
+            ]
+          },
+          "dinner": {
+            "fatG": 25,
+            "title": "خوراک لوبیا با سیب‌زمینی",
+            "carbsG": 120,
+            "calories": 865,
+            "proteinG": 40,
+            "description": "خوراک لوبیا چیتی با سیب‌زمینی و سبزیجات",
+            "ingredients": [
+              {
+                "name": "لوبیا چیتی",
+                "unit": "گرم",
+                "amount": 150
+              },
+              {
+                "name": "سیب‌زمینی",
+                "unit": "گرم",
+                "amount": 200
+              },
+              {
+                "name": "پیاز",
+                "unit": "گرم",
+                "amount": 50
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              }
+            ]
+          },
+          "breakfast": {
+            "fatG": 35,
+            "title": "پنکیک با عسل و گردو",
+            "carbsG": 110,
+            "calories": 875,
+            "proteinG": 30,
+            "description": "پنکیک خانگی با عسل و گردو",
+            "ingredients": [
+              {
+                "name": "آرد",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "تخم‌مرغ",
+                "unit": "عدد",
+                "amount": 2
+              },
+              {
+                "name": "شیر کم‌چرب",
+                "unit": "میلی‌لیتر",
+                "amount": 200
+              },
+              {
+                "name": "عسل",
+                "unit": "گرم",
+                "amount": 30
+              },
+              {
+                "name": "گردو",
+                "unit": "گرم",
+                "amount": 20
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              }
+            ]
+          },
+          "afternoon_snack": {
+            "fatG": 10,
+            "title": "خرما و شیر",
+            "carbsG": 55,
+            "calories": 358,
+            "proteinG": 12,
+            "description": "خرما با شیر کم‌چرب",
+            "ingredients": [
+              {
+                "name": "خرما",
+                "unit": "گرم",
+                "amount": 50
+              },
+              {
+                "name": "شیر کم‌چرب",
+                "unit": "میلی‌لیتر",
+                "amount": 250
+              },
+              {
+                "name": "بادام",
+                "unit": "گرم",
+                "amount": 15
+              }
+            ]
+          }
+        }
+      },
+      {
+        "day": "thursday",
+        "meals": {
+          "lunch": {
+            "fatG": 25,
+            "title": "مرغ پلو با زعفران",
+            "carbsG": 130,
+            "calories": 985,
+            "proteinG": 60,
+            "description": "مرغ پلو با برنج ایرانی و زعفران",
+            "ingredients": [
+              {
+                "name": "برنج",
+                "unit": "گرم",
+                "amount": 250
+              },
+              {
+                "name": "سینه مرغ",
+                "unit": "گرم",
+                "amount": 180
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              },
+              {
+                "name": "زعفران",
+                "unit": "گرم",
+                "amount": 2
+              },
+              {
+                "name": "ماست کم‌چرب",
+                "unit": "گرم",
+                "amount": 100
+              }
+            ]
+          },
+          "dinner": {
+            "fatG": 45,
+            "title": "کوکو سبزی با نان",
+            "carbsG": 90,
+            "calories": 905,
+            "proteinG": 35,
+            "description": "کوکو سبزی خانگی با نان سنگک",
+            "ingredients": [
+              {
+                "name": "کوکو سبزی",
+                "unit": "گرم",
+                "amount": 200
+              },
+              {
+                "name": "نان سنگک",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "ماست کم‌چرب",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              }
+            ]
+          },
+          "breakfast": {
+            "fatG": 25,
+            "title": "فرنی با شیر و دارچین",
+            "carbsG": 130,
+            "calories": 845,
+            "proteinG": 25,
+            "description": "فرنی گرم با شیر و دارچین",
+            "ingredients": [
+              {
+                "name": "آرد برنج",
+                "unit": "گرم",
+                "amount": 80
+              },
+              {
+                "name": "شیر کم‌چرب",
+                "unit": "میلی‌لیتر",
+                "amount": 300
+              },
+              {
+                "name": "شکر",
+                "unit": "گرم",
+                "amount": 20
+              },
+              {
+                "name": "دارچین",
+                "unit": "گرم",
+                "amount": 5
+              },
+              {
+                "name": "گردو",
+                "unit": "گرم",
+                "amount": 15
+              }
+            ]
+          },
+          "afternoon_snack": {
+            "fatG": 15,
+            "title": "میوه و پنیر",
+            "carbsG": 40,
+            "calories": 355,
+            "proteinG": 15,
+            "description": "سیب و پنیر کم‌چرب",
+            "ingredients": [
+              {
+                "name": "سیب",
+                "unit": "عدد",
+                "amount": 1
+              },
+              {
+                "name": "پنیر کم‌چرب",
+                "unit": "گرم",
+                "amount": 50
+              },
+              {
+                "name": "گردو",
+                "unit": "گرم",
+                "amount": 15
+              }
+            ]
+          }
+        }
+      },
+      {
+        "day": "friday",
+        "meals": {
+          "lunch": {
+            "fatG": 35,
+            "title": "ماکارونی با گوشت چرخ‌کرده",
+            "carbsG": 120,
+            "calories": 1035,
+            "proteinG": 60,
+            "description": "ماکارونی با سس گوشت چرخ‌کرده و گوجه",
+            "ingredients": [
+              {
+                "name": "ماکارونی",
+                "unit": "گرم",
+                "amount": 150
+              },
+              {
+                "name": "گوشت چرخ‌کرده",
+                "unit": "گرم",
+                "amount": 150
+              },
+              {
+                "name": "سس گوجه‌فرنگی",
+                "unit": "گرم",
+                "amount": 100
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              },
+              {
+                "name": "پنیر پارمزان",
+                "unit": "گرم",
+                "amount": 20
+              }
+            ]
+          },
+          "dinner": {
+            "fatG": 35,
+            "title": "ماهی قزل‌آلا با برنج و سبزیجات",
+            "carbsG": 90,
+            "calories": 875,
+            "proteinG": 50,
+            "description": "ماهی قزل‌آلای کبابی با برنج و سبزیجات بخارپز",
+            "ingredients": [
+              {
+                "name": "ماهی قزل‌آلا",
+                "unit": "گرم",
+                "amount": 180
+              },
+              {
+                "name": "برنج",
+                "unit": "گرم",
+                "amount": 200
+              },
+              {
+                "name": "سبزیجات بخارپز",
+                "unit": "گرم",
+                "amount": 150
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              },
+              {
+                "name": "لیمو",
+                "unit": "عدد",
+                "amount": 1
+              }
+            ]
+          },
+          "breakfast": {
+            "fatG": 45,
+            "title": "املت قارچ و پنیر",
+            "carbsG": 70,
+            "calories": 865,
+            "proteinG": 45,
+            "description": "املت تخم‌مرغ با قارچ و پنیر",
+            "ingredients": [
+              {
+                "name": "تخم‌مرغ",
+                "unit": "عدد",
+                "amount": 4
+              },
+              {
+                "name": "قارچ",
+                "unit": "گرم",
+                "amount": 150
+              },
+              {
+                "name": "پنیر کم‌چرب",
+                "unit": "گرم",
+                "amount": 40
+              },
+              {
+                "name": "روغن زیتون",
+                "unit": "قاشق غذاخوری",
+                "amount": 1
+              },
+              {
+                "name": "نان سنگک",
+                "unit": "گرم",
+                "amount": 100
+              }
+            ]
+          },
+          "afternoon_snack": {
+            "fatG": 12,
+            "title": "اسموتی شکلات و موز",
+            "carbsG": 50,
+            "calories": 368,
+            "proteinG": 15,
+            "description": "اسموتی شکلاتی با موز و شیر",
+            "ingredients": [
+              {
+                "name": "موز",
+                "unit": "عدد",
+                "amount": 1
+              },
+              {
+                "name": "شیر کم‌چرب",
+                "unit": "میلی‌لیتر",
+                "amount": 250
+              },
+              {
+                "name": "پودر کاکائو",
+                "unit": "گرم",
+                "amount": 10
+              },
+              {
+                "name": "عسل",
+                "unit": "گرم",
+                "amount": 15
+              },
+              {
+                "name": "بادام",
+                "unit": "گرم",
+                "amount": 15
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "createdAt": "2026-10-06T07:26:43.096Z",
+    "remaining_full_generations": 2,
+    "remaining_meal_swaps": 5
+  }
+}

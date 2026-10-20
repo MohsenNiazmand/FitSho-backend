@@ -320,6 +320,14 @@ Some errors include a machine-readable `code` (e.g. `NON_PERSIAN_TEXT`) that mob
 | `DELETE` | `/api/v1/supplements/:id` | Yes | Remove a supplement |
 | `POST` | `/api/v1/notifications/tokens` | Yes | Register an FCM device token |
 | `DELETE` | `/api/v1/notifications/tokens/:token` | Yes | Unregister an FCM device token |
+| `GET` | `/api/v1/workout-profile/options` | Yes | Disciplines, styles, goals, levels, locations, equipment, injuries |
+| `GET` | `/api/v1/workout-profile` | Yes | Get current user workout profile |
+| `PUT` | `/api/v1/workout-profile` | Yes | Create or update workout profile |
+| `POST` | `/api/v1/workout-plans/generate` | Yes | Generate a weekly AI workout plan |
+| `GET` | `/api/v1/workout-plans` | Yes | Get active workout plan with remaining limits |
+| `GET` | `/api/v1/workout-plans/history` | Yes | List past workout plans (paginated) |
+| `DELETE` | `/api/v1/workout-plans/:id` | Yes | Delete a workout plan |
+| `POST` | `/api/v1/workout-plans/:id/swap-exercise` | Yes | Swap an exercise in a session (catalog-based) |
 
 ---
 
@@ -369,22 +377,80 @@ The AI layer supports **any OpenAI-compatible** chat-completions endpoint via en
 DietProfile
     │
     ▼
-DietPlanPromptBuilder.build()   → { system, user } Persian prompts strictly
-    │                              scoped to goal, BMI, activity, diet, allergies
-    ▼
-DietPlanAiClient.generate()
-    │  POST /chat/completions, temperature from AI_TEMPERATURE
-    ▼
-JSON parse + 7-day schema validation
+assertFullGenerationAllowed()   → Verifies user has remaining generations (read-only)
     │
     ▼
-DietPlanRepository.create()     → persisted as the new active plan
+DietPlanPromptBuilder.build()   → Persian prompts with slot calorie shares, goal-based
+    │                              protein range, as-eaten weights, variety constraints
+    ▼
+DietPlanAiClient.generate()     → POST /chat/completions (temperature from AI_TEMPERATURE)
+    │
+    ▼
+JSON parse + Schema Validation  → 7 days, enabled meal slots, positive numbers
+    │
+    ▼
+Server-side Validation          → validateDietPlanNumbers() [hard] & validateDietPlanVariety() [soft]
+    │                             (±5% daily calories, safety floor, protein range, staple limits)
+    ├── If invalid ─────────────► Single retry with issues feedback appended to prompt
+    │
+    ▼
+Macro-derived Calories & Scaling→ Recompute calories = round(4P + 4C + 9F) for each meal;
+    │                             proportional scaling fallback (0.75x - 1.3x) if off-target
+    ▼
+DietPlanRepository.create()     → Persisted as new active plan, archives previous active
+    │
+    ▼
+Track Quota Usage               → Quota deducted only after successful persistence!
     │
     ▼
 Response to client
 ```
 
-The prompt builder is intentionally scoped to **biological goals only** (weight loss, weight/muscle gain, maintenance, fitness) — it has no cuisine/country/style inputs, so every generated plan stays aligned with the user's health data rather than culinary preference.
+### Validation, Scaling & Quota Rules
+
+1. **Safety Floors & Targets**: Daily calorie target must never fall below biological safety floors (1500 kcal for males, 1200 kcal for females). Daily calorie total must match profile target within ±5%.
+2. **Goal-Based Protein Range**: Calculated based on goal and activity level (e.g. 1.6–2.0 g/kg for weight loss, adjusted body weight for BMI ≥ 30, capped at 35% of calories). Deviations are a **soft** issue (they trigger the single retry but never fail the request).
+3. **Macro-Derived Calories**: AI-reported meal calories are discarded for every generated plan and recomputed as `round(4 * proteinG + 4 * carbsG + 9 * fatG)` before validation, so the calorie checks run on the real values.
+4. **Variety & Units (Soft Validation)**: Ingredient weights are as-eaten (prompt rule; names/titles never contain "cooked"/"raw" words and the validator does not check it); limits main staples in lunch/dinner per category (rice 7 = unlimited by day count, chicken 5, legumes 4, red meat 3, fish 3, potato 3, eggs 3, pasta 2), limits bread to at most 2 meals per day, and flags days where fat exceeds 40% of calories (soft; prompt target 20-35%); forbids brown rice in traditional Iranian chelo dishes.
+5. **Single AI Retry**: Only hard number issues or duplicate dish titles justify a second AI call (other soft warnings are just logged). The use case sends a single retry request with the issue list. The AI client separately retries transient network/5xx/429 errors up to 3 attempts with a 1 s / 2 s delay, and invalid JSON once. The first plan is kept whenever it is hard-valid and the retry fails, errors out or is still hard-invalid, so a retry can never turn an acceptable plan into an error. Only hard issues (calories outside ±5%, below the safety floor, invalid numbers) can fail a request, after the scaling fallback.
+6. **Quota Timing**: The 3-generation/7-day limit (and 5-swap/Tehran-day limit) is checked prior to AI invocation, but **consumed only after** the plan is validated and stored in the database. Failed generations or retries never consume user quota.
+
+### Weekly Staple Skeleton (variety by construction)
+
+Prompt-only variety rules were ignored by the model (rice 6-7 days, red meat 5-6 days), so `src/application/dietPlan/dietWeeklySkeleton.js` picks the main carbohydrate and protein of every lunch/dinner (and a breakfast style) **in code** for each generation and injects the table into the user prompt as a binding plan; the AI only invents dishes, amounts and macros.
+
+- Greedy balanced selection with per-item targets and hard weekly caps (rice up to 7 days but at most once per day — it is the most frequent carbohydrate, 6-7 of the 14 main meals; pasta 2, potato 3, barley 2, bread 3; chicken 5, red meat 3, fish 3, legumes 4, eggs 3), kept within the validator limits.
+- Adjacency: never the same protein in two consecutive main meals (yesterday's dinner vs today's lunch included) and never the same non-rice carbohydrate; rice may repeat only with a different protein.
+- Familiar dishes: for every main meal the table lists up to 3 common Iranian dishes for the (carb, protein) pair from `dietDishCatalog.js` (قرمه‌سبزی، قیمه، فسنجان، خورش کرفس/بادمجان، عدس‌پلو، باقالی‌پلو، آش جو…), filtered by the user's restrictions (seafood-aware) and not repeated within the week while alternatives exist; snack slots get a distinct Iranian snack per slot/day (restriction-filtered). The model should prefer these over generic "خوراک X با Y" titles; olive oil may be up to 3 tablespoons per day and traditional khoresh are not stripped of the oil they need.
+- Compatibility pairs (e.g. pasta only with chicken/red meat, no pasta with fish), different carb and protein in lunch vs dinner of the same day, no identical pair in the same slot on consecutive days, no egg breakfast on days with an egg main meal.
+- Dietary preferences: vegan (legumes only), vegetarian (legumes + eggs), gluten free (no pasta/barley/bread), low-carb/keto (vegetable-based meals, rice/potato/bread limited). Allergy notes and preferences are parsed in code (see Allergies & Dietary Restrictions below) and shape the pools.
+- A new random table per generation (injectable `rng` for tests); the plan-level retry reuses the same table.
+
+### Allergies & Dietary Restrictions (safety)
+
+Real output with the allergy note "ماهی" contained shrimp and trout dishes, so allergies are no longer left to the model:
+
+- `src/application/dietPlan/dietRestrictions.js` parses the free-text `allergiesNotes` (fish, shellfish/shrimp — separate rules, "غذای دریایی" means both —, eggs, dairy, peanut, tree nuts, sesame, gluten, legumes, chicken, red meat) and the dietary preference ids (`vegan`, `vegetarian`, `dairy_free`, `gluten_free`) into restriction rules. Matching is conservative and Persian-aware (Arabic letters/ZWNJ normalized; `ماهیچه`, `سالاد شیرازی`, `شیرین`, `کره بادام‌زمینی`, `تخم‌مرغ` vs `مرغ` and `جوجه` vs `جو` are handled).
+- The weekly skeleton removes forbidden proteins, carbs and breakfast styles. Fish and shellfish share one skeleton slot: a fish allergy keeps a shrimp-only slot (max 2 days), a shrimp allergy keeps a fish-only slot, a seafood allergy removes it.
+- The prompt adds a hard "⛔ forbidden ingredients" block with top priority.
+- **Every generated meal is checked** (title and ingredient names). A violation is a *hard* issue: it triggers the plan-level retry with the violation list, and a plan that still contains an allergen is **never stored** (502, quota not consumed). The meal swap applies the same check (retry once, then fail).
+- Limitations: free text is matched by keywords, so rare spellings or allergens outside the list are not caught; the AI still receives the original note.
+
+### Offline Plan Evaluators
+
+Offline evaluation scripts are available to score generated plans against profiles without network or database dependencies:
+
+**Diet Plan Evaluator:**
+```bash
+node scripts/evaluateDietPlan.js tests/fixtures/dietPlanSamples/user1_profile.json tests/fixtures/dietPlanSamples/user1_plan.json
+```
+Outputs a diagnostic report with day-by-day macro deviations, slot shares, variety warnings, and an overall 0–100 quality score.
+
+**Workout Plan Evaluator:**
+```bash
+node scripts/evaluateWorkoutPlan.js tests/fixtures/workoutPlanSamples/test1_bodybuilding_90min.json
+```
+Outputs a diagnostic report with session-by-session realistic duration estimates, time budget fill % (70–110%), skeleton muscle/slot coverage, impact safety under injury caution mode, banned mains, session clones, duplicate titles, and an overall 0–100 quality score.
 
 ---
 
@@ -442,7 +508,9 @@ cp .env.example .env
 | `SMS_IR_SANDBOX_API_KEY` / `SMS_IR_SANDBOX_TEMPLATE_ID` | Dev | Sandbox OTP delivery |
 | `SMS_IR_API_KEY` / `SMS_IR_TEMPLATE_ID` | Prod | Production OTP delivery |
 | `SMS_IR_VERIFY_PARAMETER_NAME` | No | Template parameter name (default `Code`) |
-| `AI_PROVIDER` / `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` / `AI_TEMPERATURE` | Yes* | Diet plan AI provider config |
+| `AI_PROVIDER` / `AI_BASE_URL` / `AI_API_KEY` / `AI_MODEL` / `AI_TEMPERATURE` | Yes* | Diet/workout plan AI provider config |
+| `AI_WORKOUT_MAX_TOKENS` | No | Max completion tokens for workout plan AI generation (default `12000`) |
+| `AI_WORKOUT_TEMPERATURE` | No | Sampling temperature for workout plan AI generation (default `0.3`) |
 | `DEEPSEEK_API_KEY` / `DEEPSEEK_BASE_URL` | Yes* | Fallback for `AI_API_KEY` / `AI_BASE_URL` |
 | `FIREBASE_PROJECT_ID` | Yes | Firebase Admin service account project |
 | `FIREBASE_CLIENT_EMAIL` | Yes | Firebase Admin service account email |

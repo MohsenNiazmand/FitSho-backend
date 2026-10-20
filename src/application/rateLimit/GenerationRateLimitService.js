@@ -8,6 +8,35 @@ const MAX_MEAL_SWAPS = 5;
 
 export class GenerationRateLimitService {
   /**
+   * Throws RateLimitExceededError when no full diet generation is left in the
+   * 7-day window, without consuming quota or performing DB writes.
+   * Call before AI request.
+   */
+  assertFullGenerationAllowed(profile) {
+    const { count, isExpired } = this._getFullGenerationState(profile);
+
+    if (!isExpired && count >= MAX_FULL_GENERATIONS) {
+      throw new RateLimitExceededError(
+        `شما در این هفته ۳ بار رژیم خود را تغییر داده‌اید. لطفاً تا هفته آینده صبر کنید.`
+      );
+    }
+  }
+
+  /**
+   * Throws RateLimitExceededError when no meal swaps are left today (Tehran time),
+   * without consuming quota. Call before AI request.
+   */
+  assertMealSwapAllowed(profile) {
+    const { count, isExpired } = this._getMealSwapState(profile);
+
+    if (!isExpired && count >= MAX_MEAL_SWAPS) {
+      throw new RateLimitExceededError(
+        `شما امروز ۵ بار وعده غذایی خود را تغییر داده‌اید. فردا دوباره امتحان کنید.`
+      );
+    }
+  }
+
+  /**
    * Checks and enforces the 7-day full diet generation limit.
    * Returns remaining count after the current generation.
    */

@@ -23,6 +23,7 @@ describe('WorkoutPlanValidator — Revision 2 session-based contract', () => {
       main: [
         { exerciseId: 'ex_a', sets: 3, reps: '8-10', restSec: 90, rpe: 8 },
         { exerciseId: 'ex_b', sets: 3, reps: '12', restSec: 60, rpe: 7 },
+        { exerciseId: 'ex_c', sets: 3, reps: '10', restSec: 60, rpe: 7 },
       ],
       cooldown: [{ exerciseId: 'ex_cool', sets: 1, reps: null, durationSec: 30, restSec: 30, rpe: 4 }],
       ...overrides,

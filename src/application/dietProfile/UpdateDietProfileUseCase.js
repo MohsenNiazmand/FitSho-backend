@@ -11,6 +11,7 @@ import {
   WEIGHT_KG_MAX,
   WEIGHT_KG_MIN,
 } from './dietProfileOptionsConfig.js';
+import { getSafetyFloor } from '../dietPlan/dietNutritionTargets.js';
 
 export class UpdateDietProfileUseCase {
   constructor(
@@ -121,8 +122,7 @@ export class UpdateDietProfileUseCase {
       target = tdee + 500;
     }
 
-    const isMale = gender === 'male';
-    target = Math.max(target, isMale ? 1500 : 1200);
+    target = Math.max(target, getSafetyFloor(gender));
 
     return Math.round(target);
   }

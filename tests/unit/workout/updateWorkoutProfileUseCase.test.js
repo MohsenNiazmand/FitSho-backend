@@ -144,10 +144,10 @@ describe('UpdateWorkoutProfileUseCase Unit Tests', () => {
       useCase.execute('user_1', {
         ...validPayload,
         disciplines: ['bodybuilding'],
-        styles: { bodybuilding: 'full_body' }, // full_body requires 2-3 days
+        styles: { bodybuilding: 'full_body' }, // full_body requires 2-4 days
         daysPerWeek: 5,
       })
-    ).rejects.toThrow(/requires between 2 and 3 days/);
+    ).rejects.toThrow(/requires between 2 and 4 days/);
   });
 
   test('should throw ValidationError if painLevel > 0 when no injuryAreas specified', async () => {

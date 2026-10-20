@@ -1,0 +1,945 @@
+{
+  "profile": {
+    "id": "57ada035-af62-448d-adbb-2080d98da37d",
+    "userId": "74016205-2c75-48f2-b109-18e69e5f87e3",
+    "disciplines": [
+      "fitness",
+      "corrective"
+    ],
+    "styles": {
+      "fitness": "hiit",
+      "corrective": "knee_care"
+    },
+    "primaryGoal": "fat_loss",
+    "secondaryGoal": "pain_relief",
+    "level": "beginner",
+    "daysPerWeek": 5,
+    "sessionMinutes": 60,
+    "location": "gym",
+    "equipment": [],
+    "injuryAreas": [
+      "knee",
+      "hip"
+    ],
+    "medicalConditions": [],
+    "injuryNotes": "توی ران و ساق پا پلاتین بوده جراحی کردم برداشتم",
+    "painLevel": 2,
+    "createdAt": "2026-10-06T10:52:07.155Z",
+    "updatedAt": "2026-10-06T11:06:02.599Z",
+    "shouldRegeneratePlan": false
+  },
+  "plan": {
+    "id": "373f4b98-38ed-4379-87d5-1d9fa51a086a",
+    "userId": "74016205-2c75-48f2-b109-18e69e5f87e3",
+    "status": "active",
+    "profileSnapshot": {
+      "level": "beginner",
+      "styles": {
+        "fitness": "hiit",
+        "corrective": "knee_care"
+      },
+      "location": "gym",
+      "equipment": [],
+      "painLevel": 2,
+      "daysPerWeek": 5,
+      "disciplines": [
+        "fitness",
+        "corrective"
+      ],
+      "injuryAreas": [
+        "knee",
+        "hip"
+      ],
+      "primaryGoal": "fat_loss",
+      "secondaryGoal": "pain_relief",
+      "sessionMinutes": 60,
+      "medicalConditions": []
+    },
+    "summary": "برنامه ترکیبی ۵ جلسه‌ای برای کاهش چربی و بازتوانی زانو/ران/لگن با رویکرد HIIT و تقویت زانو. جلسات به‌صورت متناوب بین دو سبک طراحی شده‌اند: جلسات ۱، ۳ و ۵ محور HIIT و چربی‌سوزی با ادغام حرکات اصلاحی زانو در warmup و cooldown، و جلسات ۲ و ۴ محور تقویت و مراقبت زانو با ادغام فینیشرهای متابولیک سبک HIIT در انتهای بخش main. حجم تمرین در سطح مبتدی (۸-۱۲ ست سخت برای هر گروه عضلانی در هفته) و RPE ۶-۷ رعایت شده است. تمام حرکات از لیست مجاز انتخاب شده‌اند و از بارگذاری سنگین روی زانو/ران/لگن آسیب‌دیده اجتناب شده است.",
+    "notes": {
+      "safety": [
+        "قبل از شروع، تأیید پزشک/فیزیوتراپیست برای تمرین پس از جراحی پلاتین ران و ساق الزامی است.",
+        "در تمام حرکات زانو، دامنه بدون درد را رعایت کنید و از خم کردن زانو بیش از ۶۰-۹۰ درجه در ابتدا خودداری کنید.",
+        "از پرش‌های پلیومتریک، دویدن روی سطح سخت و حرکات ضربه‌ای روی زانو و ران خودداری کنید.",
+        "در صورت احساس درد تیز، تورم یا صدای غیرطبیعی در زانو/ران، تمرین را متوقف کنید.",
+        "گرم‌کردن ۵-۱۰ دقیقه‌ای و سردکردن کششی را هرگز حذف نکنید.",
+        "در حرکات HIIT از تغییر جهت ناگهانی و چرخش‌های شدید روی پای آسیب‌دیده پرهیز کنید.",
+        "کفش ورزشی با جذب ضربه مناسب و سطح صاف باشگاه را انتخاب کنید.",
+        "آب کافی بنوشید و در صورت سرگیجه یا تنگی نفس، استراحت کنید.",
+        "پیشرفت بار را تدریجی (حداکثر ۱۰٪ در هفته) انجام دهید و به سیگنال‌های بدن گوش دهید.",
+        "تمرینات تعادلی و تک‌پا را نزدیک دیوار یا با تکیه‌گاه انجام دهید تا خطر زمین‌خوردن کاهش یابد."
+      ],
+      "progression": "هفته ۱: تثبیت تکنیک با RPE ۶ و وزنه‌های سبک؛ تمرکز بر دامنه حرکتی بدون درد. هفته ۲: افزودن ۱ ست به حرکات اصلی زانو و افزایش ۵-۱۰٪ وزنه در حرکات بالاتنه با حفظ RPE ۶-۷. هفته ۳: افزایش ۱-۲ تکرار در هر ست یا افزودن ۵٪ وزنه؛ در HIIT افزایش ۵ ثانیه به بازه‌های فعالیت. هفته ۴: تثبیت بار هفته ۳ و کاهش حجم ۲۰٪ برای ریکاوری (deload) با حفظ شدت. در صورت بروز درد زانو بیش از ۳ از ۱۰، بار را کاهش داده و به سطح هفته قبل بازگردید."
+    },
+    "sessions": [
+      {
+        "main": [
+          {
+            "rpe": 6,
+            "name": "پیاده‌روی سریع (Brisk Walking)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۱۰ دقیقه پیاده‌روی سریع روی تردمیل با شیب کم؛ ضربان هدف ۶۰-۷۰٪ حداکثر.",
+            "gifUrl": null,
+            "itemId": "209a80fb-b449-417e-879e-655bce35ead4",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "brisk_walking",
+            "durationSec": 600
+          },
+          {
+            "rpe": 7,
+            "name": "دستگاه روئینگ (Rowing Machine)",
+            "reps": null,
+            "sets": 4,
+            "notes": "۴ بازه ۴۵ ثانیه‌ای با شدت متوسط-بالا؛ کشش آرام و کنترل‌شده، بدون فشار روی زانو.",
+            "gifUrl": null,
+            "itemId": "2b300338-6e4f-4bcd-8788-2864f58cd4d8",
+            "restSec": 45,
+            "videoUrl": null,
+            "exerciseId": "rowing_machine",
+            "durationSec": 45
+          },
+          {
+            "rpe": 7,
+            "name": "کوهنورد کلاسیک (Standard Mountain Climbers)",
+            "reps": null,
+            "sets": 4,
+            "notes": "۴ بازه ۳۰ ثانیه‌ای؛ زانوها آرام و کنترل‌شده، بدون پرش یا ضربه.",
+            "gifUrl": "https://static.exercisedb.dev/media/RJgzwny.gif",
+            "itemId": "bfc68ef6-de52-4318-a3a7-3b477a97d909",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "standard_mountain_climbers",
+            "durationSec": 30
+          },
+          {
+            "rpe": 7,
+            "name": "بوکس سایه (Shadow Boxing)",
+            "reps": null,
+            "sets": 4,
+            "notes": "۴ بازه ۴۰ ثانیه‌ای مشت‌زنی سایه؛ ضربات سریع ولی پاها ثابت و بدون چرخش ناگهانی.",
+            "gifUrl": null,
+            "itemId": "ea05f9af-23fe-4f6e-ad60-e5e58f018ee2",
+            "restSec": 40,
+            "videoUrl": null,
+            "exerciseId": "shadow_boxing",
+            "durationSec": 40
+          },
+          {
+            "rpe": 6,
+            "name": "پلانک کلاسیک (Plank)",
+            "reps": null,
+            "sets": 3,
+            "notes": "پلانک روی ساعد؛ شکم را سفت و کمر را صاف نگه دارید.",
+            "gifUrl": null,
+            "itemId": "8a0b86c9-d421-4827-b2f2-b34b6a548a5c",
+            "restSec": 45,
+            "videoUrl": null,
+            "exerciseId": "plank",
+            "durationSec": 30
+          },
+          {
+            "rpe": 6,
+            "name": "حشره مرده (Dead Bug)",
+            "reps": "10",
+            "sets": 3,
+            "notes": "هر طرف ۱۰ تکرار؛ کمر چسبیده به زمین، حرکت آرام و کنترل‌شده.",
+            "gifUrl": "https://static.exercisedb.dev/media/iny3m5y.gif",
+            "itemId": "627bec50-aa70-48cf-aaef-e4ffc62c70cb",
+            "restSec": 45,
+            "videoUrl": null,
+            "exerciseId": "dead_bug",
+            "durationSec": null
+          }
+        ],
+        "focus": [
+          "full_body",
+          "core",
+          "calves"
+        ],
+        "title": "HIIT چربی‌سوزی + مراقبت زانو (بالاتنه و مرکز)",
+        "warmup": [
+          {
+            "rpe": 4,
+            "name": "دوچرخه ثابت برای دامنه حرکتی (Stationary Cycling for ROM)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۵ دقیقه دوچرخه ثابت با مقاومت سبک برای گرم کردن زانو و افزایش دامنه حرکتی بدون درد.",
+            "gifUrl": null,
+            "itemId": "e35f41ea-f3c5-4e74-9544-cb07f31bf2d9",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "stationary_cycling_rom",
+            "durationSec": 300
+          },
+          {
+            "rpe": 3,
+            "name": "الفبای مچ پا (Ankle Alphabets)",
+            "reps": "10",
+            "sets": 2,
+            "notes": "هر پا ۱۰ دور کامل؛ بهبود گردش مایع مفصلی و کاهش خشکی مچ.",
+            "gifUrl": null,
+            "itemId": "7fadd6d9-c4a3-47bb-9b81-13bf5d1457db",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "ankle_alphabets",
+            "durationSec": null
+          },
+          {
+            "rpe": 4,
+            "name": "صدفی (Clamshells)",
+            "reps": "12",
+            "sets": 2,
+            "notes": "فعال‌سازی گلوتئوس مدیوس برای ثبات لگن و کاهش بار زانو.",
+            "gifUrl": null,
+            "itemId": "56069929-ba6a-4808-8ef3-7668127a37ec",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "clamshells",
+            "durationSec": null
+          }
+        ],
+        "cooldown": [
+          {
+            "rpe": 4,
+            "name": "کشش همسترینگ نشسته (Seated Hamstring Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "هر پا ۳۰ ثانیه؛ کشش ملایم پشت ران بدون درد زانو.",
+            "gifUrl": null,
+            "itemId": "c43ceec4-749c-40fb-95b4-2d6b64fb5883",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "seated_hamstring_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 4,
+            "name": "کشش ساق رو به دیوار (Wall Calf Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "هر پا ۳۰ ثانیه؛ پاشنه را روی زمین فشار دهید و زانو را صاف نگه دارید.",
+            "gifUrl": "https://static.exercisedb.dev/media/m0tCHqc.gif",
+            "itemId": "838aaa7f-866b-4113-9378-495f2144f831",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "wall_calf_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 2,
+            "name": "وضعیت جسد (Savasana)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۶۰ ثانیه تنفس عمیق و آرام‌سازی کامل بدن.",
+            "gifUrl": null,
+            "itemId": "458fd36d-b8a0-40d0-a960-5fe5551f8980",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "corpse_pose",
+            "durationSec": 60
+          }
+        ],
+        "sessionId": "session_1",
+        "durationMin": 58,
+        "sessionNumber": 1
+      },
+      {
+        "main": [
+          {
+            "rpe": 6,
+            "name": "اکستنشن کوتاه زانو (Short Arc Quad)",
+            "reps": "12",
+            "sets": 3,
+            "notes": "هر پا ۱۲ تکرار؛ زانو روی حوله، انقباض چهارسر بدون درد.",
+            "gifUrl": null,
+            "itemId": "12e959b4-1807-4f5e-8047-301f2a7b6d97",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "short_arc_quad",
+            "durationSec": null
+          },
+          {
+            "rpe": 6,
+            "name": "اکستنشن نهایی زانو با کش (Terminal Knee Extension)",
+            "reps": "12",
+            "sets": 3,
+            "notes": "هر پا ۱۲ تکرار با کش؛ اکستنشن نهایی زانو برای تقویت VMO.",
+            "gifUrl": null,
+            "itemId": "52a7e643-000a-4264-b2a0-95e70dc00170",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "terminal_knee_extension",
+            "durationSec": null
+          },
+          {
+            "rpe": 6,
+            "name": "پل باسن استاتیک (Glute Bridge Hold)",
+            "reps": null,
+            "sets": 3,
+            "notes": "۳ ست ۲۰ ثانیه‌ای؛ باسن را بالا نگه دارید و کمر را قوس ندهید.",
+            "gifUrl": "https://static.exercisedb.dev/media/u0cNiij.gif",
+            "itemId": "be510d46-372a-4a96-bf5d-4dc3c510a2fd",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "glute_bridge_hold",
+            "durationSec": 20
+          },
+          {
+            "rpe": 5,
+            "name": "تعادل تک پا (Single Leg Stance)",
+            "reps": null,
+            "sets": 3,
+            "notes": "هر پا ۲۰ ثانیه؛ نزدیک دیوار برای تعادل و ثبات زانو.",
+            "gifUrl": null,
+            "itemId": "43c35119-dac8-45d0-9c0c-a4eb0b8e02db",
+            "restSec": 45,
+            "videoUrl": null,
+            "exerciseId": "single_leg_stance",
+            "durationSec": 20
+          },
+          {
+            "rpe": 6,
+            "name": "بلند شدن روی پنجه اکسنتریک (Eccentric Calf Raise)",
+            "reps": "10",
+            "sets": 3,
+            "notes": "هر پا ۱۰ تکرار؛ پایین آمدن آهسته ۳ ثانیه‌ای روی پله.",
+            "gifUrl": null,
+            "itemId": "acc17a07-3100-46b6-9b1a-b82f61c249a9",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "eccentric_calf_raise",
+            "durationSec": null
+          },
+          {
+            "rpe": 6,
+            "name": "پیاده‌روی سریع (Brisk Walking)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۵ دقیقه پیاده‌روی سریع به‌عنوان فینیشر سبک HIIT؛ ضربان ۶۰-۷۰٪.",
+            "gifUrl": null,
+            "itemId": "f506634b-841e-4690-b08c-509154521ee3",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "brisk_walking",
+            "durationSec": 300
+          }
+        ],
+        "focus": [
+          "legs",
+          "glutes",
+          "calves"
+        ],
+        "title": "تقویت و مراقبت زانو (چهارسر و همسترینگ) + فینیشر HIIT",
+        "warmup": [
+          {
+            "rpe": 4,
+            "name": "دوچرخه ثابت برای دامنه حرکتی (Stationary Cycling for ROM)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۵ دقیقه دوچرخه ثابت با مقاومت سبک؛ گرم کردن مفصل زانو و ران.",
+            "gifUrl": null,
+            "itemId": "02693cd2-ef63-4a2f-8713-b688346b9c24",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "stationary_cycling_rom",
+            "durationSec": 300
+          },
+          {
+            "rpe": 3,
+            "name": "لغزش پاشنه (Heel Slides)",
+            "reps": "12",
+            "sets": 2,
+            "notes": "هر پا ۱۲ تکرار؛ لغزش پاشنه روی زمین تا خم شدن ملایم زانو بدون درد.",
+            "gifUrl": null,
+            "itemId": "e2c55ff2-8690-40f7-8aec-264fd8374cc3",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "heel_slides",
+            "durationSec": null
+          },
+          {
+            "rpe": 3,
+            "name": "پمپ مچ پا (Ankle Pumps)",
+            "reps": "15",
+            "sets": 2,
+            "notes": "هر پا ۱۵ تکرار؛ بهبود گردش خون و کاهش ورم پس از جراحی.",
+            "gifUrl": null,
+            "itemId": "b43f59dc-64c2-444d-915e-5942930efcaf",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "ankle_pumps",
+            "durationSec": null
+          }
+        ],
+        "cooldown": [
+          {
+            "rpe": 4,
+            "name": "فوم رولر چهارسر و فلکسورهای لگن (Quad & Hip Flexor Foam Rolling)",
+            "reps": null,
+            "sets": 1,
+            "notes": "هر پا ۴۵ ثانیه؛ فوم رولر روی چهارسر و فلکسور لگن با فشار ملایم.",
+            "gifUrl": null,
+            "itemId": "271b3c98-4a14-4c0a-9311-23aa4a23d691",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "quad_hip_flexor_foam_rolling",
+            "durationSec": 45
+          },
+          {
+            "rpe": 4,
+            "name": "کشش سولئوس با زانوی خمیده (Bent Knee Soleus Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "هر پا ۳۰ ثانیه؛ زانو خم، کشش ساق و آشیل بدون درد.",
+            "gifUrl": null,
+            "itemId": "27ffa86e-5923-48f7-af63-1aba0d9d21b3",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "bent_knee_soleus_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 2,
+            "name": "وضعیت پاها روی دیوار (Legs-Up-the-Wall)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۶۰ ثانیه پاها روی دیوار؛ کاهش تورم و ریکاوری زانو و ران.",
+            "gifUrl": null,
+            "itemId": "f0010179-da60-4ea6-876b-4177ea17b744",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "legs_up_the_wall",
+            "durationSec": 60
+          }
+        ],
+        "sessionId": "session_2",
+        "durationMin": 58,
+        "sessionNumber": 2
+      },
+      {
+        "main": [
+          {
+            "rpe": 6,
+            "name": "پیاده‌روی سریع (Brisk Walking)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۱۰ دقیقه پیاده‌روی سریع روی تردمیل با شیب کم.",
+            "gifUrl": null,
+            "itemId": "ff5b3b40-e692-4caf-8c1a-ccd6c101e3f7",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "brisk_walking",
+            "durationSec": 600
+          },
+          {
+            "rpe": 7,
+            "name": "دستگاه روئینگ (Rowing Machine)",
+            "reps": null,
+            "sets": 4,
+            "notes": "۴ بازه ۴۵ ثانیه‌ای با شدت متوسط-بالا؛ تکنیک صحیح و بدون فشار زانو.",
+            "gifUrl": null,
+            "itemId": "5080e3f5-9f5f-49d4-a715-e144ca3fec9e",
+            "restSec": 45,
+            "videoUrl": null,
+            "exerciseId": "rowing_machine",
+            "durationSec": 45
+          },
+          {
+            "rpe": 7,
+            "name": "کوهنورد کلاسیک (Standard Mountain Climbers)",
+            "reps": null,
+            "sets": 4,
+            "notes": "۴ بازه ۳۰ ثانیه‌ای؛ حرکت کنترل‌شده و بدون پرش.",
+            "gifUrl": "https://static.exercisedb.dev/media/RJgzwny.gif",
+            "itemId": "9be82b4e-2a75-4a6b-a35c-aec12bac77f6",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "standard_mountain_climbers",
+            "durationSec": 30
+          },
+          {
+            "rpe": 7,
+            "name": "بوکس سایه (Shadow Boxing)",
+            "reps": null,
+            "sets": 4,
+            "notes": "۴ بازه ۴۰ ثانیه‌ای؛ ضربات سریع با پاهای ثابت.",
+            "gifUrl": null,
+            "itemId": "70afe5d8-e0aa-437a-816a-046c75195f14",
+            "restSec": 40,
+            "videoUrl": null,
+            "exerciseId": "shadow_boxing",
+            "durationSec": 40
+          },
+          {
+            "rpe": 6,
+            "name": "پلانک پهلو (Side Plank)",
+            "reps": null,
+            "sets": 3,
+            "notes": "هر طرف ۲۰ ثانیه؛ بدن در یک خط، لگن پایین نیفتد.",
+            "gifUrl": "https://static.exercisedb.dev/media/RKjH6Lt.gif",
+            "itemId": "f26db7f2-013f-4c18-ba4e-578f79b09ad3",
+            "restSec": 45,
+            "videoUrl": null,
+            "exerciseId": "side_plank",
+            "durationSec": 20
+          },
+          {
+            "rpe": 5,
+            "name": "فعال‌سازی عرضی شکم (Abdominal Drawing-In Maneuver)",
+            "reps": "10",
+            "sets": 3,
+            "notes": "۱۰ تکرار؛ ناف را به داخل بکشید و ۵ ثانیه نگه دارید.",
+            "gifUrl": null,
+            "itemId": "bc09a9e8-1a57-4c63-b0a8-918355c3929d",
+            "restSec": 45,
+            "videoUrl": null,
+            "exerciseId": "abdominal_drawing_in",
+            "durationSec": null
+          }
+        ],
+        "focus": [
+          "full_body",
+          "core",
+          "calves"
+        ],
+        "title": "HIIT چربی‌سوزی + مراقبت زانو (بالاتنه و مرکز)",
+        "warmup": [
+          {
+            "rpe": 4,
+            "name": "دوچرخه ثابت برای دامنه حرکتی (Stationary Cycling for ROM)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۵ دقیقه دوچرخه ثابت با مقاومت سبک برای گرم کردن عمومی.",
+            "gifUrl": null,
+            "itemId": "757ede70-e1f3-449d-af92-badc71a5c78a",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "stationary_cycling_rom",
+            "durationSec": 300
+          },
+          {
+            "rpe": 3,
+            "name": "دایره زدن مچ پا (Ankle Circles)",
+            "reps": "10",
+            "sets": 2,
+            "notes": "هر پا ۱۰ دور در هر جهت؛ افزایش دامنه مچ پا.",
+            "gifUrl": "https://static.exercisedb.dev/media/uL9CsKm.gif",
+            "itemId": "bf1e29de-889a-4098-be13-7262e1e8a6fb",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "ankle_circles",
+            "durationSec": null
+          },
+          {
+            "rpe": 3,
+            "name": "چرخش لگن خوابیده (Pelvic Tilts)",
+            "reps": "10",
+            "sets": 2,
+            "notes": "۱۰ تکرار آرام؛ فعال‌سازی مرکز و کاهش فشار کمر.",
+            "gifUrl": "https://static.exercisedb.dev/media/NKJ8o6x.gif",
+            "itemId": "1a2f13d2-b803-41ef-bccb-36b9484ae24f",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "pelvic_tilts",
+            "durationSec": null
+          }
+        ],
+        "cooldown": [
+          {
+            "rpe": 4,
+            "name": "کشش همسترینگ ایستاده (Standing Hamstring Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "هر پا ۳۰ ثانیه؛ کشش ملایم پشت ران با زانوی کمی خم.",
+            "gifUrl": "https://static.exercisedb.dev/media/99rWm7w.gif",
+            "itemId": "5387aa20-3a7a-4204-847a-6d33ed5b0acf",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "standing_hamstring_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 4,
+            "name": "فوم رولر ساق (Calf Foam Rolling)",
+            "reps": null,
+            "sets": 1,
+            "notes": "هر پا ۴۵ ثانیه؛ فوم رولر روی ساق با فشار ملایم.",
+            "gifUrl": null,
+            "itemId": "0a8b4a78-0a7d-4ed2-a162-97b0d58fbe27",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "calf_foam_rolling",
+            "durationSec": 45
+          },
+          {
+            "rpe": 2,
+            "name": "وضعیت جسد (Savasana)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۶۰ ثانیه تنفس عمیق و آرام‌سازی.",
+            "gifUrl": null,
+            "itemId": "87c7ec4d-9af9-4009-954a-f0b77f6c9a54",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "corpse_pose",
+            "durationSec": 60
+          }
+        ],
+        "sessionId": "session_3",
+        "durationMin": 58,
+        "sessionNumber": 3
+      },
+      {
+        "main": [
+          {
+            "rpe": 6,
+            "name": "انقباض چهارسر (Quad Sets)",
+            "reps": "12",
+            "sets": 3,
+            "notes": "هر پا ۱۲ تکرار؛ انقباض چهارسر با زانوی صاف و بدون درد.",
+            "gifUrl": null,
+            "itemId": "27b847a8-4868-4ee2-aa09-aee264ac8ccb",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "quad_sets",
+            "durationSec": null
+          },
+          {
+            "rpe": 6,
+            "name": "بلند کردن پای صاف (Straight Leg Raise)",
+            "reps": "10",
+            "sets": 3,
+            "notes": "هر پا ۱۰ تکرار؛ پای صاف را بالا ببرید و کنترل‌شده پایین بیاورید.",
+            "gifUrl": null,
+            "itemId": "ed208a79-641e-4aac-8ffe-4c66fc386dc0",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "straight_leg_raise",
+            "durationSec": null
+          },
+          {
+            "rpe": 6,
+            "name": "پل باسن با کش دور زانو (Banded Glute Bridge)",
+            "reps": "12",
+            "sets": 3,
+            "notes": "۱۲ تکرار؛ کش دور زانو، باسن را بالا ببرید و ۲ ثانیه نگه دارید.",
+            "gifUrl": null,
+            "itemId": "6fc6616e-748a-49de-8dc8-bb11275d31d5",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "banded_glute_bridge",
+            "durationSec": null
+          },
+          {
+            "rpe": 5,
+            "name": "تعادل تک پا (Single Leg Stance)",
+            "reps": null,
+            "sets": 3,
+            "notes": "هر پا ۲۰ ثانیه؛ تعادل تک پا نزدیک دیوار.",
+            "gifUrl": null,
+            "itemId": "3828e6ab-3800-4872-a1c3-96d76324acbe",
+            "restSec": 45,
+            "videoUrl": null,
+            "exerciseId": "single_leg_stance",
+            "durationSec": 20
+          },
+          {
+            "rpe": 6,
+            "name": "بلند شدن روی پنجه اکسنتریک (Eccentric Calf Raise)",
+            "reps": "10",
+            "sets": 3,
+            "notes": "هر پا ۱۰ تکرار؛ پایین آمدن آهسته ۳ ثانیه‌ای.",
+            "gifUrl": null,
+            "itemId": "36687942-8ed4-4b69-857e-15120c7c3db7",
+            "restSec": 60,
+            "videoUrl": null,
+            "exerciseId": "eccentric_calf_raise",
+            "durationSec": null
+          },
+          {
+            "rpe": 6,
+            "name": "پیاده‌روی سریع (Brisk Walking)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۵ دقیقه پیاده‌روی سریع به‌عنوان فینیشر HIIT سبک.",
+            "gifUrl": null,
+            "itemId": "1677f12f-abcd-442d-90b1-c3859940420e",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "brisk_walking",
+            "durationSec": 300
+          }
+        ],
+        "focus": [
+          "legs",
+          "glutes",
+          "calves"
+        ],
+        "title": "تقویت و مراقبت زانو (چهارسر و همسترینگ) + فینیشر HIIT",
+        "warmup": [
+          {
+            "rpe": 4,
+            "name": "دوچرخه ثابت برای دامنه حرکتی (Stationary Cycling for ROM)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۵ دقیقه دوچرخه ثابت با مقاومت سبک.",
+            "gifUrl": null,
+            "itemId": "76c11198-17b1-42ff-a3fa-2c0887a5f93a",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "stationary_cycling_rom",
+            "durationSec": 300
+          },
+          {
+            "rpe": 3,
+            "name": "لغزش پاشنه (Heel Slides)",
+            "reps": "12",
+            "sets": 2,
+            "notes": "هر پا ۱۲ تکرار؛ لغزش پاشنه روی زمین برای گرم کردن زانو.",
+            "gifUrl": null,
+            "itemId": "d023f13a-fef0-47f7-b3f6-9c59e27b569c",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "heel_slides",
+            "durationSec": null
+          },
+          {
+            "rpe": 4,
+            "name": "صدفی (Clamshells)",
+            "reps": "12",
+            "sets": 2,
+            "notes": "هر طرف ۱۲ تکرار؛ فعال‌سازی گلوتئوس مدیوس.",
+            "gifUrl": null,
+            "itemId": "75b78ea1-8f11-41dc-ba57-cb88c85b3a7e",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "clamshells",
+            "durationSec": null
+          }
+        ],
+        "cooldown": [
+          {
+            "rpe": 4,
+            "name": "فوم رولر پشت ران (Hamstring Foam Rolling)",
+            "reps": null,
+            "sets": 1,
+            "notes": "هر پا ۴۵ ثانیه؛ فوم رولر پشت ران با فشار ملایم.",
+            "gifUrl": null,
+            "itemId": "94395a95-1593-4a89-9199-8171aef2948a",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "hamstring_foam_rolling",
+            "durationSec": 45
+          },
+          {
+            "rpe": 4,
+            "name": "کشش ساق نشسته با حوله (Long-Sitting Towel Calf Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "هر پا ۳۰ ثانیه؛ کشش ساق با حوله در حالت نشسته.",
+            "gifUrl": null,
+            "itemId": "49105afc-a886-48c6-95b2-e141f366d36c",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "long_sitting_towel_calf_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 2,
+            "name": "وضعیت پاها روی دیوار (Legs-Up-the-Wall)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۶۰ ثانیه پاها روی دیوار؛ ریکاوری و کاهش تورم.",
+            "gifUrl": null,
+            "itemId": "6d301af9-40e4-46ac-b9fb-ef215c726509",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "legs_up_the_wall",
+            "durationSec": 60
+          }
+        ],
+        "sessionId": "session_4",
+        "durationMin": 58,
+        "sessionNumber": 4
+      },
+      {
+        "main": [
+          {
+            "rpe": 6,
+            "name": "پیاده‌روی سریع (Brisk Walking)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۱۰ دقیقه پیاده‌روی سریع روی تردمیل با شیب کم.",
+            "gifUrl": null,
+            "itemId": "78fff606-0c81-48dc-8fa9-d170168e93c3",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "brisk_walking",
+            "durationSec": 600
+          },
+          {
+            "rpe": 7,
+            "name": "دستگاه روئینگ (Rowing Machine)",
+            "reps": null,
+            "sets": 4,
+            "notes": "۴ بازه ۴۵ ثانیه‌ای با شدت متوسط-بالا.",
+            "gifUrl": null,
+            "itemId": "f5f91106-5fe0-43f5-8214-a79b714f2a11",
+            "restSec": 45,
+            "videoUrl": null,
+            "exerciseId": "rowing_machine",
+            "durationSec": 45
+          },
+          {
+            "rpe": 7,
+            "name": "کوهنورد کلاسیک (Standard Mountain Climbers)",
+            "reps": null,
+            "sets": 4,
+            "notes": "۴ بازه ۳۰ ثانیه‌ای؛ کنترل‌شده و بدون پرش.",
+            "gifUrl": "https://static.exercisedb.dev/media/RJgzwny.gif",
+            "itemId": "b34bd66d-2106-4dbe-9f70-bb3e7b9528b8",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "standard_mountain_climbers",
+            "durationSec": 30
+          },
+          {
+            "rpe": 7,
+            "name": "بوکس سایه (Shadow Boxing)",
+            "reps": null,
+            "sets": 4,
+            "notes": "۴ بازه ۴۰ ثانیه‌ای؛ ضربات سریع با پاهای ثابت.",
+            "gifUrl": null,
+            "itemId": "cb740915-8fcf-42b6-b2a2-c7bf7e7bdba7",
+            "restSec": 40,
+            "videoUrl": null,
+            "exerciseId": "shadow_boxing",
+            "durationSec": 40
+          },
+          {
+            "rpe": 6,
+            "name": "پلانک بازو صاف (High Plank)",
+            "reps": null,
+            "sets": 3,
+            "notes": "پلانک با بازوهای صاف؛ بدن در یک خط.",
+            "gifUrl": null,
+            "itemId": "9f9cfdde-af9f-4a0b-9d5f-d467c2c24fae",
+            "restSec": 45,
+            "videoUrl": null,
+            "exerciseId": "high_plank",
+            "durationSec": 30
+          },
+          {
+            "rpe": 6,
+            "name": "حشره مرده (Dead Bug)",
+            "reps": "10",
+            "sets": 3,
+            "notes": "هر طرف ۱۰ تکرار؛ کمر چسبیده به زمین.",
+            "gifUrl": "https://static.exercisedb.dev/media/iny3m5y.gif",
+            "itemId": "d5b06dcd-b4d7-44bb-add0-b9fbc60fbc54",
+            "restSec": 45,
+            "videoUrl": null,
+            "exerciseId": "dead_bug",
+            "durationSec": null
+          }
+        ],
+        "focus": [
+          "full_body",
+          "core",
+          "calves"
+        ],
+        "title": "HIIT چربی‌سوزی + مراقبت زانو (بالاتنه و مرکز)",
+        "warmup": [
+          {
+            "rpe": 4,
+            "name": "دوچرخه ثابت برای دامنه حرکتی (Stationary Cycling for ROM)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۵ دقیقه دوچرخه ثابت با مقاومت سبک.",
+            "gifUrl": null,
+            "itemId": "18fb941f-33c5-4c91-ad07-6908b375ab3c",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "stationary_cycling_rom",
+            "durationSec": 300
+          },
+          {
+            "rpe": 3,
+            "name": "الفبای مچ پا (Ankle Alphabets)",
+            "reps": "10",
+            "sets": 2,
+            "notes": "هر پا ۱۰ دور کامل؛ گرم کردن مچ پا.",
+            "gifUrl": null,
+            "itemId": "bbfd812a-7f0d-4f4f-a15e-909e4312f18f",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "ankle_alphabets",
+            "durationSec": null
+          },
+          {
+            "rpe": 3,
+            "name": "چرخش لگن خوابیده (Pelvic Tilts)",
+            "reps": "10",
+            "sets": 2,
+            "notes": "۱۰ تکرار آرام؛ فعال‌سازی مرکز.",
+            "gifUrl": "https://static.exercisedb.dev/media/NKJ8o6x.gif",
+            "itemId": "7464c776-df52-478e-adea-2c2059cfc82e",
+            "restSec": 30,
+            "videoUrl": null,
+            "exerciseId": "pelvic_tilts",
+            "durationSec": null
+          }
+        ],
+        "cooldown": [
+          {
+            "rpe": 4,
+            "name": "کشش همسترینگ با حوله (Towel Hamstring Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "هر پا ۳۰ ثانیه؛ کشش همسترینگ با حوله.",
+            "gifUrl": null,
+            "itemId": "8b8d99f4-0a26-4da7-890f-d6f55b6f809d",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "towel_hamstring_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 4,
+            "name": "کشش ساق رو به دیوار (Wall Calf Stretch)",
+            "reps": null,
+            "sets": 1,
+            "notes": "هر پا ۳۰ ثانیه؛ کشش ساق رو به دیوار.",
+            "gifUrl": "https://static.exercisedb.dev/media/m0tCHqc.gif",
+            "itemId": "65ccfb68-e738-453f-8526-ebdc9beae526",
+            "restSec": 15,
+            "videoUrl": null,
+            "exerciseId": "wall_calf_stretch",
+            "durationSec": 30
+          },
+          {
+            "rpe": 2,
+            "name": "وضعیت جسد (Savasana)",
+            "reps": null,
+            "sets": 1,
+            "notes": "۶۰ ثانیه تنفس عمیق و آرام‌سازی.",
+            "gifUrl": null,
+            "itemId": "006fffc5-9f3b-4aff-b3f9-adc7ad4cb3ce",
+            "restSec": 0,
+            "videoUrl": null,
+            "exerciseId": "corpse_pose",
+            "durationSec": 60
+          }
+        ],
+        "sessionId": "session_5",
+        "durationMin": 58,
+        "sessionNumber": 5
+      }
+    ],
+    "createdAt": "2026-10-06T11:07:24.698Z",
+    "remaining_full_generations": 1,
+    "remaining_exercise_swaps": 5
+  }
+}

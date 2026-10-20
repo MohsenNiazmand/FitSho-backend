@@ -53,6 +53,18 @@
     {
       "key": "activityLevelId",
       "value": "moderate"
+    },
+    {
+      "key": "workoutPlanId",
+      "value": ""
+    },
+    {
+      "key": "workoutSessionId",
+      "value": "session_1"
+    },
+    {
+      "key": "workoutItemId",
+      "value": ""
     }
   ],
   "item": [
@@ -474,7 +486,7 @@
                 "method": "POST",
                 "header": [],
                 "url": "{{baseUrl}}/api/v1/diet-plans/generate",
-                "description": "Generate full weekly diet plan. Returns remaining_full_generations (max 3 per 7 days). Returns 429 RATE_LIMIT_EXCEEDED when limit reached."
+                "description": "Generate full weekly diet plan. Enforces server-side calorie target adherence (±5%), safety floors, goal-based protein ranges, macro-derived calories, and soft variety rules. Automatically retries once on validation failure with fallback scaling. Quota (3 per 7 days) is deducted only after a valid plan is saved. Returns remaining_full_generations or 429 RATE_LIMIT_EXCEEDED when limit reached."
               },
               "response": [],
               "event": [
@@ -608,7 +620,7 @@
                     }
                   }
                 },
-                "description": "Swap a single meal with AI-generated alternative matching exact macros. Max 5 swaps per day. Returns 429 RATE_LIMIT_EXCEEDED when limit reached. Response includes remaining_meal_swaps.",
+                "description": "Swap a single meal with AI-generated alternative. Recomputes calories from macros (4P+4C+9F) to keep within ±10% of replaced meal and enforces cooked-weight/variety rules. Quota (5 swaps per Tehran day) is deducted only after successful swap. Returns remaining_meal_swaps or 429 RATE_LIMIT_EXCEEDED when limit reached.",
                 "auth": {
                   "type": "bearer",
                   "bearer": [
@@ -889,6 +901,202 @@
               "response": []
             }
           ]
+        }
+      ]
+    },
+    {
+      "name": "Workout",
+      "description": "Workout Profile, AI weekly workout plan generation, active plan, exercise swap, and history.",
+      "item": [
+        {
+          "name": "GET /api/v1/workout-profile/options",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/workout-profile/options",
+            "description": "Returns all workout profile option groups: disciplines, styles (with minDays, maxDays, recommendedDays), goals, 3 levels (beginner, intermediate, advanced), sessionMinutes, locations, equipment, injuryAreas, medicalConditions."
+          },
+          "response": [
+            {
+              "name": "200 Options Response Example",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/api/v1/workout-profile/options"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"disciplines\": [\n      {\n        \"id\": \"bodybuilding\",\n        \"label\": \"بدنسازی\",\n        \"description\": \"توسعه حجم عضلانی، هیپرتروفی و افزایش قدرت ساختاری بدن با وزنه‌های آزاد و دستگاه‌ها.\",\n        \"isAvailable\": true\n      },\n      {\n        \"id\": \"fitness\",\n        \"label\": \"فیتنس و تناسب اندام\",\n        \"description\": \"بهبود ترکیب بدنی، چربی‌سوزی، تقویت استقامت عضلانی و تناسب اندام عمومی.\",\n        \"isAvailable\": true\n      }\n    ],\n    \"styles\": [\n      {\n        \"id\": \"full_body\",\n        \"disciplineId\": \"bodybuilding\",\n        \"label\": \"فول بادی (Full Body)\",\n        \"description\": \"تمرین کل گروه‌های عضلانی اصلی در هر جلسه. مناسب افراد مبتدی تا متوسط.\",\n        \"minDays\": 2,\n        \"maxDays\": 4,\n        \"recommendedDays\": 3,\n        \"levels\": [\"beginner\", \"intermediate\"],\n        \"isAvailable\": true\n      },\n      {\n        \"id\": \"push_pull_legs\",\n        \"disciplineId\": \"bodybuilding\",\n        \"label\": \"پوش، پول، لگ (Push / Pull / Legs)\",\n        \"description\": \"تفکیک حرکات بر اساس الگوی هل‌دادن (پوش)، کشش (پول) و عضلات پا (لگ).\",\n        \"minDays\": 3,\n        \"maxDays\": 6,\n        \"recommendedDays\": 3,\n        \"levels\": [\"intermediate\", \"advanced\"],\n        \"isAvailable\": true\n      }\n    ],\n    \"goals\": [\n      {\n        \"id\": \"muscle_gain\",\n        \"label\": \"عضله‌سازی و افزایش حجم\",\n        \"compatibleDisciplines\": [\"bodybuilding\", \"fitness\"],\n        \"isAvailable\": true\n      }\n    ],\n    \"levels\": [\n      {\n        \"id\": \"beginner\",\n        \"label\": \"مبتدی\",\n        \"description\": \"کمتر از ۶ ماه سابقه\",\n        \"isAvailable\": true\n      },\n      {\n        \"id\": \"intermediate\",\n        \"label\": \"متوسط\",\n        \"description\": \"۶ ماه تا ۲ سال سابقه\",\n        \"isAvailable\": true\n      },\n      {\n        \"id\": \"advanced\",\n        \"label\": \"پیشرفته\",\n        \"description\": \"بیش از ۲ سال سابقه\",\n        \"isAvailable\": true\n      }\n    ],\n    \"minSessionMinutes\": 10,\n    \"maxSessionMinutes\": 180,\n    \"sessionMinutes\": [20, 30, 45, 60, 75, 90],\n    \"locations\": [\n      { \"id\": \"gym\", \"label\": \"باشگاه ورزشی\", \"isAvailable\": true },\n      { \"id\": \"home\", \"label\": \"خانه\", \"isAvailable\": true }\n    ],\n    \"equipment\": [\n      { \"id\": \"none\", \"label\": \"وزن بدن (بدون ابزار)\", \"isAvailable\": true },\n      { \"id\": \"dumbbell\", \"label\": \"دمبل\", \"isAvailable\": true }\n    ],\n    \"injuryAreas\": [\n      { \"id\": \"knee\", \"label\": \"آسیب مفصل زانو\", \"description\": \"درد زانو، منیسک یا رباط‌ها\", \"isAvailable\": true }\n    ],\n    \"medicalConditions\": [\n      { \"id\": \"heart_condition\", \"label\": \"بیماری‌های قلبی عروقی\", \"description\": \"نیازمند مشاوره با پزشک متخصص\", \"isAvailable\": true, \"requiresReferral\": true }\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "GET /api/v1/workout-profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/workout-profile"
+          },
+          "response": []
+        },
+        {
+          "name": "PUT /api/v1/workout-profile",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"disciplines\": [\"bodybuilding\"],\n  \"styles\": { \"bodybuilding\": \"full_body\" },\n  \"primaryGoal\": \"muscle_gain\",\n  \"secondaryGoal\": null,\n  \"level\": \"beginner\",\n  \"daysPerWeek\": 3,\n  \"sessionMinutes\": 60,\n  \"location\": \"gym\",\n  \"equipment\": [\"dumbbell\", \"barbell\", \"bench\"],\n  \"injuryAreas\": [],\n  \"medicalConditions\": [],\n  \"injuryNotes\": null,\n  \"painLevel\": 0\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/workout-profile"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/workout-plans/generate",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/workout-plans/generate"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/workout-plans (Active)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/workout-plans"
+          },
+          "response": []
+        },
+        {
+          "name": "POST /api/v1/workout-plans/:id/swap-exercise",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"{{workoutSessionId}}\",\n  \"itemId\": \"{{workoutItemId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/api/v1/workout-plans/{{workoutPlanId}}/swap-exercise"
+          },
+          "response": []
+        },
+        {
+          "name": "GET /api/v1/workout-plans/history",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/workout-plans/history?page=1&limit=10"
+          },
+          "response": []
+        },
+        {
+          "name": "DELETE /api/v1/workout-plans/:id",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/api/v1/workout-plans/{{workoutPlanId}}"
+          },
+          "response": []
         }
       ]
     }

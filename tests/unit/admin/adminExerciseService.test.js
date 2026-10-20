@@ -54,6 +54,21 @@ describe('AdminExerciseService', () => {
       ).rejects.toThrow(ConflictError);
     });
 
+    it('throws ValidationError when levels contains elite or invalid value', async () => {
+      mockPrisma.exercise.findUnique.mockResolvedValue(null);
+
+      await expect(
+        service.createExercise({
+          key: 'bench_press',
+          name: 'پرس سینه',
+          category: 'strength',
+          pattern: 'horizontal_push',
+          primaryMuscle: 'chest',
+          levels: ['advanced', 'elite'],
+        })
+      ).rejects.toThrow(/Invalid exercise level: elite/);
+    });
+
     it('creates exercise successfully', async () => {
       mockPrisma.exercise.findUnique.mockResolvedValue(null);
       mockPrisma.exercise.create.mockResolvedValue({
@@ -63,6 +78,7 @@ describe('AdminExerciseService', () => {
         category: 'strength',
         pattern: 'horizontal_push',
         primaryMuscle: 'chest',
+        levels: ['beginner', 'intermediate', 'advanced'],
         gifUrl: 'https://example.com/bench.gif',
       });
 
@@ -72,6 +88,7 @@ describe('AdminExerciseService', () => {
         category: 'strength',
         pattern: 'horizontal_push',
         primaryMuscle: 'chest',
+        levels: ['beginner', 'intermediate', 'advanced'],
         gifUrl: 'https://example.com/bench.gif',
       });
 
@@ -117,6 +134,14 @@ describe('AdminExerciseService', () => {
       expect(result.success).toBe(true);
       expect(result.exercise.name).toBe('Updated Name');
       expect(result.exercise.gifUrl).toBe('https://cdn.example.com/new.gif');
+    });
+
+    it('throws ValidationError if update data has invalid or elite levels', async () => {
+      mockPrisma.exercise.findUnique.mockResolvedValue({ id: 'e1', key: 'e1_key' });
+
+      await expect(
+        service.updateExercise('e1', { levels: ['elite'] })
+      ).rejects.toThrow(/Invalid exercise level: elite/);
     });
   });
 });

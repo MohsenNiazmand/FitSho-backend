@@ -19,12 +19,12 @@ const TEST_MOBILE = '09123334455';
 const TEST_DEVICE_ID = 'ee0e8400-e29b-41d4-a716-446655440009';
 
 const profileBody = {
-  age: 25,
-  heightCm: 165,
-  weightKg: 60,
-  gender: 'female',
-  goal: 'maintenance',
-  activityLevel: 'light',
+  age: 30,
+  heightCm: 170,
+  weightKg: 70,
+  gender: 'male',
+  goal: 'weight_loss',
+  activityLevel: 'moderate',
   doesExercise: false,
   dietaryPreferences: [],
 };

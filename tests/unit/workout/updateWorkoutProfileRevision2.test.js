@@ -270,4 +270,100 @@ describe('UpdateWorkoutProfileUseCase — Revision 2 contract', () => {
       ).rejects.toThrow(/Session minutes must be an integer/);
     });
   });
+
+  // ────────────────────────────────────────────────────────────
+  // Phase B12: Widened style day ranges
+  // ────────────────────────────────────────────────────────────
+
+  describe('Phase B12: widened style day ranges', () => {
+    test.each([3, 4, 5, 6])(
+      'bro_split accepts %i daysPerWeek',
+      async (days) => {
+        const result = await useCase.execute('user_1', {
+          ...basePayload,
+          level: 'intermediate',
+          disciplines: ['bodybuilding'],
+          styles: { bodybuilding: 'bro_split' },
+          daysPerWeek: days,
+        });
+        expect(result.daysPerWeek).toBe(days);
+      }
+    );
+
+    test('bro_split rejects 2 daysPerWeek', async () => {
+      await expect(
+        useCase.execute('user_1', {
+          ...basePayload,
+          level: 'intermediate',
+          disciplines: ['bodybuilding'],
+          styles: { bodybuilding: 'bro_split' },
+          daysPerWeek: 2,
+        })
+      ).rejects.toThrow(/Selected style requires between 3 and 6 days per week/);
+    });
+
+    test.each([2, 3, 4, 5, 6])(
+      'upper_lower accepts %i daysPerWeek',
+      async (days) => {
+        const result = await useCase.execute('user_1', {
+          ...basePayload,
+          disciplines: ['bodybuilding'],
+          styles: { bodybuilding: 'upper_lower' },
+          daysPerWeek: days,
+        });
+        expect(result.daysPerWeek).toBe(days);
+      }
+    );
+
+    test.each([2, 3, 4])(
+      'strength_5x5 accepts %i daysPerWeek',
+      async (days) => {
+        const result = await useCase.execute('user_1', {
+          ...basePayload,
+          disciplines: ['bodybuilding'],
+          styles: { bodybuilding: 'strength_5x5' },
+          daysPerWeek: days,
+        });
+        expect(result.daysPerWeek).toBe(days);
+      }
+    );
+
+    test('strength_5x5 rejects 5 daysPerWeek', async () => {
+      await expect(
+        useCase.execute('user_1', {
+          ...basePayload,
+          disciplines: ['bodybuilding'],
+          styles: { bodybuilding: 'strength_5x5' },
+          daysPerWeek: 5,
+        })
+      ).rejects.toThrow(/Selected style requires between 2 and 4 days per week/);
+    });
+
+    test('two-discipline profiles allow 2-6 days without per-style single-discipline range restriction', async () => {
+      const result = await useCase.execute('user_1', {
+        ...basePayload,
+        disciplines: ['bodybuilding', 'fitness'],
+        styles: { bodybuilding: 'strength_5x5', fitness: 'circuit' },
+        daysPerWeek: 5, // 5 would be rejected if strength_5x5 style restriction was applied
+      });
+      expect(result.daysPerWeek).toBe(5);
+    });
+  });
+
+  // ────────────────────────────────────────────────────────────
+  // Phase B13: Remove elite level
+  // ────────────────────────────────────────────────────────────
+
+  describe('Phase B13: remove elite level', () => {
+    test('profile with level: elite is rejected with Invalid fitness level', async () => {
+      await expect(
+        useCase.execute('user_1', {
+          ...basePayload,
+          level: 'elite',
+        })
+      ).rejects.toThrow(/Invalid fitness level/);
+    });
+  });
 });
+
+

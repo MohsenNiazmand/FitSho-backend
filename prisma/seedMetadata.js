@@ -100,7 +100,6 @@ export const initialMetadata = [
   { type: 'difficulty_level', key: 'beginner', labelFa: 'مبتدی', labelEn: 'Beginner', order: 1 },
   { type: 'difficulty_level', key: 'intermediate', labelFa: 'متوسط', labelEn: 'Intermediate', order: 2 },
   { type: 'difficulty_level', key: 'advanced', labelFa: 'پیشرفته', labelEn: 'Advanced', order: 3 },
-  { type: 'difficulty_level', key: 'elite', labelFa: 'حرفه‌ای', labelEn: 'Elite', order: 4 },
 ];
 
 export async function seedMetadata() {

@@ -21,7 +21,7 @@ describe('exerciseFilter - Comprehensive Acceptance & Unit Tests', () => {
       secondaryMuscles: ['arms'],
       equipment: ['bodyweight'],
       locations: ['gym', 'home'],
-      levels: ['beginner', 'intermediate', 'advanced', 'elite'],
+      levels: ['beginner', 'intermediate', 'advanced'],
       disciplines: ['fitness'],
       contraindications: [],
     },
@@ -77,7 +77,7 @@ describe('exerciseFilter - Comprehensive Acceptance & Unit Tests', () => {
       secondaryMuscles: ['legs', 'glutes'],
       equipment: ['barbell'],
       locations: ['gym'],
-      levels: ['intermediate', 'advanced', 'elite'],
+      levels: ['intermediate', 'advanced'],
       disciplines: ['bodybuilding'],
       contraindications: ['lower_back'],
     },
@@ -107,6 +107,20 @@ describe('exerciseFilter - Comprehensive Acceptance & Unit Tests', () => {
       locations: ['gym', 'home'],
       levels: ['beginner', 'intermediate'],
       disciplines: ['corrective'],
+      contraindications: [],
+    },
+    // 8. Skill movement with advanced only (former elite-only)
+    {
+      key: 'muscle_up',
+      name: 'ماسل آپ',
+      category: 'strength',
+      pattern: 'pull',
+      primaryMuscle: 'back',
+      secondaryMuscles: ['arms', 'chest'],
+      equipment: ['bodyweight'],
+      locations: ['gym', 'home'],
+      levels: ['advanced'],
+      disciplines: ['fitness'],
       contraindications: [],
     },
   ];
@@ -176,6 +190,26 @@ describe('exerciseFilter - Comprehensive Acceptance & Unit Tests', () => {
 
       const keys = result.map((e) => e.id);
       expect(keys).not.toContain('barbell_deadlift'); // contraindication: lower_back
+    });
+
+    test('Phase B13: Advanced level user receives advanced-only exercises (former elite-only)', async () => {
+      const advancedResult = await filterCatalog({
+        disciplines: ['fitness'],
+        level: 'advanced',
+        location: 'home',
+        equipment: [],
+      });
+      const advancedKeys = advancedResult.map((e) => e.id);
+      expect(advancedKeys).toContain('muscle_up');
+
+      const intermediateResult = await filterCatalog({
+        disciplines: ['fitness'],
+        level: 'intermediate',
+        location: 'home',
+        equipment: [],
+      });
+      const intermediateKeys = intermediateResult.map((e) => e.id);
+      expect(intermediateKeys).not.toContain('muscle_up');
     });
 
     test('Point 7: EmptyExercisePoolError (422) is thrown when pool is empty', async () => {
@@ -286,5 +320,78 @@ describe('exerciseFilter - Comprehensive Acceptance & Unit Tests', () => {
       expect(keys).toContain('dumbbell_fly');
     });
   });
+
+  describe('Phase W0 - Code-level Safety Layer & Caution Mode Acceptance Criteria', () => {
+    beforeEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    test('Knee+hip profile never gets high-impact movements, but keeps low-impact cardio and mobility', async () => {
+      const result = await filterCatalog({
+        disciplines: ['fitness', 'cardio'],
+        level: 'beginner',
+        location: 'gym',
+        injuryAreas: ['knee', 'hip'],
+      });
+
+      expect(result.cautionMode).toBe(true);
+      const keys = result.map((e) => e.id);
+
+      // High-impact or under-tagged movements must NEVER appear
+      expect(keys).not.toContain('standard_mountain_climbers');
+      expect(keys).not.toContain('crossbody_mountain_climbers');
+      expect(keys).not.toContain('shadow_boxing');
+      expect(keys).not.toContain('jump_squat');
+      expect(keys).not.toContain('burpees');
+      expect(keys).not.toContain('high_knees');
+      expect(keys).not.toContain('jump_rope');
+
+      // Low-impact cardio and mobility must remain available
+      expect(keys).toContain('brisk_walking');
+      expect(keys).toContain('elliptical_trainer');
+      expect(keys).toContain('stationary_cycling_rom');
+    });
+
+    test('Free-text notes with surgery and lower-limb keywords trigger caution mode even with empty injuryAreas', async () => {
+      const resultWithSurgery = await filterCatalog({
+        disciplines: ['fitness'],
+        level: 'beginner',
+        location: 'home',
+        injuryAreas: [],
+        injuryNotes: 'توی ران و ساق پا پلاتین بوده جراحی کردم',
+      });
+
+      expect(resultWithSurgery.cautionMode).toBe(true);
+      const keysWithSurgery = resultWithSurgery.map((e) => e.id);
+      expect(keysWithSurgery).not.toContain('standard_mountain_climbers');
+      expect(keysWithSurgery).not.toContain('burpees');
+
+      const resultWithoutInjury = await filterCatalog({
+        disciplines: ['fitness'],
+        level: 'beginner',
+        location: 'home',
+        injuryAreas: [],
+        injuryNotes: 'خواب کافی ندارم و کمی خسته‌ام',
+      });
+
+      expect(resultWithoutInjury.cautionMode).toBe(false);
+    });
+
+    test('A user without injuries keeps the full pool (regression)', async () => {
+      const healthyResult = await filterCatalog({
+        disciplines: ['fitness'],
+        level: 'intermediate',
+        location: 'gym',
+        injuryAreas: [],
+      });
+
+      expect(healthyResult.cautionMode).toBe(false);
+      const keys = healthyResult.map((e) => e.id);
+      // High-impact movements should still be present for healthy users
+      expect(keys).toContain('standard_mountain_climbers');
+      expect(keys).toContain('shadow_boxing');
+    });
+  });
 });
+
 

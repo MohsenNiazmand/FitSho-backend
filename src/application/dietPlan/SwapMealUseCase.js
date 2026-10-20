@@ -1,6 +1,16 @@
-import { ValidationError } from '../../domain/errors/AppError.js';
+import { ExternalServiceError, ValidationError } from '../../domain/errors/AppError.js';
 import { MealSwapPromptBuilder } from './MealSwapPromptBuilder.js';
 import { GenerationRateLimitService } from '../rateLimit/GenerationRateLimitService.js';
+import { recomputeMealCalories } from './dietPlanNormalizer.js';
+import { findMealRestrictionViolations, resolveRestrictions } from './dietRestrictions.js';
+
+const MEAL_CALORIE_TOLERANCE_FRACTION = 0.10; // ±10%
+
+function isMealCaloriesWithinTolerance(mealCalories, targetCalories) {
+  const minAllowed = Math.round(targetCalories * (1 - MEAL_CALORIE_TOLERANCE_FRACTION));
+  const maxAllowed = Math.round(targetCalories * (1 + MEAL_CALORIE_TOLERANCE_FRACTION));
+  return mealCalories >= minAllowed && mealCalories <= maxAllowed;
+}
 
 export class SwapMealUseCase {
   constructor(dietProfileRepository, mealGenerator, promptBuilder, rateLimitService) {
@@ -30,20 +40,67 @@ export class SwapMealUseCase {
       throw new ValidationError('Complete your diet profile before swapping meals');
     }
 
-    const remainingAfter = await this.rateLimitService.checkAndTrackMealSwap(
-      profile,
-      this.dietProfileRepository
-    );
+    this.rateLimitService.assertMealSwapAllowed(profile);
+
+    const targetCalories = Number(calories);
+    const targetMacros = {
+      calories: targetCalories,
+      proteinG: Number(proteinG),
+      carbsG: Number(carbsG),
+      fatG: Number(fatG),
+    };
 
     const prompt = this.promptBuilder.build({
-      targetMacros: { calories, proteinG, carbsG, fatG },
+      targetMacros,
       profile,
       currentMealTitle: currentMealTitle ?? null,
       mealType: mealType ?? null,
       otherMealsOfDay: otherMealsOfDay ?? [],
     });
 
-    const meal = await this.mealGenerator.generate(prompt);
+    const { rules: restrictionRules } = resolveRestrictions(profile);
+    const minAllowed = Math.round(targetCalories * (1 - MEAL_CALORIE_TOLERANCE_FRACTION));
+    const maxAllowed = Math.round(targetCalories * (1 + MEAL_CALORIE_TOLERANCE_FRACTION));
+    const evaluate = (candidate) => ({
+      calorieIssue: isMealCaloriesWithinTolerance(candidate.calories, targetCalories)
+        ? null
+        : `کالری محاسبه‌شده برای وعده قبلی (${candidate.calories}) بیش از ۱۰٪ با کالری هدف (${targetCalories}) فاصله داشت. کالری باید بین ${minAllowed} تا ${maxAllowed} کیلوکالری باشد.`,
+      restrictionIssues: findMealRestrictionViolations(candidate, restrictionRules),
+    });
+
+    let meal = recomputeMealCalories(await this.mealGenerator.generate(prompt));
+    let evaluation = evaluate(meal);
+
+    if (evaluation.calorieIssue || evaluation.restrictionIssues.length > 0) {
+      const retryPrompt = this.promptBuilder.build({
+        targetMacros,
+        profile,
+        currentMealTitle: currentMealTitle ?? null,
+        mealType: mealType ?? null,
+        otherMealsOfDay: otherMealsOfDay ?? [],
+        retryIssue: [evaluation.calorieIssue, ...evaluation.restrictionIssues].filter(Boolean).join('\n'),
+      });
+
+      meal = recomputeMealCalories(await this.mealGenerator.generate(retryPrompt));
+      evaluation = evaluate(meal);
+
+      // Safety first: a meal that violates the user's allergies is never returned.
+      if (evaluation.restrictionIssues.length > 0) {
+        throw new ExternalServiceError(
+          `Swapped meal violates the user's dietary restrictions after retry: ${evaluation.restrictionIssues.join('; ')}`
+        );
+      }
+      if (evaluation.calorieIssue) {
+        throw new ExternalServiceError(
+          `Swapped meal calories (${meal.calories}) differ by more than 10% from target (${targetCalories}) after retry`
+        );
+      }
+    }
+
+    const remainingAfter = await this.rateLimitService.checkAndTrackMealSwap(
+      profile,
+      this.dietProfileRepository
+    );
 
     return { meal, remaining_meal_swaps: remainingAfter };
   }
